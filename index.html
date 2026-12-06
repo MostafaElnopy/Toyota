@@ -205,6 +205,7 @@ $("code").addEventListener("input",()=>{fromBad=false;$("code").value=fmt($("cod
 $("btn04000").onclick=()=>{$("code").value="04000";$("code").focus();check();};
 
 let fromBad=false;
+$("code").addEventListener("paste",e=>{try{const t=(e.clipboardData||window.clipboardData).getData("text");if(/\s/.test(t.trim())){e.preventDefault();$("code").value=partCode(t)||bestGuess(t);fromBad=false;check();}}catch(x){}});
 /* ============ أصوات ============ */
 let AC=null;
 function beep(f,d,t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02);}catch(e){}}
@@ -233,7 +234,7 @@ $("photo").addEventListener("change",async e=>{const f=e.target.files&&e.target.
 /* ============ التسجيل (كاميرا + إدخال يدوي) ============ */
 function hideDup(){pending=null;$("dup").hidden=true;}
 async function commit(code,loc,force){
-  const dup=force?null:items.find(r=>r.code===code&&r.id!==editId);
+  const dup=force?null:items.find(r=>alnum(r.code)===alnum(code)&&r.id!==editId);
   if(dup){pending={code,loc};$("dupTxt").textContent="⚠️ "+code+" متسجل قبل كده في "+dup.loc+" — تسجّله كمان في "+loc+"؟ (عادي لو نفس القطعة في أكتر من رف)";$("dup").hidden=false;dupSound();return false;}
   hideDup();
   let it;
