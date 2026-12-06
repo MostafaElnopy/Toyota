@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 </style>
 </head>
 <body>
-<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v4.6</small></h1>
+<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v4.7</small></h1>
 <div class="warnbox" id="dup" hidden><div id="dupTxt"></div><div class="row" style="margin-top:8px"><button class="b-green" id="dupYes">سجّل برضه</button><button class="b-white" id="dupNo">تجاهل</button></div></div>
 <div id="lb" hidden onclick="this.hidden=true"><img id="lbImg" alt=""></div>
 <div style="text-align:center;font-size:12px;color:#666;margin:4px">toyota.meshelnopy.com - مستقل، من غير نقل ولا جرد</div>
@@ -157,7 +157,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <button class="b-white" id="clearBtn" style="width:100%;margin-top:6px">🗑️ مسح كل القطع</button>
 </div>
 
-<div class="foot">إصدار 4.6 - 6 ديسمبر 2026</div>
+<div class="foot">إصدار 4.7 - 6 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -547,7 +547,7 @@ $("excelWork").onclick=async()=>{
       if(it.ph){const f=await getPhoto(it.id);if(f)try{
         let iw=BOX,ih=BOX;try{const im=await loadImg(f),k=Math.min(BOX/im.naturalWidth,BOX/im.naturalHeight);iw=Math.max(1,Math.round(im.naturalWidth*k));ih=Math.max(1,Math.round(im.naturalHeight*k));}catch(e){}
         const id=wb.addImage({base64:f,extension:"jpeg"});
-        ws.addImage(id,{tl:{col:4+(COLPX-iw)/2/COLPX,row:row.number-1+(BOX+2*PAD-ih)/2/(BOX+2*PAD)},ext:{width:iw,height:ih}});
+        const fx=(COLPX-iw)/2/COLPX,fy=(BOX+2*PAD-ih)/2/(BOX+2*PAD);ws.addImage(id,{tl:{col:4+fx,row:row.number-1+fy},br:{col:5-fx,row:row.number-fy},editAs:"oneCell"});
       }catch(e){}}
     }
     downloadBlob(await wb.xlsx.writeBuffer(),outName("toyota_work","xlsx"),XLSX_T);
@@ -589,7 +589,8 @@ $("excelLabels").onclick=async()=>{
         const L=locs[i+c];if(!L)continue;
         const cell=ws.getCell(r,c+1);cell.value=L;cell.font={bold:true,size:14};cell.alignment={horizontal:"center",vertical:"top"};cell.border=bd;
         const cv=barcodeCanvas(L),id=wb.addImage({base64:cv.toDataURL("image/png"),extension:"png"});
-        ws.addImage(id,{tl:{col:c+PADX/COLPX,row:r-1+TXT/ROWPX},ext:{width:IW,height:IH}});
+        /* مرساة بخلية البداية والنهاية (نسب من الخلية) عشان الباركود يفضل في النص مهما اتغيّر عرض الخلية في البرنامج اللي بيفتح الملف */
+        ws.addImage(id,{tl:{col:c+PADX/COLPX,row:r-1+TXT/ROWPX},br:{col:c+1-PADX/COLPX,row:r-1+(TXT+IH)/ROWPX},editAs:"oneCell"});
       }
       r++;
     }
