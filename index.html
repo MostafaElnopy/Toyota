@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مستودع تويوتا - Meshelnopy</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d6fe0">
+<script src="vendor/JsBarcode.all.min.js"></script>
+<script src="vendor/qrcode.min.js"></script>
+<script src="vendor/html5-qrcode.min.js"></script>
+<script src="vendor/exceljs.min.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Tahoma,sans-serif;background:#f5f6f8;max-width:560px;margin:auto;padding:12px}
+h1{background:#1d6fe0;color:#fff;padding:12px;border-radius:12px;font-size:18px;text-align:center;margin:0}
+.card{background:#fff;border:1px solid #e3e6ea;border-radius:14px;padding:12px;margin:10px 0}
+label{font-size:13px;color:#555} select,input{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin:4px 0 8px;font-size:16px}
+.row{display:flex;gap:8px} .row>*{flex:1}
+button{padding:12px;border-radius:10px;border:none;font-weight:bold;cursor:pointer;font-size:15px}
+.b-blue{background:#1d6fe0;color:#fff} .b-green{background:#16a34a;color:#fff} .b-red{background:#dc2626;color:#fff} .b-white{background:#fff;border:1px solid #1d6fe0;color:#1d6fe0} .b-green-outline{background:#fff;border:2px solid #16a34a;color:#16a34a} .b-purple{background:#7c3aed;color:#fff}
+#reader{width:100%;min-height:220px;background:#000;border-radius:12px;overflow:hidden}
+.hint{font-size:13px;color:#666} .ok{color:#16a34a} .warn{color:#b45309}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid #ddd;padding:8px;text-align:center} th{background:#111;color:#fff}
+.code{direction:ltr;font-weight:bold;unicode-bidi:isolate}
+.badge{background:#eaf2ff;color:#1d6fe0;padding:6px 10px;border-radius:20px;font-weight:bold;display:inline-block}
+.foot{font-size:11px;color:#999;text-align:center;margin:14px 0}
+</style>
+</head>
+<body>
+<h1>📦 مستودع تويوتا</h1>
+<div style="text-align:center;font-size:12px;color:#666;margin:4px">toyota.meshelnopy.com - مستقل، من غير نقل ولا جرد</div>
+
+<div class="card">
+  <b>🗺️ مولّد المنطقة</b>
+  <div class="hint">المنطقة الأولى A ← الاستند الأول A1 ← الرف الأول A1-01-01</div>
+  <div class="row">
+    <div><label>المنطقة</label><select id="zone"></select></div>
+    <div><label>الاستند</label><select id="stand"></select></div>
+  </div>
+  <div class="row">
+    <div><label>الرف / الدور</label><select id="shelf"></select></div>
+    <div><label>المكان / العين</label><select id="pos"></select></div>
+  </div>
+  <div class="row">
+    <button class="b-white" id="newZone">+ منطقة</button>
+    <button class="b-white" id="newStand">+ استند</button>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <button class="b-white" id="newShelf">+ رف</button>
+    <button class="b-white" id="newPos">+ مكان</button>
+  </div>
+  <div style="margin-top:8px"><span class="badge" id="preview">المكان الحالي: A1-01-01</span>
+  <div style="background:#fff;border:1px solid #ccc;border-radius:6px;padding:10px 12px;margin-top:8px;text-align:left;box-shadow:0 1px 4px rgba(0,0,0,.1)">
+    <div style="color:#111;padding:0;font-weight:bold;font-size:12px;letter-spacing:1px">📍 ملصق الرف - جاهز للطباعة</div>
+    <div id="previewBig" style="font-size:36px;font-weight:900;letter-spacing:1px;margin:2px 0 4px;color:#111;font-family:Arial Black,Arial,sans-serif">A1-01-01</div>
+    <svg id="curBarcode" style="width:100%;height:34px"></svg>
+    <canvas id="curQR" width="60" height="60" style="margin-top:4px"></canvas>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;border-top:1px solid #ddd;padding-top:4px"><span style="font-size:10px;color:#c00;font-weight:bold">TOYOTA &nbsp; SHELF LOCATION</span><span style="font-size:10px;color:#666">Meshelnopy</span></div>
+    <div style="font-size:11px;color:#666">امسح الباركود للوصول للمكان</div>
+  </div></div>
+  <button class="b-green" id="applyLoc" style="width:100%;margin-top:8px">✅ ثبّت المكان ده</button>
+  <div class="hint">A = المنطقة | A1 = الاستند 1 | 01 = الرف | 01 = المكان - المناطق والرفوف والأماكن من غير حد أقصى</div>
+</div>
+
+<div class="card">
+  <b>📷 الكاميرا - مسح الباركود</b>
+  <div id="reader"></div>
+  <div class="row" style="margin-top:8px">
+    <button class="b-blue" id="startCam">▶ تشغيل الكاميرا</button>
+    <button class="b-white" id="stopCam">⏹ إيقاف</button>
+  </div>
+  <div class="hint" id="scanMsg">وجّه الكاميرا على باركود القطعة - هيتسجل لوحده في المكان المثبّت</div><div class="hint">لو الكاميرا مش شغالة، اكتب الرقم بإيدك ودوس <b>إضافة + تسجيل</b>. من القايمة تقدر تعمل <b>تعديل / حذف</b> لأي قطعة، والحفظ بيتم لوحده.</div>
+</div>
+
+<div class="card">
+  <b>رقم القطعة</b>
+  <div class="row">
+    <input id="code" inputmode="numeric" placeholder="04000-12345 أو 04000-12345-67" autocomplete="off">
+    <button class="b-white" id="btn04000" style="flex:0 0 90px">04000-</button>
+  </div>
+  <div class="hint" id="codeHint">اكتب أرقام بس، والشرطة هتتحط لوحدها بعد كل 5 أرقام</div>
+  <label>صورة القطعة - عشان لو الرقم غلط ترجع للصورة</label>
+  <input id="photo" type="file" accept="image/*" capture="environment">
+  <div id="photoPreview" style="margin:6px 0"></div>
+  <div class="hint">صوّر الكرتونة / الباركود مع كل رقم. الصورة بتتصغّر تلقائي قبل ما تتحفظ عشان الذاكرة متمتلئش.</div>
+  <label>المكان المثبّت</label><input id="loc" value="A1-01-01" readonly>
+  <button class="b-green" id="addBtn" style="width:100%">➕ إضافة + تسجيل</button>
+</div>
+
+<div class="card">
+  <b>🖨️ طباعة وتصدير</b>
+  <div class="hint">إكسيل الشغل = الرقم + المكان + الصورة (ملف xlsx حقيقي) | ملصقات الرفوف = المكان بس، للطباعة واللصق</div>
+  <button class="b-green" id="excelWork" style="width:100%;margin-top:6px">📊 تصدير إكسيل الشغل (xlsx)</button>
+  <button class="b-red" id="pdfLabels" style="width:100%;margin-top:6px">🖨️ طباعة ملصقات الرفوف (PDF)</button>
+  <button class="b-green-outline" id="excelLabels" style="width:100%;margin-top:6px">📊 تصدير ملصقات الرفوف (xlsx)</button>
+  <button class="b-purple" id="exportPhotosBtn" style="width:100%;margin-top:6px">📸 تقرير بالصور (HTML) - احتياطي</button>
+</div>
+
+<div class="card">
+  <b>💾 النسخة الاحتياطية</b>
+  <div class="hint">احتفظ بملف عندك بين كل شوية. لو اتمسحت بيانات الموقع أو غيّرت الجهاز، ارجع بالملف ده.</div>
+  <div class="row" style="margin-top:6px">
+    <button class="b-blue" id="backupBtn">⬇️ نسخة احتياطية (JSON)</button>
+    <label class="b-white" for="restoreFile" style="display:flex;align-items:center;justify-content:center;text-align:center">⬆️ استرجاع نسخة</label>
+  </div>
+  <input type="file" id="restoreFile" accept="application/json" style="display:none">
+  <button class="b-white" id="clearBtn" style="width:100%;margin-top:6px">🗑️ مسح كل القطع</button>
+</div>
+
+<div class="card">
+  <b>القايمة - <span id="count">0</span> قطعة</b>
+  <input id="search" placeholder="ابحث برقم القطعة أو المكان...">
+  <div style="overflow:auto"><table><thead><tr><th>#</th><th>رقم القطعة</th><th>المكان</th><th>صورة</th><th>تعديل</th><th>حذف</th></tr></thead><tbody id="tbody"></tbody></table></div>
+</div>
+
+<div class="foot">إصدار 2 - توب</div>
+
+<script>
+/* ============ الحالة والتخزين ============ */
+const $=id=>document.getElementById(id);
+function pad(n){return n<10?"0"+n:""+n}
+function pad2(n){return n<10?"0"+n:""+n}
+function isoDate(d){d=d||new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
+function isoTime(d){d=d||new Date();return pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds())}
+
+let zones=["A"], stands={A:1}, shelfMax=10, posMax=10;
+try{
+  let s=JSON.parse(localStorage.getItem("toyota_zones_v3")||"null");
+  if(s&&s.zones&&s.zones.length){ zones=s.zones; stands=s.stands||{}; shelfMax=s.shelfMax||10; posMax=s.posMax||10; }
+}catch(e){}
+let items=[]; let editingIndex=-1;
+try{items=JSON.parse(localStorage.getItem("toyota_items_v3")||"[]")}catch(e){}
+
+function save(){
+  try{
+    localStorage.setItem("toyota_items_v3",JSON.stringify(items));
+    localStorage.setItem("toyota_zones_v3",JSON.stringify({zones,stands,shelfMax,posMax}));
+  }catch(e){ alert("مشي الحفظ: الذاكرة ممتلئة. اعمل نسخة احتياطية وامسح قطع قديمة لو محتاج."); }
+}
+
+/* اسم منطقة جديد زي ترقيم أعمدة الإكسيل: A..Z ثم AA..AZ وهكذا، من غير حد أقصى */
+function zoneName(idx){ let n=idx+1,s=""; while(n>0){ let r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=Math.floor((n-1)/26); } return s; }
+
+function fill(sel,arr,val){sel.innerHTML=""; arr.forEach(v=>{let o=document.createElement("option"); o.value=v; o.textContent=v; sel.appendChild(o)}); if(val) sel.value=val;}
+function refreshZone(){
+  let z=$("zone").value||zones[0]||"A";
+  fill($("zone"),zones,z);
+  let max=stands[z]||1, sa=[]; for(let i=1;i<=Math.max(max,1);i++) sa.push(z+i);
+  fill($("stand"),sa,z+"1"); $("stand").value=sa.includes($("stand").value)?$("stand").value:z+"1";
+  fillShelfPos();
+  updatePreview();
+}
+function fillShelfPos(curShelf,curPos){
+  let sh=[], ps=[]; for(let i=1;i<=shelfMax;i++) sh.push(pad(i)); for(let i=1;i<=posMax;i++) ps.push(pad(i));
+  fill($("shelf"),sh,curShelf||"01"); fill($("pos"),ps,curPos||"01");
+}
+function curLoc(){return ($("stand").value||"A1")+"-"+($("shelf").value||"01")+"-"+($("pos").value||"01")}
+function updatePreview(){$("preview").textContent="المكان الحالي: "+curLoc(); drawPrettyBarcode();}
+$("zone").addEventListener("change",refreshZone);
+["stand","shelf","pos"].forEach(id=>$(id).addEventListener("change",updatePreview));
+
+$("newZone").onclick=()=>{ let n=zoneName(zones.length); zones.push(n); stands[n]=1; save(); refreshZone(); $("zone").value=n; refreshZone(); };
+$("newStand").onclick=()=>{ let z=$("zone").value||"A"; stands[z]=(stands[z]||1)+1; save(); refreshZone(); $("stand").value=z+stands[z]; updatePreview(); };
+$("newShelf").onclick=()=>{ let n=parseInt($("shelf").value||"01",10)+1; if(n>shelfMax) shelfMax=n; save(); fillShelfPos(pad(n),"01"); updatePreview(); };
+$("newPos").onclick=()=>{ let n=parseInt($("pos").value||"01",10)+1; if(n>posMax) posMax=n; save(); fillShelfPos($("shelf").value,pad(n)); updatePreview(); };
+$("applyLoc").onclick=()=>{ $("loc").value=curLoc(); $("scanMsg").textContent="تم تثبيت المكان: "+curLoc()+" - جاهز تمسح أو تكتب القطع"; $("scanMsg").className="hint ok"; $("code").focus(); };
+
+/* ============ تنسيق رقم القطعة ============ */
+function fmt(raw){let d=(raw||"").replace(/\D/g,"").slice(0,12); let out=""; for(let i=0;i<d.length;i++){if(i>0&&i%5===0)out+="-"; out+=d[i];} return out;}
+function check(){
+  let f=$("code").value; let n=f.replace(/\D/g,"").length;
+  let h=$("codeHint");
+  if(n===0){h.textContent="اكتب أرقام بس، والشرطة هتتحط لوحدها بعد كل 5 أرقام"; h.className="hint";}
+  else if(n===10){h.textContent="✅ رقم كامل 10 أرقام - "+f; h.className="hint ok";}
+  else if(n===12){h.textContent="✅ رقم كامل 12 رقم - "+f; h.className="hint ok";}
+  else {h.textContent="⚠️ الرقم ناقص - لازم 10 أو 12 رقم (كتبت "+n+")"; h.className="hint warn";}
+}
+$("code").addEventListener("input",()=>{ $("code").value=fmt($("code").value); check(); });
+$("btn04000").onclick=()=>{ $("code").value="04000-"; $("code").focus(); check(); };
+
+/* ============ صوت تنبيه بسيط (أوسيليتور حقيقي، مش AudioContext فاضي) ============ */
+let actx=null;
+function beep(){
+  try{
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended") actx.resume();
+    let o=actx.createOscillator(), g=actx.createGain();
+    o.type="sine"; o.frequency.value=880;
+    g.gain.setValueAtTime(0.18, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+0.13);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime+0.14);
+  }catch(e){}
+}
+
+/* ============ تسجيل القطعة (مشترك بين الكاميرا والإدخال اليدوي) ============ */
+function findDup(code, excludeIdx){ return items.find((r,i)=> r.code===code && i!==excludeIdx); }
+// بيرجع true لو اتسجل (أو المستخدم سمح بالتكرار)، false لو المستخدم رفض
+function confirmDup(code, loc, dup){
+  return confirm("⚠️ الرقم "+code+" متسجل قبل كده في: "+dup.loc+"\n\nتسجّله كمان في: "+loc+"؟\n(هيفضل موجود في المكانين - عادي لو نفس القطعة في أكتر من رف)");
+}
+
+let scanner=null;
+$("startCam").onclick=async()=>{
+  try{
+    if(scanner) return;
+    scanner=new Html5Qrcode("reader");
+    let lastScan="", lastTime=0;
+    let formatsToSupport=[Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39, Html5QrcodeSupportedFormats.QR_CODE];
+    await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:260,height:140},formatsToSupport},(txt)=>{
+      let f=fmt(txt); let n=f.replace(/\D/g,"").length;
+      let now=Date.now(); if(f===lastScan && now-lastTime<2500) return; lastScan=f; lastTime=now;
+      $("code").value=f; check();
+      if(n===10||n===12){
+        let loc=$("loc").value||curLoc();
+        let dup=findDup(f,-1);
+        if(dup && !confirmDup(f,loc,dup)){
+          $("scanMsg").textContent="⚠️ "+f+" موجود في "+dup.loc+" - مش متسجل في "+loc;
+          $("scanMsg").className="hint warn";
+          try{navigator.vibrate&&navigator.vibrate([100,50,100]);}catch(e){}
+          return;
+        }
+        items.unshift({code:f,loc,photo:window._lastPhoto||"",date:isoDate(),time:isoTime()});
+        window._lastPhoto=""; $("photo").value=""; $("photoPreview").innerHTML=""; $("code").value=""; check(); render();
+        beep(); try{navigator.vibrate&&navigator.vibrate(100);}catch(e){}
+        $("scanMsg").textContent="✅ اتسجل لوحده: "+f+" في "+loc+" - وجه الكاميرا على اللي بعده"; $("scanMsg").className="hint ok";
+      } else {
+        $("scanMsg").textContent="✅ اتمسح: "+f+" - كمّل الرقم ودوس إضافة"; $("scanMsg").className="hint ok";
+      }
+    });
+    $("scanMsg").textContent="الكاميرا شغالة - وجهها على الباركود";
+  }catch(e){ alert("الكاميرا مش راضية تفتح. اتأكد إن الموقع https وسمحت للكاميرا. ممكن تكتب الرقم بإيدك."); }
+};
+$("stopCam").onclick=async()=>{ if(scanner){try{await scanner.stop(); scanner.clear();}catch(e){} scanner=null; $("scanMsg").textContent="الكاميرا واقفة";} };
+
+/* ============ القايمة ============ */
+function render(){
+  let q=($("search").value||"").trim();
+  let list=items.filter(r=>!q||r.code.includes(q)||r.loc.includes(q));
+  $("count").textContent=items.length;
+  $("tbody").innerHTML="";
+  list.forEach((r)=>{
+    let idx=items.indexOf(r);
+    let tr=document.createElement("tr");
+    tr.innerHTML=`<td>${idx+1}</td><td class="code" dir="ltr">${r.code}</td><td dir="ltr">${r.loc}</td><td>${r.photo?`<img src="${r.photo}" style="width:60px;height:60px;object-fit:cover;border-radius:8px">`:"-"}</td><td><button onclick="editItem(${idx})" style="background:#dbeafe;color:#1d4ed8;padding:6px 10px">✏️ تعديل</button></td><td><button onclick="delItem(${idx})" style="background:#fee;color:#dc2626;padding:6px 10px">🗑 حذف</button></td>`;
+    $("tbody").appendChild(tr);
+  });
+  save();
+}
+window.delItem=(idx)=>{ if(confirm("تحذف القطعة دي؟")){items.splice(idx,1); render();} };
+window.editItem=(idx)=>{ let r=items[idx]; if(!r) return; editingIndex=idx; $("code").value=r.code; $("loc").value=r.loc; $("addBtn").textContent="💾 حفظ التعديل"; $("addBtn").style.background="#1d4ed8"; window.scrollTo({top:$("code").offsetTop-20,behavior:"smooth"}); $("code").focus(); };
+$("search").addEventListener("input",render);
+
+$("addBtn").onclick=()=>{
+  let code=fmt($("code").value); let n=code.replace(/\D/g,"").length;
+  if(n!==10&&n!==12){alert("الرقم لازم 10 أو 12 رقم"); return;}
+  let loc=$("loc").value||curLoc();
+  let dup=findDup(code, editingIndex);
+  if(dup && !confirmDup(code,loc,dup)){
+    $("scanMsg").textContent="⚠️ "+code+" موجود في "+dup.loc+" - مش متسجل";
+    $("scanMsg").className="hint warn";
+    return;
+  }
+  let photoData=window._lastPhoto||"";
+  if(editingIndex>=0){
+    let oldPhoto=items[editingIndex]?items[editingIndex].photo:"";
+    items[editingIndex]={code,loc,photo:photoData||oldPhoto,date:isoDate(),time:isoTime()};
+    editingIndex=-1; $("addBtn").textContent="➕ إضافة + تسجيل"; $("addBtn").style.background="";
+    window._lastPhoto=""; $("photo").value=""; $("photoPreview").innerHTML="";
+    $("code").value=""; check(); render();
+    $("scanMsg").textContent="تم حفظ التعديل: "+code+" في "+loc; $("scanMsg").className="hint ok";
+    return;
+  }
+  items.unshift({code,loc,photo:photoData,date:isoDate(),time:isoTime()});
+  window._lastPhoto=""; $("photo").value=""; $("photoPreview").innerHTML="";
+  $("code").value=""; check(); render();
+  beep(); try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}
+  $("scanMsg").textContent="✅ اتسجل: "+code+" في "+loc+" - جاهز للي بعده"; $("scanMsg").className="hint ok";
+};
+$("clearBtn").onclick=()=>{if(confirm("تمسح كل القطع؟ اعمل نسخة احتياطية الأول لو محتاج.")){items=[]; render();}};
+
+function locsList(){
+  let s=[...new Set(items.map(r=>r.loc))];
+  let cur=$("loc").value; if(cur&&!s.includes(cur)) s.push(cur);
+  if(!s.length){for(let i=1;i<=12;i++) s.push("A1-01-"+pad(i));}
+  return s.sort();
+}
+
+/* ============ صورة القطعة: تصغير تلقائي قبل الحفظ ============ */
+function resizePhoto(file,maxDim,cb){
+  let rd=new FileReader();
+  rd.onload=()=>{
+    let img=new Image();
+    img.onload=()=>{
+      let w=img.width,h=img.height, scale=Math.min(1,maxDim/Math.max(w,h));
+      let cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
+      let c=document.createElement("canvas"); c.width=cw; c.height=ch;
+      c.getContext("2d").drawImage(img,0,0,cw,ch);
+      cb(c.toDataURL("image/jpeg",0.72));
+    };
+    img.onerror=()=>cb("");
+    img.src=rd.result;
+  };
+  rd.onerror=()=>cb("");
+  rd.readAsDataURL(file);
+}
+$("photo").addEventListener("change", e=>{
+  let file=e.target.files&&e.target.files[0]; if(!file) return;
+  resizePhoto(file,320,(dataUrl)=>{
+    window._lastPhoto=dataUrl;
+    $("photoPreview").innerHTML=dataUrl?`<img src="${dataUrl}" style="width:100px;height:100px;object-fit:cover;border-radius:10px;border:1px solid #ddd">`:"";
+  });
+});
+
+/* ============ تنزيل ملف ============ */
+function downloadBlob(data,name,type){
+  let blob=data instanceof Blob?data:new Blob([data],{type});
+  let a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function extFromDataUrl(d){ let m=/^data:image\/(\w+);/.exec(d||""); return m?(m[1]==="jpeg"?"jpeg":m[1]):"jpeg"; }
+
+/* ============ تصدير إكسيل الشغل (xlsx حقيقي + صور) ============ */
+$("excelWork").onclick=async()=>{
+  if(!items.length){alert("لسه مفيش قطع"); return;}
+  $("excelWork").disabled=true; $("excelWork").textContent="⏳ جاري التجهيز...";
+  try{
+    let wb=new ExcelJS.Workbook();
+    let ws=wb.addWorksheet("Items");
+    ws.columns=[{header:"Code",key:"code",width:20},{header:"Location",key:"loc",width:16},{header:"Date",key:"date",width:13},{header:"Time",key:"time",width:11},{header:"Photo",key:"photo",width:14}];
+    ws.getRow(1).font={bold:true}; ws.getRow(1).alignment={horizontal:"center"};
+    items.forEach((it,i)=>{
+      let row=ws.addRow({code:it.code,loc:it.loc,date:it.date,time:it.time});
+      row.alignment={horizontal:"center"};
+      if(it.photo){
+        try{
+          let imgId=wb.addImage({base64:it.photo,extension:extFromDataUrl(it.photo)});
+          ws.addImage(imgId,{tl:{col:4,row:row.number-1},ext:{width:58,height:58}});
+          ws.getRow(row.number).height=46;
+        }catch(e){}
+      }
+    });
+    let buf=await wb.xlsx.writeBuffer();
+    downloadBlob(buf,"toyota_work.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }catch(e){ alert("حصلت مشكلة في تجهيز الملف: "+e.message); }
+  $("excelWork").disabled=false; $("excelWork").textContent="📊 تصدير إكسيل الشغل (xlsx)";
+};
+
+/* ============ ملصقات الرفوف: باركود وQR كصور داخل الصفحة نفسها، وبعدين تتكتب في نافذة الطباعة ============ */
+function makeBarcodeDataUrl(text){
+  let c=document.createElement("canvas");
+  try{ JsBarcode(c,text,{format:"CODE128",height:46,width:2.2,displayValue:false,margin:0}); }catch(e){ return ""; }
+  return c.toDataURL("image/png");
+}
+async function makeQrDataUrl(text){
+  let c=document.createElement("canvas");
+  try{ await QRCode.toCanvas(c,text,{width:70,margin:1}); }catch(e){ return ""; }
+  return c.toDataURL("image/png");
+}
+$("pdfLabels").onclick=async()=>{
+  let locs=locsList();
+  let cards="";
+  for(const L of locs){
+    let bc=makeBarcodeDataUrl(L), qr=await makeQrDataUrl(L);
+    cards+='<div class="card"><div class="head">SHELF LOCATION</div><div class="loc">'+L+'</div>'
+      +(bc?'<img src="'+bc+'" style="width:90%;height:34px">':'')
+      +(qr?'<img src="'+qr+'" style="width:60px;height:60px;margin-top:4px">':'')
+      +'</div>';
+  }
+  let w=window.open("","_blank");
+  if(!w){ alert("المتصفح منع فتح نافذة جديدة. اسمح بالنوافذ المنبثقة وجرب تاني."); return; }
+  let html='<!DOCTYPE html><html dir="ltr"><head><meta charset="utf-8"><title>Labels</title><style>body{font-family:Arial;padding:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{border:2px solid #1d6fe0;border-radius:16px;overflow:hidden;text-align:center;padding-bottom:8px}.head{background:#1d6fe0;color:#fff;padding:8px;font-weight:bold}.loc{font-size:30px;font-weight:bold;padding:8px}@media print{.noprint{display:none}}</style></head><body><div class="noprint" style="text-align:center"><button onclick="window.print()" style="padding:12px 20px;font-size:16px;background:#1d6fe0;color:#fff;border:none;border-radius:8px">Print / Save as PDF</button> '+locs.length+' labels</div><div class="grid">'+cards+'</div></body></html>';
+  w.document.write(html); w.document.close();
+};
+
+/* ============ تصدير ملصقات الرفوف (xlsx حقيقي) ============ */
+$("excelLabels").onclick=async()=>{
+  let locs=locsList();
+  $("excelLabels").disabled=true; $("excelLabels").textContent="⏳ جاري التجهيز...";
+  try{
+    let wb=new ExcelJS.Workbook();
+    let ws=wb.addWorksheet("Labels");
+    ws.getColumn(1).width=24; ws.getColumn(2).width=24;
+    let r=1;
+    for(let i=0;i<locs.length;i+=2){
+      ws.getRow(r).height=60;
+      for(let c=0;c<2;c++){
+        let L=locs[i+c]; if(!L) continue;
+        let cell=ws.getCell(r,c+1);
+        cell.value=L; cell.font={bold:true,size:18}; cell.alignment={horizontal:"center",vertical:"middle"};
+        cell.border={top:{style:"thick"},bottom:{style:"thick"},left:{style:"thick"},right:{style:"thick"}};
+        let bc=makeBarcodeDataUrl(L);
+        if(bc){ let imgId=wb.addImage({base64:bc,extension:"png"}); ws.addImage(imgId,{tl:{col:c,row:r-1+0.55},ext:{width:170,height:40}}); }
+      }
+      r++;
+    }
+    let buf=await wb.xlsx.writeBuffer();
+    downloadBlob(buf,"toyota_labels.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }catch(e){ alert("حصلت مشكلة في تجهيز الملف: "+e.message); }
+  $("excelLabels").disabled=false; $("excelLabels").textContent="📊 تصدير ملصقات الرفوف (xlsx)";
+};
+
+/* ============ تقرير HTML بالصور - احتياطي لو رقم غلط ============ */
+$("exportPhotosBtn").onclick=()=>{
+  if(!items.length){ alert("لسه مفيش قطع"); return; }
+  let h='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تقرير بالصور</title><style>body{font-family:Tahoma;padding:16px} table{width:100%;border-collapse:collapse} th,td{border:1px solid #333;padding:8px;text-align:center} th{background:#111;color:#fff} img{width:120px;height:120px;object-fit:cover} .code{direction:ltr}</style></head><body>';
+  h+='<h1>📦 مستودع تويوتا - تقرير بالصور</h1><p>عدد القطع: '+items.length+' - لو رقم غلط، ارجع للصورة</p>';
+  h+='<table><tr><th>#</th><th>رقم القطعة</th><th>المكان</th><th>التاريخ</th><th>الصورة</th></tr>';
+  items.forEach((r,i)=>{ h+='<tr><td>'+(i+1)+'</td><td class="code">'+r.code+'</td><td dir="ltr">'+r.loc+'</td><td>'+r.date+' '+r.time+'</td><td>'+(r.photo?'<img src="'+r.photo+'">':"-")+'</td></tr>'; });
+  h+='</table></body></html>';
+  downloadBlob(h,"toyota_with_photos.html","text/html;charset=utf-8");
+};
+
+/* ============ نسخة احتياطية واسترجاع ============ */
+$("backupBtn").onclick=()=>{
+  let payload={v:1,app:"toyota",exportedAt:new Date().toISOString(),items,zones,stands,shelfMax,posMax};
+  downloadBlob(JSON.stringify(payload,null,2),"toyota_backup_"+isoDate()+".json","application/json");
+};
+$("restoreFile").addEventListener("change", e=>{
+  let file=e.target.files&&e.target.files[0]; if(!file) return;
+  let rd=new FileReader();
+  rd.onload=()=>{
+    let data;
+    try{ data=JSON.parse(rd.result); }catch(err){ alert("الملف ده مش ملف نسخة احتياطية سليم."); e.target.value=""; return; }
+    if(!data||!Array.isArray(data.items)){ alert("الملف ده مش ملف نسخة احتياطية سليم."); e.target.value=""; return; }
+    if(!confirm("هيستبدل كل البيانات الحالية بـ "+data.items.length+" قطعة من الملف. متأكد؟")){ e.target.value=""; return; }
+    items=data.items||[];
+    zones=data.zones&&data.zones.length?data.zones:["A"];
+    stands=data.stands||{A:1};
+    shelfMax=data.shelfMax||10; posMax=data.posMax||10;
+    save(); refreshZone(); render();
+    alert("تم الاسترجاع: "+items.length+" قطعة.");
+    e.target.value="";
+  };
+  rd.onerror=()=>{ alert("مشي قراءة الملف."); e.target.value=""; };
+  rd.readAsText(file);
+});
+
+/* ============ الباركود والـQR في معاينة المكان الحالي ============ */
+function drawPrettyBarcode(){
+  try{
+    let loc=curLoc();
+    $("previewBig").textContent=loc;
+    JsBarcode("#curBarcode",loc,{format:"CODE128",height:46,width:2.2,displayValue:false,margin:0,background:"#ffffff",lineColor:"#000000"});
+    let qr=$("curQR");
+    if(window.QRCode&&qr) QRCode.toCanvas(qr,loc,{width:60,margin:1});
+  }catch(e){}
+}
+
+refreshZone(); render(); check();
+</script>
+</body>
+</html>
