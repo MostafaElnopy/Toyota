@@ -90,6 +90,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   </div>
   <label>نوع الباركود</label>
   <select id="fmt"><option value="">الكل (تلقائي)</option><option value="code_128">Code 128 فقط</option><option value="code_39">Code 39 فقط</option><option value="qr">QR فقط</option></select>
+  <label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="autoPh" checked style="width:auto;margin:0"> 📸 صوّر القطعة تلقائي مع كل مسح</label>
   <div class="hint" id="scanMsg">وجّه الكاميرا على باركود القطعة (أو على ملصق الرف لتثبيت المكان)</div>
   <div class="hint">امسح ملصق الرف الأول عشان يتثبّت المكان، وبعدين امسح القطع. 🎯 دقة عالية = القراءة تتكرر مرتين قبل التسجيل (أضمن). لو الكاميرا مش شغالة اكتب الرقم بإيدك.</div>
 </div>
@@ -183,9 +184,13 @@ function gotoLoc(L){
 /* ============ رقم القطعة ============ */
 function fmt(raw){const d=(raw||"").replace(/\D/g,"").slice(0,12);let o="";for(let i=0;i<d.length;i++){if(i>0&&i%5===0)o+="-";o+=d[i];}return o;}
 function partCode(raw){
-  const s=String(raw),tk=s.match(/\d[\d-]*\d/g)||[];
-  for(const t of tk){const d=t.replace(/\D/g,"");if(d.length===10||d.length===12)return fmt(d);}
-  const all=s.replace(/\D/g,"");return(all.length===10||all.length===12)?fmt(all):"";
+  /* بيشيل أي حرف أو رمز مش رقم ($ وحروف وشرط ومسافات...) ويسيب الأرقام بس */
+  const s=String(raw),all=s.replace(/\D/g,"");
+  if(all.length===10||all.length===12)return fmt(all);
+  for(const t of (s.match(/\d[\d\s-]*\d/g)||[])){const d=t.replace(/\D/g,"");if(d.length===10||d.length===12)return fmt(d);}
+  const i=all.indexOf("04000");   /* أرقام زيادة قبل أو بعد رقم القطعة */
+  if(i>=0){const r=all.slice(i);if(r.length>=12)return fmt(r.slice(0,12));if(r.length>=10)return fmt(r.slice(0,10));}
+  return"";
 }
 function check(){
   const f=$("code").value,n=f.replace(/\D/g,"").length,h=$("codeHint");
@@ -194,7 +199,7 @@ function check(){
   else{h.textContent="⚠️ الرقم ناقص - لازم 10 أو 12 رقم (كتبت "+n+")";h.className="hint warn";}
 }
 $("code").addEventListener("input",()=>{$("code").value=fmt($("code").value);check();});
-$("btn04000").onclick=()=>{$("code").value="04000-";$("code").focus();check();};
+$("btn04000").onclick=()=>{$("code").value="04000";$("code").focus();check();};
 
 /* ============ أصوات ============ */
 let AC=null;
@@ -352,15 +357,23 @@ function onScan(raw){
   if(!best||best.n<need||t-best.f<settle)return;
   rb=[];lastC=best.c;lastCT=t;handleCode(best.c);
 }
+function autoSnap(){
+  if(!$("autoPh").checked||cur.full)return;
+  const v=h5?document.querySelector("#reader video"):$("v");
+  if(v&&v.videoWidth)try{setPhoto(v,v.videoWidth,v.videoHeight);}catch(e){}
+}
+try{$("autoPh").checked=localStorage.getItem("toyota_autoph")!=="0";}catch(e){}
+$("autoPh").onchange=()=>{try{localStorage.setItem("toyota_autoph",$("autoPh").checked?"1":"0");}catch(e){}};
 function flash(){const f=$("fr");f.classList.add("ok");setTimeout(()=>f.classList.remove("ok"),500);}
 async function handleCode(raw){
   flash();
   const L=parseLoc(raw);
   if(L){if(gotoLoc(L)){beep(660,.15);msg("📍 اتثبّت المكان من الملصق: "+$("loc").value,"ok");}else msg("⚠️ مكان غريب: "+raw,"warn");return;}
   const code=partCode(raw);
-  if(!code){beep(200,.2,"square");msg("⚠️ باركود مش رقم قطعة ولا مكان: "+String(raw).slice(0,40),"warn");return;}
+  if(!code){beep(200,.2,"square");msg("⚠️ مش رقم قطعة: القراءة ["+String(raw).slice(0,40)+"] فيها "+String(raw).replace(/\D/g,"").length+" رقم","warn");return;}
   $("code").value=code;check();
   if(editId){beep(880,.1);msg("✅ اتمسح: "+code+" - دوس 💾 حفظ التعديل","ok");return;}
+  autoSnap();
   const loc=$("loc").value||curLoc();
   if(await commit(code,loc,false)){beep(880,.12);try{navigator.vibrate&&navigator.vibrate(100);}catch(e){}msg("✅ اتسجل: "+code+" في "+loc+" - وجّه على اللي بعده","ok");}
   else msg("⚠️ "+code+" متسجل قبل كده - اختار من الشريط اللي فوق","warn");
