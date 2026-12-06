@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 </style>
 </head>
 <body>
-<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v4.0</small></h1>
+<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v4.1</small></h1>
 <div class="warnbox" id="dup" hidden><div id="dupTxt"></div><div class="row" style="margin-top:8px"><button class="b-green" id="dupYes">سجّل برضه</button><button class="b-white" id="dupNo">تجاهل</button></div></div>
 <div id="lb" hidden onclick="this.hidden=true"><img id="lbImg" alt=""></div>
 <div style="text-align:center;font-size:12px;color:#666;margin:4px">toyota.meshelnopy.com - مستقل، من غير نقل ولا جرد</div>
@@ -56,6 +56,9 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
     <button class="b-white sm" id="snap">📸 صورة</button>
     <button class="b-white sm" id="acc">🎯 دقة عالية</button>
     <button class="b-white sm" id="rcam">📷 إعادة فتح</button>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <button class="b-white" id="ocrBtn" style="width:100%">🔤 اقرا الرقم المكتوب (لو الباركود بيقرا غلط)</button>
   </div>
   <div class="hint" id="scanMsg">وجّه الكاميرا على باركود القطعة (أو على ملصق الرف لتثبيت المكان)</div>
 </div>
@@ -146,7 +149,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <button class="b-white" id="clearBtn" style="width:100%;margin-top:6px">🗑️ مسح كل القطع</button>
 </div>
 
-<div class="foot">إصدار 4.0 - 6 ديسمبر 2026</div>
+<div class="foot">إصدار 4.1 - 6 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -362,8 +365,8 @@ function startLoop(){
       let r=await det.detect(cv);
       if(!r.length){missN++;if(missN%2===0){try{r=await det.detect(enhance());}catch(e){}}}
       if(r.length){missN=0;
-        const on=$("whiteOnly").checked,good=r.filter(x=>!on||isWhite(cx,x.boundingBox)).map(x=>x.rawValue);
-        if(good.length)onScan(good.find(x=>parseLoc(x)||partCode(x))||good[0]);
+        const on=$("whiteOnly").checked,good=r.filter(x=>!on||isWhite(cx,x.boundingBox));
+        if(good.length){const pk=good.find(x=>parseLoc(x.rawValue)||partCode(x.rawValue))||good[0];onScan(pk.rawValue,WEAK.indexOf(pk.format)>=0);}
         else if(Date.now()-lastColorMsg>1500){lastColorMsg=Date.now();msg("⚠️ ده استيكر ملوّن (أصفر/أحمر/أخضر) - اتجاهل. وجّه على الاستيكر الأبيض","warn");}
       }
     }catch(e){}
@@ -409,15 +412,18 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){wasOn=camO
 
 /* تثبيت القراءة: قراءة مقطوعة بتتتجاهل لو ظهرت أطول منها، ونفس الكود قدام الكاميرا ما بيتسجلش مرتين */
 let rb=[],lastC="",lastCT=0;
-function onScan(raw){
+/* صيغ بدون checksum (بتقرا غلط كتير) لازم تتكرر 3 مرات؛ Code128 فيه checksum فكفاية مرتين */
+const WEAK=["code_39","code_93","itf","codabar"];
+function onScan(raw,weak){
+  if(ocrBusy)return;
   const c=String(raw||"").trim();if(!c)return;
   const t=Date.now(),need=acc?2:1,settle=acc?400:250;
   if(lastC&&t-lastCT<3000&&lastC.indexOf(c)>=0){lastCT=t;return;}
-  rb=rb.filter(r=>t-r.t<1200);rb.push({c,t});
+  rb=rb.filter(r=>t-r.t<1600);rb.push({c,t,w:weak?1:0});
   const g={},keys=[];let best=null;
-  rb.forEach(r=>{let o=g[r.c];if(!o){o=g[r.c]={c:r.c,n:0,f:r.t};keys.push(r.c);}o.n++;});
+  rb.forEach(r=>{let o=g[r.c];if(!o){o=g[r.c]={c:r.c,n:0,f:r.t,w:0};keys.push(r.c);}o.n++;if(r.w)o.w=1;});
   keys.forEach(k=>{if(keys.some(o=>o!==k&&o.length>k.length&&o.indexOf(k)>=0))return;const o=g[k];if(!best||o.n>best.n||(o.n===best.n&&o.f<best.f))best=o;});
-  if(!best||best.n<need||t-best.f<settle)return;
+  if(!best||best.n<(best.w?Math.max(3,need):need)||t-best.f<settle)return;
   rb=[];lastC=best.c;lastCT=t;handleCode(best.c);
 }
 function autoSnap(){
@@ -450,6 +456,42 @@ async function handleCode(raw){
 
 /* اسم ملف جديد في كل مرة: prefix_التاريخ_01 ثم 02 ... ويبدأ من 01 مع كل يوم جديد */
 function outName(prefix,ext){const d=isoDate(),k="toyota_seq_"+prefix+"_"+d;let n=1;try{n=(parseInt(localStorage.getItem(k)||"0",10)||0)+1;localStorage.setItem(k,String(n));}catch(e){n=Math.floor(Date.now()/1000)%100;}return prefix+"_"+d+"_"+pad(n)+"."+ext;}
+/* ============ قراءة الرقم المكتوب (OCR محلي، من غير نت بعد أول تحميل) ============ */
+let ocrBusy=false,ocrP=null;
+function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement("script");e.src=src;e.onload=res;e.onerror=()=>rej(new Error("مقدرتش أحمّل "+src));document.head.appendChild(e);});}
+function ocrInit(){
+  if(ocrP)return ocrP;
+  ocrP=(async()=>{
+    if(!window.Tesseract)await loadScript("vendor/ocr/tesseract.min.js");
+    const base=new URL("vendor/ocr/",location.href).href;
+    const w=await Tesseract.createWorker("eng",1,{workerPath:base+"worker.min.js",corePath:base,langPath:base,gzip:false,cacheMethod:"none"});
+    await w.setParameters({tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ",tessedit_pageseg_mode:"6"});
+    return w;
+  })();
+  ocrP.catch(()=>{ocrP=null;});return ocrP;
+}
+function ocrCodes(txt){
+  const out=[];
+  String(txt||"").toUpperCase().split("\n").forEach(line=>{
+    line.split(/\s+/).forEach(tk=>{const a=alnum(tk);if(a.length>=8&&a.length<=14&&(a.match(/\d/g)||[]).length>=4&&out.indexOf(a)<0)out.push(a);});
+  });
+  out.sort((a,b)=>(okLen(b)-okLen(a))||(b.length-a.length));return out;
+}
+$("ocrBtn").onclick=async()=>{
+  const v=h5?document.querySelector("#reader video"):$("v");
+  if(!camOn||!v||!v.videoWidth||!cropFrame(v)){msg("شغّل الكاميرا ووجّهها على الرقم المكتوب الأول","warn");return;}
+  ocrBusy=true;const b=$("ocrBtn"),t0=b.textContent;b.disabled=true;
+  try{
+    msg("🔤 بقرا الرقم المكتوب... (أول مرة بتتأخر شوية)");
+    const c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;c.getContext("2d").drawImage(cv,0,0);
+    const w=await ocrInit(),r=await w.recognize(c),list=ocrCodes(r.data.text);
+    if(list.length){$("code").value=fmt(list[0],20);fromBad=false;check();autoSnap();beep(760,.1);
+      msg("🔤 قريت المكتوب: "+fmt(list[0],20)+(okLen(list[0])?" - راجعه مع الصورة وادوس إضافة":" - مش 10 أو 12 خانة، عدّل عليه")+(list.length>1?" (في احتمالات تانية: "+list.slice(1,3).map(x=>fmt(x,20)).join(" | ")+")":""),okLen(list[0])?"ok":"warn");}
+    else msg("🔤 مش لاقي رقم مكتوب واضح. قرّب شوية وثبّت إيدك وجرّب تاني","warn");
+  }catch(e){msg("تعذّر تشغيل قراءة المكتوب: "+(e&&e.message||e),"warn");}
+  ocrBusy=false;b.disabled=false;b.textContent=t0;
+};
+
 /* ============ تنزيل ملف ============ */
 function downloadBlob(data,name,type){const blob=data instanceof Blob?data:new Blob([data],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
 const XLSX_T="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
