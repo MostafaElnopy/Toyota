@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 </style>
 </head>
 <body>
-<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v4.1</small></h1>
+<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v4.3</small></h1>
 <div class="warnbox" id="dup" hidden><div id="dupTxt"></div><div class="row" style="margin-top:8px"><button class="b-green" id="dupYes">سجّل برضه</button><button class="b-white" id="dupNo">تجاهل</button></div></div>
 <div id="lb" hidden onclick="this.hidden=true"><img id="lbImg" alt=""></div>
 <div style="text-align:center;font-size:12px;color:#666;margin:4px">toyota.meshelnopy.com - مستقل، من غير نقل ولا جرد</div>
@@ -74,6 +74,15 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <input id="photo" type="file" accept="image/*" capture="environment">
   <div id="photoPreview" style="margin:6px 0"></div>
   <label>المكان المثبّت</label><input id="loc" value="A1-01-01" readonly>
+  <div id="editLoc" hidden style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px;margin:4px 0 8px">
+    <div class="hint" style="margin-bottom:4px">✏️ تعديل المكان (المنطقة / الاستند / الرف / المكان)</div>
+    <div class="row">
+      <div><label>المنطقة</label><input id="eZ" maxlength="3" autocapitalize="characters" style="text-align:center;margin-bottom:0"></div>
+      <div><label>الاستند</label><input id="eS" type="number" inputmode="numeric" min="1" style="text-align:center;margin-bottom:0"></div>
+      <div><label>الرف</label><input id="eH" type="number" inputmode="numeric" min="1" style="text-align:center;margin-bottom:0"></div>
+      <div><label>المكان</label><input id="eP" type="number" inputmode="numeric" min="1" style="text-align:center;margin-bottom:0"></div>
+    </div>
+  </div>
   <button class="b-green" id="addBtn" style="width:100%">➕ إضافة + تسجيل</button>
   <button class="b-white" id="cancelEdit" hidden style="width:100%;margin-top:6px">✖ إلغاء التعديل</button>
 </div>
@@ -149,7 +158,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <button class="b-white" id="clearBtn" style="width:100%;margin-top:6px">🗑️ مسح كل القطع</button>
 </div>
 
-<div class="foot">إصدار 4.1 - 6 ديسمبر 2026</div>
+<div class="foot">إصدار 4.3 - 6 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -215,7 +224,9 @@ let fromBad=false;
 $("code").addEventListener("paste",e=>{try{const t=(e.clipboardData||window.clipboardData).getData("text");if(/\s/.test(t.trim())){e.preventDefault();$("code").value=partCode(t)||bestGuess(t);fromBad=false;check();}}catch(x){}});
 /* ============ أصوات ============ */
 let AC=null;
-function beep(f,d,t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02);}catch(e){}}
+function beep(f,d,t,vol){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(vol||.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02);}catch(e){}}
+/* صوت زي سكانر الكاشير: بيب قصير حاد وعالي */
+function scanBeep(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type="square";o.frequency.setValueAtTime(2700,n);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.5,n+.006);g.gain.setValueAtTime(.5,n+.09);g.gain.exponentialRampToValueAtTime(.0001,n+.13);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+.14);}catch(e){}}
 function dupSound(){beep(220,.25,"square");setTimeout(()=>beep(220,.25,"square"),320);try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}
 
 /* ============ التخزين: IndexedDB (الصور فيها، مش في localStorage) ============ */
@@ -241,26 +252,40 @@ $("photo").addEventListener("change",async e=>{const f=e.target.files&&e.target.
 /* ============ التسجيل (كاميرا + إدخال يدوي) ============ */
 function hideDup(){pending=null;$("dup").hidden=true;}
 async function commit(code,loc,force){
+  if(editId){const nl=eLocRead();if(nl)loc=nl;}
   const dup=force?null:items.find(r=>alnum(r.code)===alnum(code)&&r.id!==editId);
   if(dup){pending={code,loc};$("dupTxt").textContent="⚠️ "+code+" متسجل قبل كده في "+dup.loc+" — تسجّله كمان في "+loc+"؟ (عادي لو نفس القطعة في أكتر من رف)";$("dup").hidden=false;dupSound();return false;}
   hideDup();
   let it;
-  if(editId){it=items.find(r=>r.id===editId);if(!it){endEdit();return false;}it.code=code;it.loc=loc;}
+  if(editId){it=items.find(r=>r.id===editId);if(!it){endEdit();return false;}const nl=eLocRead();if(!nl){alert("المكان ناقص: اكتب المنطقة (حروف) والاستند والرف والمكان (أرقام)");return false;}loc=nl;eLocRegister(parseLoc(nl));it.code=code;it.loc=nl;}
   else{it={id:uid(),ts:Date.now(),code,loc,date:isoDate(),time:isoTime(),th:"",ph:0};items.unshift(it);}
   if(cur.full){it.th=cur.th;it.ph=1;await putPhoto(it.id,cur.full);}
   await dbPut("items",it);
   endEdit();clearPhoto();$("code").value="";check();render();return true;
 }
-function endEdit(){if(editId&&prevLoc)$("loc").value=prevLoc;editId=null;$("addBtn").textContent="➕ إضافة + تسجيل";$("addBtn").style.background="";$("cancelEdit").hidden=true;}
+function eLocRead(){
+  const z=($("eZ").value||"").toUpperCase().replace(/[^A-Z]/g,""),sn=parseInt($("eS").value,10),sh=parseInt($("eH").value,10),ps=parseInt($("eP").value,10);
+  if(!z||!(sn>0)||!(sh>0)||!(ps>0))return"";return z+sn+"-"+pad(sh)+"-"+pad(ps);
+}
+function eLocSync(){const L=eLocRead();if(L)$("loc").value=L;}
+["eZ","eS","eH","eP"].forEach(id=>$(id).addEventListener("input",eLocSync));
+function eLocFill(loc){const L=parseLoc(loc);$("eZ").value=L?L.z:"";$("eS").value=L?L.sn:"";$("eH").value=L?L.sh:"";$("eP").value=L?L.ps:"";$("editLoc").hidden=false;}
+function eLocRegister(L){ /* لو المكان الجديد برا الحدود الحالية نوسّعها من غير ما نغيّر المكان المثبّت */
+  if(!zones.includes(L.z))zones.push(L.z);
+  stands[L.z]=Math.max(stands[L.z]||1,L.sn);shelfMax=Math.max(shelfMax,L.sh);posMax=Math.max(posMax,L.ps);saveCfg();
+  const z=$("zone").value,st=$("stand").value,sh=$("shelf").value,ps=$("pos").value;
+  fill($("zone"),zones,z);fillStands(z,st);fillShelfPos(sh,ps);
+}
+function endEdit(){$("editLoc").hidden=true;if(editId&&prevLoc)$("loc").value=prevLoc;editId=null;$("addBtn").textContent="➕ إضافة + تسجيل";$("addBtn").style.background="";$("cancelEdit").hidden=true;}
 $("addBtn").onclick=async()=>{
   const code=fmt($("code").value),n=alnum(code).length;
   if(n!==10&&n!==12){alert("الرقم لازم 10 أو 12 خانة (أرقام وحروف)");return;}
   const loc=$("loc").value||curLoc(),ed=!!editId;
-  if(await commit(code,loc,false)){beep(880,.1);msg((ed?"تم حفظ التعديل: ":"✅ اتسجل: ")+code+" في "+loc+(ed?"":" - جاهز للي بعده"),"ok");}
+  if(await commit(code,loc,false)){scanBeep();msg((ed?"تم حفظ التعديل: ":"✅ اتسجل: ")+code+" في "+loc+(ed?"":" - جاهز للي بعده"),"ok");}
 };
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("code").blur();$("addBtn").click();}});
 $("cancelEdit").onclick=()=>{endEdit();$("code").value="";check();clearPhoto();};
-$("dupYes").onclick=async()=>{if(!pending)return;const p=pending;if(await commit(p.code,p.loc,true)){beep(880,.1);msg("✅ اتسجل برضه: "+p.code+" في "+p.loc,"ok");}};
+$("dupYes").onclick=async()=>{if(!pending)return;const p=pending;if(await commit(p.code,p.loc,true)){scanBeep();msg("✅ اتسجل برضه: "+p.code+" في "+p.loc,"ok");}};
 $("dupNo").onclick=()=>{hideDup();msg("اتجاهلت القطعة دي","warn");};
 
 /* ============ القايمة ============ */
@@ -277,7 +302,7 @@ $("search").addEventListener("input",()=>{shown=100;render();});
 $("tbody").addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id,r=items.find(x=>x.id===id);if(!r)return;
   if(b.dataset.a==="d"){if(confirm("تحذف القطعة دي؟")){items=items.filter(x=>x.id!==id);await dbDel("items",id);await dbDel("photos",id);delete memPh[id];render();}}
-  else if(b.dataset.a==="e"){if(!editId)prevLoc=$("loc").value;editId=id;$("code").value=r.code;$("loc").value=r.loc;$("addBtn").textContent="💾 حفظ التعديل";$("addBtn").style.background="#1d4ed8";$("cancelEdit").hidden=false;check();window.scrollTo({top:$("code").offsetTop-20,behavior:"smooth"});$("code").focus();}
+  else if(b.dataset.a==="e"){if(!editId)prevLoc=$("loc").value;editId=id;$("code").value=r.code;$("loc").value=r.loc;eLocFill(r.loc);$("addBtn").textContent="💾 حفظ التعديل";$("addBtn").style.background="#1d4ed8";$("cancelEdit").hidden=false;check();window.scrollTo({top:$("code").offsetTop-20,behavior:"smooth"});$("code").focus();}
   else if(b.dataset.a==="p"){const d=await getPhoto(id);if(d){$("lbImg").src=d;$("lb").hidden=false;}}
 });
 $("clearBtn").onclick=async()=>{if(confirm("تمسح كل القطع؟ اعمل نسخة احتياطية الأول لو محتاج.")){items=[];await dbClear();for(const k in memPh)delete memPh[k];render();}};
@@ -299,13 +324,13 @@ function curTrack(){try{const s=stream||(document.querySelector("#reader video")
 function waitFrames(v){return new Promise(res=>{let n=0;(function chk(){if(v.videoWidth>0)return res(true);if(++n>25)return res(false);setTimeout(chk,100);})();});}
 function setupTorch(){let cap={};const t=curTrack();try{cap=t&&t.getCapabilities?t.getCapabilities():{};}catch(e){}torch=false;$("tor").hidden=!cap.torch;
   try{if(t&&cap.focusMode&&cap.focusMode.includes("continuous"))t.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{});}catch(e){}
-  zmLv=0;try{if(cap.zoom){$("zm").hidden=false;zoomTo(2);}else $("zm").hidden=true;}catch(e){$("zm").hidden=true;}}
+  zmLv=0;try{if(cap.zoom){$("zm").hidden=false;zoomTo(1);}else $("zm").hidden=true;}catch(e){$("zm").hidden=true;}}
 let zmLv=0;
 function zoomTo(x){const t=curTrack();if(!t||!t.getCapabilities)return;try{const z=t.getCapabilities().zoom;if(!z)return;const v=Math.max(z.min,Math.min(z.max,x));t.applyConstraints({advanced:[{zoom:v}]}).then(()=>{$("zm").textContent="🔍 "+(Math.round(v*10)/10)+"x";}).catch(()=>{});}catch(e){}}
-$("zm").onclick=()=>{zmLv=(zmLv+1)%4;zoomTo([2,3,1,1.5][zmLv]);};
+$("zm").onclick=()=>{zmLv=(zmLv+1)%4;zoomTo([1,2,3,1.5][zmLv]);};
 async function openCam(deviceId){
   stopStream();
-  const hi={width:{ideal:2560},height:{ideal:1440}},mid={width:{ideal:1920},height:{ideal:1080}};
+  const hi={width:{ideal:1280},height:{ideal:720}},mid={};
   const tries=deviceId?[{video:Object.assign({deviceId:{exact:deviceId}},hi)},{video:Object.assign({deviceId:{exact:deviceId}},mid)}]:[{video:Object.assign({facingMode:{ideal:"environment"}},hi)},{video:Object.assign({facingMode:{ideal:"environment"}},mid)},{video:true}];
   let st=null,lastE=null;
   for(let i=0;i<tries.length&&!st;i++){try{st=await navigator.mediaDevices.getUserMedia(tries[i]);}catch(e){lastE=e;if(e&&e.name==="NotAllowedError")break;}}
@@ -323,15 +348,19 @@ function cropFrame(v){
   const cw=v.clientWidth,ch=v.clientHeight,vw=v.videoWidth,vh=v.videoHeight;if(!cw||!ch||!vw||!vh)return false;
   const s=Math.max(cw/vw,ch/vh),ox=(vw*s-cw)/2,oy=(vh*s-ch)/2;
   const sx=Math.max(0,(cw*.06+ox)/s),sy=Math.max(0,(ch*.2+oy)/s),sw=Math.min(vw-sx,cw*.88/s),sh=Math.min(vh-sy,ch*.6/s);
-  const k=Math.min(1.5,2000/sw);cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(sh*k));
+  const k=Math.min(1,1600/sw);cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(sh*k));
   cx.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);return true;
 }
-function isWhite(c,bb){
+const wc=document.createElement("canvas"),wx=wc.getContext("2d",{willReadFrequently:true});
+function isWhite(src,bb){
   try{
-    const p=Math.max(bb.width,bb.height)*.25,x=Math.max(0,Math.floor(bb.x-p)),y=Math.max(0,Math.floor(bb.y-p)),w=Math.min(cv.width-x,Math.ceil(bb.width+2*p)),h=Math.min(cv.height-y,Math.ceil(bb.height+2*p));
+    const SW=src.videoWidth||src.width,SH=src.videoHeight||src.height;
+    const p=Math.max(bb.width,bb.height)*.25,x=Math.max(0,Math.floor(bb.x-p)),y=Math.max(0,Math.floor(bb.y-p)),w=Math.min(SW-x,Math.ceil(bb.width+2*p)),h=Math.min(SH-y,Math.ceil(bb.height+2*p));
     if(w<2||h<2)return true;
-    const d=c.getImageData(x,y,w,h).data,px=[];
-    for(let i=0;i<d.length;i+=16)px.push([d[i]+d[i+1]+d[i+2],d[i],d[i+1],d[i+2]]);
+    const k=Math.min(1,100/Math.max(w,h));wc.width=Math.max(1,Math.round(w*k));wc.height=Math.max(1,Math.round(h*k));
+    wx.drawImage(src,x,y,w,h,0,0,wc.width,wc.height);
+    const d=wx.getImageData(0,0,wc.width,wc.height).data,px=[];
+    for(let i=0;i<d.length;i+=8)px.push([d[i]+d[i+1]+d[i+2],d[i],d[i+1],d[i+2]]);
     px.sort((a,b)=>b[0]-a[0]);const t=px.slice(0,Math.max(1,Math.floor(px.length*.4)));
     let r=0,g=0,b=0;t.forEach(q=>{r+=q[1];g+=q[2];b+=q[3];});r/=t.length;g/=t.length;b/=t.length;
     const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<=90)return false;
@@ -340,6 +369,12 @@ function isWhite(c,bb){
     let hu;const dd=mx-mn;if(mx===r)hu=60*(((g-b)/dd+6)%6);else if(mx===g)hu=60*((b-r)/dd+2);else hu=60*((r-g)/dd+4);
     return hu>=165&&hu<=275&&sat<.65;
   }catch(e){return true;}
+}
+/* مركز الباركود جوه الإطار الظاهر (بسماحية صغيرة) */
+function inFrame(bb,v){
+  const cw=v.clientWidth,ch=v.clientHeight,vw=v.videoWidth,vh=v.videoHeight;if(!cw||!ch||!vw||!vh)return true;
+  const s=Math.max(cw/vw,ch/vh),ox=(vw*s-cw)/2,oy=(vh*s-ch)/2,x=(bb.x+bb.width/2)*s-ox,y=(bb.y+bb.height/2)*s-oy;
+  return x>=cw*.02&&x<=cw*.98&&y>=ch*.12&&y<=ch*.88;
 }
 const cv2=document.createElement("canvas"),cx2=cv2.getContext("2d",{willReadFrequently:true});
 /* نسخة معزّزة: تدرّج رمادي + مط التباين + شحذ خفيف، بتساعد مع الصورة الباهتة/المهزوزة */
@@ -357,21 +392,22 @@ function enhance(){
   cx2.putImageData(o,0,0);return cv2;
 }
 let missN=0;
+/* القراءة السريعة: BarcodeDetector على الفيديو مباشرة (زي النقل والجرد). لو فشل كذا مرة نجرّب نسخة معزّزة من الإطار */
 function startLoop(){
   clearInterval(timer);let busy=false;
   timer=setInterval(async()=>{
-    const v=$("v");if(busy||!stream||v.readyState<2||!cropFrame(v))return;busy=true;
+    const v=$("v");if(busy||ocrBusy||!stream||v.readyState<2||!v.videoWidth)return;busy=true;
     try{
-      let r=await det.detect(cv);
-      if(!r.length){missN++;if(missN%2===0){try{r=await det.detect(enhance());}catch(e){}}}
+      let src=v,r=(await det.detect(v)).filter(x=>inFrame(x.boundingBox,v));
+      if(!r.length){missN++;if(missN%4===0&&cropFrame(v)){try{r=await det.detect(enhance());src=cv;}catch(e){}}}
       if(r.length){missN=0;
-        const on=$("whiteOnly").checked,good=r.filter(x=>!on||isWhite(cx,x.boundingBox));
+        const on=$("whiteOnly").checked,good=r.filter(x=>!on||isWhite(src,x.boundingBox));
         if(good.length){const pk=good.find(x=>parseLoc(x.rawValue)||partCode(x.rawValue))||good[0];onScan(pk.rawValue,WEAK.indexOf(pk.format)>=0);}
         else if(Date.now()-lastColorMsg>1500){lastColorMsg=Date.now();msg("⚠️ ده استيكر ملوّن (أصفر/أحمر/أخضر) - اتجاهل. وجّه على الاستيكر الأبيض","warn");}
       }
     }catch(e){}
     busy=false;
-  },140);
+  },100);
 }
 async function startH5(id){
   $("v").style.display="none";$("reader").style.display="block";$("fr").hidden=true;
@@ -417,7 +453,7 @@ const WEAK=["code_39","code_93","itf","codabar"];
 function onScan(raw,weak){
   if(ocrBusy)return;
   const c=String(raw||"").trim();if(!c)return;
-  const t=Date.now(),need=acc?2:1,settle=acc?400:250;
+  const t=Date.now(),need=acc?2:1,settle=acc?300:200;
   if(lastC&&t-lastCT<3000&&lastC.indexOf(c)>=0){lastCT=t;return;}
   rb=rb.filter(r=>t-r.t<1600);rb.push({c,t,w:weak?1:0});
   const g={},keys=[];let best=null;
@@ -439,7 +475,7 @@ function flash(){const f=$("fr");f.classList.add("ok");setTimeout(()=>f.classLis
 async function handleCode(raw){
   flash();
   const L=parseLoc(raw);
-  if(L){if(gotoLoc(L)){beep(660,.15);msg("📍 اتثبّت المكان من الملصق: "+$("loc").value,"ok");}else msg("⚠️ مكان غريب: "+raw,"warn");return;}
+  if(L){if(gotoLoc(L)){scanBeep();msg("📍 اتثبّت المكان من الملصق: "+$("loc").value,"ok");}else msg("⚠️ مكان غريب: "+raw,"warn");return;}
   const code=partCode(raw);
   if(!code){
     beep(200,.2,"square");
@@ -447,10 +483,10 @@ async function handleCode(raw){
     if(g&&document.activeElement!==box&&(!box.value||fromBad)){box.value=g;fromBad=true;check();autoSnap();}
     msg("✏️ القراءة ["+String(raw).slice(0,40)+"] مش 10 أو 12 خانة - اتحطت في خانة الرقم، عدّل عليها وادوس إضافة","warn");return;}
   $("code").value=code;check();
-  if(editId){beep(880,.1);msg("✅ اتمسح: "+code+" - دوس 💾 حفظ التعديل","ok");return;}
+  if(editId){scanBeep();msg("✅ اتمسح: "+code+" - دوس 💾 حفظ التعديل","ok");return;}
   autoSnap();
   const loc=$("loc").value||curLoc();
-  if(await commit(code,loc,false)){beep(880,.12);try{navigator.vibrate&&navigator.vibrate(100);}catch(e){}msg("✅ اتسجل: "+code+" في "+loc+" - وجّه على اللي بعده","ok");}
+  if(await commit(code,loc,false)){scanBeep();try{navigator.vibrate&&navigator.vibrate(100);}catch(e){}msg("✅ اتسجل: "+code+" في "+loc+" - وجّه على اللي بعده","ok");}
   else msg("⚠️ "+code+" متسجل قبل كده - اختار من الشريط اللي فوق","warn");
 }
 
@@ -485,7 +521,7 @@ $("ocrBtn").onclick=async()=>{
     msg("🔤 بقرا الرقم المكتوب... (أول مرة بتتأخر شوية)");
     const c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;c.getContext("2d").drawImage(cv,0,0);
     const w=await ocrInit(),r=await w.recognize(c),list=ocrCodes(r.data.text);
-    if(list.length){$("code").value=fmt(list[0],20);fromBad=false;check();autoSnap();beep(760,.1);
+    if(list.length){$("code").value=fmt(list[0],20);fromBad=false;check();autoSnap();scanBeep();
       msg("🔤 قريت المكتوب: "+fmt(list[0],20)+(okLen(list[0])?" - راجعه مع الصورة وادوس إضافة":" - مش 10 أو 12 خانة، عدّل عليه")+(list.length>1?" (في احتمالات تانية: "+list.slice(1,3).map(x=>fmt(x,20)).join(" | ")+")":""),okLen(list[0])?"ok":"warn");}
     else msg("🔤 مش لاقي رقم مكتوب واضح. قرّب شوية وثبّت إيدك وجرّب تاني","warn");
   }catch(e){msg("تعذّر تشغيل قراءة المكتوب: "+(e&&e.message||e),"warn");}
