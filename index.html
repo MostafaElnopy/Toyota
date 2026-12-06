@@ -37,10 +37,60 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 </style>
 </head>
 <body>
-<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v3.8</small></h1>
+<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v3.9</small></h1>
 <div class="warnbox" id="dup" hidden><div id="dupTxt"></div><div class="row" style="margin-top:8px"><button class="b-green" id="dupYes">سجّل برضه</button><button class="b-white" id="dupNo">تجاهل</button></div></div>
 <div id="lb" hidden onclick="this.hidden=true"><img id="lbImg" alt=""></div>
 <div style="text-align:center;font-size:12px;color:#666;margin:4px">toyota.meshelnopy.com - مستقل، من غير نقل ولا جرد</div>
+
+<div class="card">
+  <b>📷 الكاميرا - مسح الباركود</b>
+  <div class="cam"><video id="v" playsinline muted></video><div id="reader"></div><div class="frame" id="fr"></div></div>
+  <div class="row" style="margin-top:8px">
+    <button class="b-blue" id="startCam">▶ تشغيل الكاميرا</button>
+    <button class="b-white" id="stopCam">⏹ إيقاف</button>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <button class="b-white sm" id="swc">🔄 تبديل</button>
+    <button class="b-white sm" id="tor" hidden>🔦 فلاش</button>
+    <button class="b-white sm" id="zm" hidden>🔍 زوم</button>
+    <button class="b-white sm" id="snap">📸 صورة</button>
+    <button class="b-white sm" id="acc">🎯 دقة عالية</button>
+    <button class="b-white sm" id="rcam">📷 إعادة فتح</button>
+  </div>
+  <div class="hint" id="scanMsg">وجّه الكاميرا على باركود القطعة (أو على ملصق الرف لتثبيت المكان)</div>
+</div>
+
+<div class="card">
+  <b>رقم القطعة</b>
+  <div class="row">
+    <input id="code" inputmode="text" enterkeyhint="done" autocapitalize="characters" placeholder="81551-0K261 أو PZ321-60086-A1" autocomplete="off">
+    <button class="b-white" id="btn04000" style="flex:0 0 90px">04000-</button>
+  </div>
+  <div class="hint" id="codeHint">اكتب الرقم، والشرطة هتتحط لوحدها بعد كل 5</div>
+  <label>صورة القطعة - عشان لو الرقم غلط ترجع للصورة</label>
+  <input id="photo" type="file" accept="image/*" capture="environment">
+  <div id="photoPreview" style="margin:6px 0"></div>
+  <label>المكان المثبّت</label><input id="loc" value="A1-01-01" readonly>
+  <button class="b-green" id="addBtn" style="width:100%">➕ إضافة + تسجيل</button>
+  <button class="b-white" id="cancelEdit" hidden style="width:100%;margin-top:6px">✖ إلغاء التعديل</button>
+</div>
+
+<div class="card">
+  <b>القايمة - <span id="count">0</span> قطعة</b>
+  <input id="search" placeholder="ابحث برقم القطعة أو المكان...">
+  <div style="overflow:auto"><table><thead><tr><th>#</th><th>رقم القطعة</th><th>المكان</th><th>صورة</th><th>تعديل</th><th>حذف</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <button class="b-white" id="more" hidden style="width:100%;margin-top:8px"></button>
+</div>
+
+<div class="card">
+  <b>⚙️ إعدادات المسح والشرح</b>
+  <label>نوع الباركود</label>
+  <select id="fmt"><option value="">الكل (تلقائي)</option><option value="code_128">Code 128 فقط</option><option value="code_39">Code 39 فقط</option><option value="qr">QR فقط</option></select>
+  <label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="whiteOnly" checked style="width:auto;margin:0"> ⬜ اقرا الاستيكر الأبيض بس (تجاهل الأصفر والأحمر والأخضر)</label>
+  <label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="autoPh" checked style="width:auto;margin:0"> 📸 صوّر القطعة تلقائي مع كل مسح</label>
+  <div class="hint">امسح ملصق الرف الأول عشان يتثبّت المكان، وبعدين امسح القطع. 🎯 دقة عالية = القراءة تتكرر مرتين قبل التسجيل (أضمن). لو الكاميرا مش شغالة اكتب الرقم بإيدك.</div>
+  <div class="hint">صوّر الكرتونة / الباركود مع كل رقم (أو دوس 📸 صورة من الكاميرا فوق). الصورة بتتصغّر تلقائي وبتتحفظ في مخزن المتصفح الكبير.</div>
+</div>
 
 <div class="card">
   <b>🗺️ مولّد المنطقة</b>
@@ -75,45 +125,6 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 </div>
 
 <div class="card">
-  <b>📷 الكاميرا - مسح الباركود</b>
-  <div class="cam"><video id="v" playsinline muted></video><div id="reader"></div><div class="frame" id="fr"></div></div>
-  <div class="row" style="margin-top:8px">
-    <button class="b-blue" id="startCam">▶ تشغيل الكاميرا</button>
-    <button class="b-white" id="stopCam">⏹ إيقاف</button>
-  </div>
-  <div class="row" style="margin-top:6px">
-    <button class="b-white sm" id="swc">🔄 تبديل</button>
-    <button class="b-white sm" id="tor" hidden>🔦 فلاش</button>
-    <button class="b-white sm" id="zm" hidden>🔍 زوم</button>
-    <button class="b-white sm" id="snap">📸 صورة</button>
-    <button class="b-white sm" id="acc">🎯 دقة عالية</button>
-    <button class="b-white sm" id="rcam">📷 إعادة فتح</button>
-  </div>
-  <label>نوع الباركود</label>
-  <select id="fmt"><option value="">الكل (تلقائي)</option><option value="code_128">Code 128 فقط</option><option value="code_39">Code 39 فقط</option><option value="qr">QR فقط</option></select>
-  <label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="whiteOnly" checked style="width:auto;margin:0"> ⬜ اقرا الاستيكر الأبيض بس (تجاهل الأصفر والأحمر والأخضر)</label>
-  <label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="autoPh" checked style="width:auto;margin:0"> 📸 صوّر القطعة تلقائي مع كل مسح</label>
-  <div class="hint" id="scanMsg">وجّه الكاميرا على باركود القطعة (أو على ملصق الرف لتثبيت المكان)</div>
-  <div class="hint">امسح ملصق الرف الأول عشان يتثبّت المكان، وبعدين امسح القطع. 🎯 دقة عالية = القراءة تتكرر مرتين قبل التسجيل (أضمن). لو الكاميرا مش شغالة اكتب الرقم بإيدك.</div>
-</div>
-
-<div class="card">
-  <b>رقم القطعة</b>
-  <div class="row">
-    <input id="code" inputmode="text" autocapitalize="characters" placeholder="81551-0K261 أو PZ321-60086-A1" autocomplete="off">
-    <button class="b-white" id="btn04000" style="flex:0 0 90px">04000-</button>
-  </div>
-  <div class="hint" id="codeHint">اكتب الرقم، والشرطة هتتحط لوحدها بعد كل 5</div>
-  <label>صورة القطعة - عشان لو الرقم غلط ترجع للصورة</label>
-  <input id="photo" type="file" accept="image/*" capture="environment">
-  <div id="photoPreview" style="margin:6px 0"></div>
-  <div class="hint">صوّر الكرتونة / الباركود مع كل رقم (أو دوس 📸 صورة من الكاميرا فوق). الصورة بتتصغّر تلقائي وبتتحفظ في مخزن المتصفح الكبير.</div>
-  <label>المكان المثبّت</label><input id="loc" value="A1-01-01" readonly>
-  <button class="b-green" id="addBtn" style="width:100%">➕ إضافة + تسجيل</button>
-  <button class="b-white" id="cancelEdit" hidden style="width:100%;margin-top:6px">✖ إلغاء التعديل</button>
-</div>
-
-<div class="card">
   <b>🖨️ طباعة وتصدير</b>
   <div class="hint">إكسيل الشغل = الرقم + المكان + الصورة (ملف xlsx حقيقي) | ملصقات الرفوف = المكان بس، للطباعة واللصق</div>
   <button class="b-green" id="excelWork" style="width:100%;margin-top:6px">📊 تصدير إكسيل الشغل (xlsx)</button>
@@ -135,14 +146,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <button class="b-white" id="clearBtn" style="width:100%;margin-top:6px">🗑️ مسح كل القطع</button>
 </div>
 
-<div class="card">
-  <b>القايمة - <span id="count">0</span> قطعة</b>
-  <input id="search" placeholder="ابحث برقم القطعة أو المكان...">
-  <div style="overflow:auto"><table><thead><tr><th>#</th><th>رقم القطعة</th><th>المكان</th><th>صورة</th><th>تعديل</th><th>حذف</th></tr></thead><tbody id="tbody"></tbody></table></div>
-  <button class="b-white" id="more" hidden style="width:100%;margin-top:8px"></button>
-</div>
-
-<div class="foot">إصدار 3.8 - 6 ديسمبر 2026</div>
+<div class="foot">إصدار 3.9 - 6 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -251,6 +255,7 @@ $("addBtn").onclick=async()=>{
   const loc=$("loc").value||curLoc(),ed=!!editId;
   if(await commit(code,loc,false)){beep(880,.1);msg((ed?"تم حفظ التعديل: ":"✅ اتسجل: ")+code+" في "+loc+(ed?"":" - جاهز للي بعده"),"ok");}
 };
+$("code").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("code").blur();$("addBtn").click();}});
 $("cancelEdit").onclick=()=>{endEdit();$("code").value="";check();clearPhoto();};
 $("dupYes").onclick=async()=>{if(!pending)return;const p=pending;if(await commit(p.code,p.loc,true)){beep(880,.1);msg("✅ اتسجل برضه: "+p.code+" في "+p.loc,"ok");}};
 $("dupNo").onclick=()=>{hideDup();msg("اتجاهلت القطعة دي","warn");};
