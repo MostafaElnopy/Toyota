@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 </style>
 </head>
 <body>
-<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v4.3</small></h1>
+<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v4.4</small></h1>
 <div class="warnbox" id="dup" hidden><div id="dupTxt"></div><div class="row" style="margin-top:8px"><button class="b-green" id="dupYes">سجّل برضه</button><button class="b-white" id="dupNo">تجاهل</button></div></div>
 <div id="lb" hidden onclick="this.hidden=true"><img id="lbImg" alt=""></div>
 <div style="text-align:center;font-size:12px;color:#666;margin:4px">toyota.meshelnopy.com - مستقل، من غير نقل ولا جرد</div>
@@ -158,7 +158,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <button class="b-white" id="clearBtn" style="width:100%;margin-top:6px">🗑️ مسح كل القطع</button>
 </div>
 
-<div class="foot">إصدار 4.3 - 6 ديسمبر 2026</div>
+<div class="foot">إصدار 4.4 - 6 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -576,27 +576,27 @@ $("pdfLabels").onclick=async()=>{
   w.document.write("<p style='font:18px Arial;padding:24px'>جاري تجهيز الملصقات...</p>");
   let cards="";
   for(const L of locs){
-    const s=barcodeSvg(L,80);s.setAttribute("style","width:100%;height:20mm;display:block");const qr=await qrUrl(L,260);
-    cards+='<div class="lb"><div class="hd">TOYOTA &middot; SHELF LOCATION</div><div class="loc">'+esc(L)+'</div><div class="mid"><div class="bc">'+s.outerHTML+'</div>'+(qr?'<img src="'+qr+'">':'')+'</div></div>';
+    const s=barcodeSvg(L,80);s.setAttribute("style","width:100%;height:10mm;display:block");const qr=await qrUrl(L,200);
+    cards+='<div class="lb"><div class="loc">'+esc(L)+'</div><div class="mid"><div class="bc">'+s.outerHTML+'</div>'+(qr?'<img src="'+qr+'">':'')+'</div></div>';
   }
-  const css='@page{size:A4;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif}.bar{text-align:center;padding:10px;font-size:14px}.bar button{padding:12px 22px;font-size:16px;background:#1d6fe0;color:#fff;border:0;border-radius:8px}.g{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.lb{border:.4mm dashed #555;border-radius:3mm;height:52mm;padding:3mm;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;page-break-inside:avoid}.hd{font-size:8pt;font-weight:bold;color:#c00;letter-spacing:.3mm;text-align:center}.loc{font-size:30pt;font-weight:900;text-align:center;line-height:1;color:#000}.mid{display:flex;align-items:center;gap:3mm}.bc{flex:1}.mid img{width:22mm;height:22mm}@media print{.bar{display:none}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+  const css='@page{size:A4;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif}.bar{text-align:center;padding:10px;font-size:14px}.bar button{padding:12px 22px;font-size:16px;background:#1d6fe0;color:#fff;border:0;border-radius:8px}.g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm}.lb{border:.3mm dashed #555;border-radius:2mm;height:30mm;padding:2mm;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;page-break-inside:avoid}.loc{font-size:18pt;font-weight:900;text-align:center;line-height:1;color:#000}.mid{display:flex;align-items:center;gap:2mm}.bc{flex:1}.mid img{width:13mm;height:13mm}@media print{.bar{display:none}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
   w.document.open();
-  w.document.write('<!DOCTYPE html><html dir="ltr"><head><meta charset="utf-8"><title>Labels</title><style>'+css+'</style></head><body><div class="bar"><button onclick="window.print()">Print / Save as PDF</button> &nbsp; '+locs.length+' labels - A4, 10 per page</div><div class="g">'+cards+'</div></body></html>');
+  w.document.write('<!DOCTYPE html><html dir="ltr"><head><meta charset="utf-8"><title>Labels</title><style>'+css+'</style></head><body><div class="bar"><button onclick="window.print()">Print / Save as PDF</button> &nbsp; '+locs.length+' labels - A4, 24 per page</div><div class="g">'+cards+'</div></body></html>');
   w.document.close();
 };
 $("excelLabels").onclick=async()=>{
   const locs=targetLocs();if(!locs.length)return;const b=$("excelLabels");busy(b,true);
   try{
-    const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Labels");ws.getColumn(1).width=34;ws.getColumn(2).width=34;
+    const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Labels");ws.getColumn(1).width=24;ws.getColumn(2).width=24;
     const bd={top:{style:"thick"},bottom:{style:"thick"},left:{style:"thick"},right:{style:"thick"}};
     let r=1;
     for(let i=0;i<locs.length;i+=2){
-      ws.getRow(r).height=84;
+      ws.getRow(r).height=58;
       for(let c=0;c<2;c++){
         const L=locs[i+c];if(!L)continue;
-        const cell=ws.getCell(r,c+1);cell.value=L;cell.font={bold:true,size:20};cell.alignment={horizontal:"center",vertical:"top"};cell.border=bd;
+        const cell=ws.getCell(r,c+1);cell.value=L;cell.font={bold:true,size:14};cell.alignment={horizontal:"center",vertical:"top"};cell.border=bd;
         const cv=barcodeCanvas(L),id=wb.addImage({base64:cv.toDataURL("image/png"),extension:"png"});
-        ws.addImage(id,{tl:{col:c+.05,row:r-1+.45},ext:{width:225,height:Math.round(225*cv.height/cv.width)}});
+        ws.addImage(id,{tl:{col:c+.05,row:r-1+.4},ext:{width:150,height:Math.round(150*cv.height/cv.width)}});
       }
       r++;
     }
