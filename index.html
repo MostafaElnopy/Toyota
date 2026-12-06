@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 </style>
 </head>
 <body>
-<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v3.6</small></h1>
+<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v3.8</small></h1>
 <div class="warnbox" id="dup" hidden><div id="dupTxt"></div><div class="row" style="margin-top:8px"><button class="b-green" id="dupYes">سجّل برضه</button><button class="b-white" id="dupNo">تجاهل</button></div></div>
 <div id="lb" hidden onclick="this.hidden=true"><img id="lbImg" alt=""></div>
 <div style="text-align:center;font-size:12px;color:#666;margin:4px">toyota.meshelnopy.com - مستقل، من غير نقل ولا جرد</div>
@@ -84,6 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <div class="row" style="margin-top:6px">
     <button class="b-white sm" id="swc">🔄 تبديل</button>
     <button class="b-white sm" id="tor" hidden>🔦 فلاش</button>
+    <button class="b-white sm" id="zm" hidden>🔍 زوم</button>
     <button class="b-white sm" id="snap">📸 صورة</button>
     <button class="b-white sm" id="acc">🎯 دقة عالية</button>
     <button class="b-white sm" id="rcam">📷 إعادة فتح</button>
@@ -102,7 +103,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
     <input id="code" inputmode="text" autocapitalize="characters" placeholder="81551-0K261 أو PZ321-60086-A1" autocomplete="off">
     <button class="b-white" id="btn04000" style="flex:0 0 90px">04000-</button>
   </div>
-  <div class="hint" id="codeHint">اكتب أرقام بس، والشرطة هتتحط لوحدها بعد كل 5 أرقام</div>
+  <div class="hint" id="codeHint">اكتب الرقم، والشرطة هتتحط لوحدها بعد كل 5</div>
   <label>صورة القطعة - عشان لو الرقم غلط ترجع للصورة</label>
   <input id="photo" type="file" accept="image/*" capture="environment">
   <div id="photoPreview" style="margin:6px 0"></div>
@@ -141,7 +142,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <button class="b-white" id="more" hidden style="width:100%;margin-top:8px"></button>
 </div>
 
-<div class="foot">إصدار 3.6 - 6 ديسمبر 2026</div>
+<div class="foot">إصدار 3.8 - 6 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -187,24 +188,23 @@ function gotoLoc(L){
 
 /* ============ رقم القطعة ============ */
 const alnum=x=>String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-function fmt(raw){const d=alnum(raw).slice(0,12);let o="";for(let i=0;i<d.length;i++){if(i>0&&i%5===0)o+="-";o+=d[i];}return o;}
-/* رقم القطعة = 10 أو 12 حرف/رقم (زي 81551-0K261 أو PZ321-60086-A1). أي رمز ($ * / - مسافة) بيتشال، وحرف زيادة في الأول (P,G,D,S...) بيتشال لو الباقي طلع 10 أو 12 */
-function partCode(raw){
-  const s=alnum(raw),ok=x=>x.length===10||x.length===12;
-  if(ok(s))return fmt(s);
-  const c=[];if(/^[A-Z]/.test(s)){c.push(s.slice(1));c.push(s.slice(2));}if(/[A-Z]$/.test(s))c.push(s.slice(0,-1));
-  for(const t of c)if(ok(t))return fmt(t);
-  return"";
-}
+function fmt(raw,max){const d=alnum(raw).slice(0,max||20);let o="";for(let i=0;i<d.length;i++){if(i>0&&i%5===0)o+="-";o+=d[i];}return o;}
+/* القراءة بتتقسم عند المسافات: أي حاجة قبل أو بعد مسافة بتتشال، والرموز ($ * / - ...) بتتشال. الحروف اللي في أول الرقم نفسه بتفضل زي ما هي. */
+const okLen=x=>x.length===10||x.length===12;
+function tokens(raw){return String(raw||"").trim().split(/\s+/).map(alnum).filter(Boolean);}
+function partCode(raw){const t=tokens(raw).find(okLen);return t?fmt(t,12):"";}
+/* أقرب نص للرقم لو القراءة مش كاملة (عشان تتعدّل بإيدك بدل ما تكتب من الأول) */
+function bestGuess(raw){const t=tokens(raw);if(!t.length)return"";t.sort((a,b)=>b.length-a.length);return fmt(t[0],20);}
 function check(){
   const f=$("code").value,n=alnum(f).length,h=$("codeHint");
   if(!n){h.textContent="اكتب الرقم (أرقام وحروف)، والشرطة هتتحط لوحدها بعد كل 5";h.className="hint";}
   else if(n===10||n===12){h.textContent="✅ رقم كامل "+n+" خانة - "+f;h.className="hint ok";}
   else{h.textContent="⚠️ الرقم ناقص - لازم 10 أو 12 خانة (كتبت "+n+")";h.className="hint warn";}
 }
-$("code").addEventListener("input",()=>{$("code").value=fmt($("code").value);check();});
+$("code").addEventListener("input",()=>{fromBad=false;$("code").value=fmt($("code").value);check();});
 $("btn04000").onclick=()=>{$("code").value="04000";$("code").focus();check();};
 
+let fromBad=false;
 /* ============ أصوات ============ */
 let AC=null;
 function beep(f,d,t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02);}catch(e){}}
@@ -289,10 +289,15 @@ function stopStream(){try{if(stream)stream.getTracks().forEach(t=>t.stop());}cat
 function curTrack(){try{const s=stream||(document.querySelector("#reader video")||{}).srcObject;return s&&s.getVideoTracks()[0];}catch(e){return null;}}
 function waitFrames(v){return new Promise(res=>{let n=0;(function chk(){if(v.videoWidth>0)return res(true);if(++n>25)return res(false);setTimeout(chk,100);})();});}
 function setupTorch(){let cap={};const t=curTrack();try{cap=t&&t.getCapabilities?t.getCapabilities():{};}catch(e){}torch=false;$("tor").hidden=!cap.torch;
-  try{if(t&&cap.focusMode&&cap.focusMode.includes("continuous"))t.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{});}catch(e){}}
+  try{if(t&&cap.focusMode&&cap.focusMode.includes("continuous"))t.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{});}catch(e){}
+  zmLv=0;try{if(cap.zoom){$("zm").hidden=false;zoomTo(2);}else $("zm").hidden=true;}catch(e){$("zm").hidden=true;}}
+let zmLv=0;
+function zoomTo(x){const t=curTrack();if(!t||!t.getCapabilities)return;try{const z=t.getCapabilities().zoom;if(!z)return;const v=Math.max(z.min,Math.min(z.max,x));t.applyConstraints({advanced:[{zoom:v}]}).then(()=>{$("zm").textContent="🔍 "+(Math.round(v*10)/10)+"x";}).catch(()=>{});}catch(e){}}
+$("zm").onclick=()=>{zmLv=(zmLv+1)%4;zoomTo([2,3,1,1.5][zmLv]);};
 async function openCam(deviceId){
   stopStream();
-  const tries=deviceId?[{video:{deviceId:{exact:deviceId},width:{ideal:1920},height:{ideal:1080}}}]:[{video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}},{video:true}];
+  const hi={width:{ideal:2560},height:{ideal:1440}},mid={width:{ideal:1920},height:{ideal:1080}};
+  const tries=deviceId?[{video:Object.assign({deviceId:{exact:deviceId}},hi)},{video:Object.assign({deviceId:{exact:deviceId}},mid)}]:[{video:Object.assign({facingMode:{ideal:"environment"}},hi)},{video:Object.assign({facingMode:{ideal:"environment"}},mid)},{video:true}];
   let st=null,lastE=null;
   for(let i=0;i<tries.length&&!st;i++){try{st=await navigator.mediaDevices.getUserMedia(tries[i]);}catch(e){lastE=e;if(e&&e.name==="NotAllowedError")break;}}
   if(!st)throw(lastE||new Error("camera"));
@@ -309,7 +314,7 @@ function cropFrame(v){
   const cw=v.clientWidth,ch=v.clientHeight,vw=v.videoWidth,vh=v.videoHeight;if(!cw||!ch||!vw||!vh)return false;
   const s=Math.max(cw/vw,ch/vh),ox=(vw*s-cw)/2,oy=(vh*s-ch)/2;
   const sx=Math.max(0,(cw*.06+ox)/s),sy=Math.max(0,(ch*.2+oy)/s),sw=Math.min(vw-sx,cw*.88/s),sh=Math.min(vh-sy,ch*.6/s);
-  const k=Math.min(1,1280/sw);cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(sh*k));
+  const k=Math.min(1.5,2000/sw);cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(sh*k));
   cx.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);return true;
 }
 function isWhite(c,bb){
@@ -323,27 +328,44 @@ function isWhite(c,bb){
     const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx>90&&(mx-mn)/mx<.28;
   }catch(e){return true;}
 }
+const cv2=document.createElement("canvas"),cx2=cv2.getContext("2d",{willReadFrequently:true});
+/* نسخة معزّزة: تدرّج رمادي + مط التباين + شحذ خفيف، بتساعد مع الصورة الباهتة/المهزوزة */
+function enhance(){
+  const w=cv.width,h=cv.height;cv2.width=w;cv2.height=h;
+  const im=cx.getImageData(0,0,w,h),d=im.data,n=w*h,g=new Uint8ClampedArray(n),hist=new Uint32Array(256);
+  for(let i=0,j=0;i<n;i++,j+=4){const y=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;g[i]=y;hist[y]++;}
+  let lo=0,hi=255,a=0;for(;lo<255&&a+hist[lo]<n*.02;lo++)a+=hist[lo];a=0;for(;hi>0&&a+hist[hi]<n*.02;hi--)a+=hist[hi];
+  const sc=255/Math.max(20,hi-lo),o=cx2.createImageData(w,h),od=o.data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*w+x;let v;
+    if(x>0&&y>0&&x<w-1&&y<h-1)v=5*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];else v=g[i];
+    v=(v-lo)*sc;v=v<0?0:v>255?255:v;const j=i*4;od[j]=od[j+1]=od[j+2]=v;od[j+3]=255;
+  }
+  cx2.putImageData(o,0,0);return cv2;
+}
+let missN=0;
 function startLoop(){
   clearInterval(timer);let busy=false;
   timer=setInterval(async()=>{
     const v=$("v");if(busy||!stream||v.readyState<2||!cropFrame(v))return;busy=true;
     try{
-      const r=await det.detect(cv);
-      if(r.length){
+      let r=await det.detect(cv);
+      if(!r.length){missN++;if(missN%2===0){try{r=await det.detect(enhance());}catch(e){}}}
+      if(r.length){missN=0;
         const on=$("whiteOnly").checked,good=r.filter(x=>!on||isWhite(cx,x.boundingBox)).map(x=>x.rawValue);
         if(good.length)onScan(good.find(x=>parseLoc(x)||partCode(x))||good[0]);
         else if(Date.now()-lastColorMsg>1500){lastColorMsg=Date.now();msg("⚠️ ده استيكر ملوّن (أصفر/أحمر/أخضر) - اتجاهل. وجّه على الاستيكر الأبيض","warn");}
       }
     }catch(e){}
     busy=false;
-  },180);
+  },140);
 }
 async function startH5(id){
   $("v").style.display="none";$("reader").style.display="block";$("fr").hidden=true;
   h5=new Html5Qrcode("reader",{verbose:false});
   if(!devs.length||!devs[0].h5){try{const c=await Html5Qrcode.getCameras();devs=c.map(x=>({deviceId:x.id,h5:1}));}catch(e){}}
   const fm=(FM[$("fmt").value]||FM[""]).map(n=>Html5QrcodeSupportedFormats[n.toUpperCase()]).filter(x=>x!==undefined);
-  await h5.start(id?{deviceId:{exact:id}}:{facingMode:"environment"},{fps:10,qrbox:(w,h)=>({width:Math.floor(w*.9),height:Math.floor(Math.min(h,w*.6)*.8)}),formatsToSupport:fm},t=>onScan(t),()=>{});
+  await h5.start(id?{deviceId:{exact:id}}:{facingMode:"environment"},{fps:15,experimentalFeatures:{useBarCodeDetectorIfSupported:true},qrbox:(w,h)=>({width:Math.floor(w*.9),height:Math.floor(Math.min(h,w*.6)*.8)}),formatsToSupport:fm},t=>onScan(t),()=>{});
   setupTorch();msg(DEF);
 }
 async function startCam(){
@@ -355,7 +377,7 @@ async function startCam(){
     if(!native)await startH5();
   }catch(e){msg(camErr(e),"warn");await stopAll();}
 }
-async function stopAll(){clearInterval(timer);timer=null;stopStream();if(h5){try{await h5.stop();h5.clear();}catch(e){}h5=null;}$("reader").style.display="none";$("reader").innerHTML="";$("v").style.display="block";$("fr").hidden=false;$("tor").hidden=true;camOn=false;}
+async function stopAll(){clearInterval(timer);timer=null;stopStream();if(h5){try{await h5.stop();h5.clear();}catch(e){}h5=null;}$("reader").style.display="none";$("reader").innerHTML="";$("v").style.display="block";$("fr").hidden=false;$("tor").hidden=true;$("zm").hidden=true;camOn=false;}
 $("startCam").onclick=startCam;
 $("stopCam").onclick=async()=>{await stopAll();msg("الكاميرا واقفة");};
 $("rcam").onclick=async()=>{await stopAll();startCam();};
@@ -403,7 +425,11 @@ async function handleCode(raw){
   const L=parseLoc(raw);
   if(L){if(gotoLoc(L)){beep(660,.15);msg("📍 اتثبّت المكان من الملصق: "+$("loc").value,"ok");}else msg("⚠️ مكان غريب: "+raw,"warn");return;}
   const code=partCode(raw);
-  if(!code){beep(200,.2,"square");msg("⚠️ مش رقم قطعة: القراءة ["+String(raw).slice(0,40)+"] فيها "+alnum(raw).length+" خانة","warn");return;}
+  if(!code){
+    beep(200,.2,"square");
+    const g=bestGuess(raw),box=$("code");
+    if(g&&document.activeElement!==box&&(!box.value||fromBad)){box.value=g;fromBad=true;check();autoSnap();}
+    msg("✏️ القراءة ["+String(raw).slice(0,40)+"] مش 10 أو 12 خانة - اتحطت في خانة الرقم، عدّل عليها وادوس إضافة","warn");return;}
   $("code").value=code;check();
   if(editId){beep(880,.1);msg("✅ اتمسح: "+code+" - دوس 💾 حفظ التعديل","ok");return;}
   autoSnap();
@@ -412,6 +438,8 @@ async function handleCode(raw){
   else msg("⚠️ "+code+" متسجل قبل كده - اختار من الشريط اللي فوق","warn");
 }
 
+/* اسم ملف جديد في كل مرة: prefix_التاريخ_01 ثم 02 ... ويبدأ من 01 مع كل يوم جديد */
+function outName(prefix,ext){const d=isoDate(),k="toyota_seq_"+prefix+"_"+d;let n=1;try{n=(parseInt(localStorage.getItem(k)||"0",10)||0)+1;localStorage.setItem(k,String(n));}catch(e){n=Math.floor(Date.now()/1000)%100;}return prefix+"_"+d+"_"+pad(n)+"."+ext;}
 /* ============ تنزيل ملف ============ */
 function downloadBlob(data,name,type){const blob=data instanceof Blob?data:new Blob([data],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
 const XLSX_T="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -429,7 +457,7 @@ $("excelWork").onclick=async()=>{
       const row=ws.addRow({code:it.code,loc:it.loc,date:it.date,time:it.time});row.alignment=ct;
       if(it.ph){const f=await getPhoto(it.id);if(f)try{const id=wb.addImage({base64:f,extension:"jpeg"});ws.addImage(id,{tl:{col:4,row:row.number-1},ext:{width:58,height:58}});row.height=46;}catch(e){}}
     }
-    downloadBlob(await wb.xlsx.writeBuffer(),"toyota_work_"+isoDate()+".xlsx",XLSX_T);
+    downloadBlob(await wb.xlsx.writeBuffer(),outName("toyota_work","xlsx"),XLSX_T);
   }catch(e){alert("حصلت مشكلة في تجهيز الملف: "+e.message);}
   busy(b,false);
 };
@@ -484,7 +512,7 @@ $("excelLabels").onclick=async()=>{
       }
       r++;
     }
-    downloadBlob(await wb.xlsx.writeBuffer(),"toyota_labels_"+isoDate()+".xlsx",XLSX_T);
+    downloadBlob(await wb.xlsx.writeBuffer(),outName("toyota_labels","xlsx"),XLSX_T);
   }catch(e){alert("حصلت مشكلة في تجهيز الملف: "+e.message);}
   busy(b,false);
 };
@@ -496,7 +524,7 @@ $("exportPhotosBtn").onclick=async()=>{
   let h='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تقرير بالصور</title><style>body{font-family:Tahoma;padding:16px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:8px;text-align:center}th{background:#111;color:#fff}img{width:160px;height:160px;object-fit:cover}.code{direction:ltr}</style></head><body><h1>📦 مستودع تويوتا - تقرير بالصور</h1><p>عدد القطع: '+items.length+'</p><table><tr><th>#</th><th>رقم القطعة</th><th>المكان</th><th>التاريخ</th><th>الصورة</th></tr>';
   const list=items.slice().reverse();
   for(let i=0;i<list.length;i++){const r=list[i],f=r.ph?await getPhoto(r.id):"";h+='<tr><td>'+(i+1)+'</td><td class="code">'+esc(r.code)+'</td><td dir="ltr">'+esc(r.loc)+'</td><td>'+esc(r.date+" "+r.time)+'</td><td>'+(f?'<img src="'+f+'">':"-")+'</td></tr>';}
-  downloadBlob(h+'</table></body></html>',"toyota_with_photos.html","text/html;charset=utf-8");busy(b,false);
+  downloadBlob(h+'</table></body></html>',outName("toyota_with_photos","html"),"text/html;charset=utf-8");busy(b,false);
 };
 
 /* ============ نسخة احتياطية واسترجاع (بالصور) ============ */
@@ -513,7 +541,7 @@ $("backupBtn").onclick=async()=>{
   const b=$("backupBtn");busy(b,true);
   try{
     const arr=[];for(const r of items){const o={id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time};o.photo=r.ph?await getPhoto(r.id):"";arr.push(o);}
-    downloadBlob(JSON.stringify({v:2,app:"toyota",exportedAt:new Date().toISOString(),items:arr,zones,stands,shelfMax,posMax}),"toyota_backup_"+isoDate()+".json","application/json");
+    downloadBlob(JSON.stringify({v:2,app:"toyota",exportedAt:new Date().toISOString(),items:arr,zones,stands,shelfMax,posMax}),outName("toyota_backup","json"),"application/json");
   }catch(e){alert("فشلت النسخة الاحتياطية: "+e.message);}
   busy(b,false);
 };
