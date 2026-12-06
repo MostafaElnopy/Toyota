@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 </style>
 </head>
 <body>
-<h1>📦 مستودع تويوتا</h1>
+<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v3.5</small></h1>
 <div class="warnbox" id="dup" hidden><div id="dupTxt"></div><div class="row" style="margin-top:8px"><button class="b-green" id="dupYes">سجّل برضه</button><button class="b-white" id="dupNo">تجاهل</button></div></div>
 <div id="lb" hidden onclick="this.hidden=true"><img id="lbImg" alt=""></div>
 <div style="text-align:center;font-size:12px;color:#666;margin:4px">toyota.meshelnopy.com - مستقل، من غير نقل ولا جرد</div>
@@ -140,7 +140,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <button class="b-white" id="more" hidden style="width:100%;margin-top:8px"></button>
 </div>
 
-<div class="foot">إصدار 3</div>
+<div class="foot">إصدار 3.5 - 6 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -156,6 +156,9 @@ function msg(t,c){const m=$("scanMsg");m.textContent=t;m.className="hint"+(c?" "
 /* ============ المناطق والأماكن (بيانات صغيرة: localStorage) ============ */
 let zones=["A"],stands={A:1},shelfMax=10,posMax=10;
 try{const s=JSON.parse(localStorage.getItem("toyota_zones_v3")||"null");if(s&&s.zones&&s.zones.length){zones=s.zones;stands=s.stands||{};shelfMax=s.shelfMax||10;posMax=s.posMax||10;}}catch(e){}
+/* قوائم جاهزة: المناطق A..Z والاستندات 1..20 لكل منطقة (+ منطقة / + استند بيزوّدوا بعد كده) */
+for(let i=0;i<26;i++){const z=String.fromCharCode(65+i);if(!zones.includes(z))zones.push(z);stands[z]=Math.max(stands[z]||1,20);}
+zones.sort((a,b)=>a.length-b.length||(a<b?-1:1));
 function saveCfg(){try{localStorage.setItem("toyota_zones_v3",JSON.stringify({zones,stands,shelfMax,posMax}));}catch(e){}}
 function zoneName(idx){let n=idx+1,s="";while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;}
 function fill(sel,arr,val){sel.innerHTML="";arr.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o)});if(val)sel.value=val;}
