@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 </style>
 </head>
 <body>
-<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v4.7</small></h1>
+<h1>📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v4.8</small></h1>
 <div class="warnbox" id="dup" hidden><div id="dupTxt"></div><div class="row" style="margin-top:8px"><button class="b-green" id="dupYes">سجّل برضه</button><button class="b-white" id="dupNo">تجاهل</button></div></div>
 <div id="lb" hidden onclick="this.hidden=true"><img id="lbImg" alt=""></div>
 <div style="text-align:center;font-size:12px;color:#666;margin:4px">toyota.meshelnopy.com - مستقل، من غير نقل ولا جرد</div>
@@ -157,7 +157,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <button class="b-white" id="clearBtn" style="width:100%;margin-top:6px">🗑️ مسح كل القطع</button>
 </div>
 
-<div class="foot">إصدار 4.7 - 6 ديسمبر 2026</div>
+<div class="foot">إصدار 4.8 - 6 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -545,9 +545,11 @@ $("excelWork").onclick=async()=>{
     for(const it of list){
       const row=ws.addRow({code:it.code,loc:it.loc,date:it.date,time:it.time});row.alignment=ct;row.height=ROWPT;
       if(it.ph){const f=await getPhoto(it.id);if(f)try{
-        let iw=BOX,ih=BOX;try{const im=await loadImg(f),k=Math.min(BOX/im.naturalWidth,BOX/im.naturalHeight);iw=Math.max(1,Math.round(im.naturalWidth*k));ih=Math.max(1,Math.round(im.naturalHeight*k));}catch(e){}
-        const id=wb.addImage({base64:f,extension:"jpeg"});
-        const fx=(COLPX-iw)/2/COLPX,fy=(BOX+2*PAD-ih)/2/(BOX+2*PAD);ws.addImage(id,{tl:{col:4+fx,row:row.number-1+fy},br:{col:5-fx,row:row.number-fy},editAs:"oneCell"});
+        const im=await loadImg(f),S=200,cc=document.createElement("canvas");cc.width=cc.height=S;const g=cc.getContext("2d");
+        g.fillStyle="#fff";g.fillRect(0,0,S,S);const k=Math.min(S/im.naturalWidth,S/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;
+        g.drawImage(im,(S-iw)/2,(S-ih)/2,iw,ih);
+        const id=wb.addImage({base64:cc.toDataURL("image/jpeg",.85),extension:"jpeg"});
+        ws.addImage(id,{tl:{col:4,row:row.number-1},br:{col:5,row:row.number},editAs:"oneCell"});
       }catch(e){}}
     }
     downloadBlob(await wb.xlsx.writeBuffer(),outName("toyota_work","xlsx"),XLSX_T);
@@ -563,6 +565,12 @@ function barcodeSvg(text,h){
   s.removeAttribute("width");s.removeAttribute("height");s.setAttribute("viewBox","0 0 "+w+" "+hh);s.setAttribute("preserveAspectRatio","none");return s;
 }
 function barcodeCanvas(text){const c=document.createElement("canvas");JsBarcode(c,text,{format:"CODE128",width:3,height:80,displayValue:false,marginLeft:30,marginRight:30,marginTop:8,marginBottom:8,background:"#ffffff"});return c;}
+function labelCanvas(L){
+  const W=340,H=160,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.strokeStyle="#000";x.lineWidth=2;x.strokeRect(1,1,W-2,H-2);
+  x.fillStyle="#000";x.font="bold 38px Arial,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(L,W/2,34);
+  x.drawImage(barcodeCanvas(L),20,64,W-40,84);return c;
+}
 async function qrUrl(text,w){const c=document.createElement("canvas");try{await QRCode.toCanvas(c,text,{width:w,margin:1});return c.toDataURL("image/png");}catch(e){return"";}}
 function drawPreview(){
   try{
@@ -578,19 +586,17 @@ function targetLocs(){
 $("excelLabels").onclick=async()=>{
   const locs=targetLocs();if(!locs.length)return;const b=$("excelLabels");busy(b,true);
   try{
-    /* الخلية بتتحسب على مقاس الباركود: نص المكان فوق + الباركود تحته، من غير تعديل يدوي */
-    const IW=150,IH=40,TXT=30,PADX=10,COLPX=IW+2*PADX,ROWPX=TXT+IH+10;
+    /* كل ملصق صورة واحدة (الاسم + الباركود) بتملا الخلية بالكامل، فهي في النص مهما اتغيّر مقاس الخلية في البرنامج */
+    const COLPX=170,ROWPX=80;
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Labels");ws.getColumn(1).width=(COLPX-5)/7;ws.getColumn(2).width=(COLPX-5)/7;
-    const bd={top:{style:"thin"},bottom:{style:"thin"},left:{style:"thin"},right:{style:"thin"}};
     let r=1;
     for(let i=0;i<locs.length;i+=2){
       ws.getRow(r).height=ROWPX*.75;
       for(let c=0;c<2;c++){
         const L=locs[i+c];if(!L)continue;
-        const cell=ws.getCell(r,c+1);cell.value=L;cell.font={bold:true,size:14};cell.alignment={horizontal:"center",vertical:"top"};cell.border=bd;
-        const cv=barcodeCanvas(L),id=wb.addImage({base64:cv.toDataURL("image/png"),extension:"png"});
-        /* مرساة بخلية البداية والنهاية (نسب من الخلية) عشان الباركود يفضل في النص مهما اتغيّر عرض الخلية في البرنامج اللي بيفتح الملف */
-        ws.addImage(id,{tl:{col:c+PADX/COLPX,row:r-1+TXT/ROWPX},br:{col:c+1-PADX/COLPX,row:r-1+(TXT+IH)/ROWPX},editAs:"oneCell"});
+        ws.getCell(r,c+1).value=L;
+        const id=wb.addImage({base64:labelCanvas(L).toDataURL("image/png"),extension:"png"});
+        ws.addImage(id,{tl:{col:c,row:r-1},br:{col:c+1,row:r},editAs:"oneCell"});
       }
       r++;
     }
