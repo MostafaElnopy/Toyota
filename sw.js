@@ -1,13 +1,16 @@
 /* مستودع تويوتا - service worker: الشبكة أولاً، والكاش احتياطي لو مفيش نت.
    اسم الكاش بيتغيّر مع كل نسخة، فالتحديث بيظهر فوراً من غير ما تحتاج تمسح بيانات الموقع. */
-var V = "toyota-v1";
+var V = "toyota-v3";
 var CORE = [
   "./", "manifest.json", "icon-192.png", "icon-512.png",
   "vendor/JsBarcode.all.min.js", "vendor/qrcode.min.js", "vendor/html5-qrcode.min.js", "vendor/exceljs.min.js"
 ];
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(V).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(V).then(function (c) {
+    // كل ملف لوحده: لو واحد ناقص (زي أيقونة) باقي الأوفلاين يفضل شغال
+    return Promise.all(CORE.map(function (u) { return c.add(u).catch(function () {}); }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
