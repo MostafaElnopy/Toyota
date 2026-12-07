@@ -42,7 +42,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 </style>
 </head>
 <body>
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v5.1</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v5.2</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button></div>
 <div class="locbar"><button class="b-white sm" id="lbPrev">◀ السابق</button><div style="flex:1;text-align:center"><div class="big" id="lbLoc">A1-01-01</div><div class="hint" id="lbCnt"></div></div><button class="b-green sm" id="lbNext">التالي ▶</button></div>
 <div class="warnbox" id="dup" hidden><div id="dupTxt"></div><div class="row" style="margin-top:8px"><button class="b-green" id="dupYes">سجّل برضه</button><button class="b-white" id="dupNo">تجاهل</button></div></div>
@@ -81,6 +81,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <label>العدد</label>
   <input id="jqty" class="big-in" type="text" inputmode="numeric" autocomplete="off" placeholder="اكتب العدد">
   <button class="b-green" id="jAdd" style="width:100%">➕ إضافة للجرد</button>
+  <button class="b-white" id="jCancel" hidden style="width:100%;margin-top:6px">✖ إلغاء التعديل</button>
 </div>
 <div class="card only-j">
   <b>📋 الجرد - <span id="jCount">0</span> بند · مجموع <span id="jSum">0</span></b>
@@ -191,7 +192,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <button class="b-white" id="clearBtn" style="width:100%;margin-top:6px">🗑️ مسح كل القطع</button>
 </div>
 
-<div class="foot">إصدار 5.1 - 7 ديسمبر 2026</div>
+<div class="foot">إصدار 5.2 - 7 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -257,7 +258,7 @@ const alnum=x=>String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 function fmt(raw,max){const d=alnum(raw).slice(0,max||20);let o="";for(let i=0;i<d.length;i++){if(i>0&&i%5===0)o+="-";o+=d[i];}return o;}
 /* القراءة بتتقسم عند المسافات: أي حاجة قبل أو بعد مسافة بتتشال، والرموز ($ * / - ...) بتتشال. الحروف اللي في أول الرقم نفسه بتفضل زي ما هي. */
 const okLen=x=>x.length===10||x.length===12;
-function tokens(raw){return String(raw||"").trim().split(/\s+/).map(alnum).filter(Boolean);}
+function tokens(raw){return String(raw||"").trim().split(/[\s|,;]+/).map(alnum).filter(Boolean);}
 function partCode(raw){const t=tokens(raw).find(okLen);return t?fmt(t,12):"";}
 /* أقرب نص للرقم لو القراءة مش كاملة (عشان تتعدّل بإيدك بدل ما تكتب من الأول) */
 function bestGuess(raw){const t=tokens(raw);if(!t.length)return"";t.sort((a,b)=>b.length-a.length);return fmt(t[0],20);}
@@ -532,7 +533,18 @@ function onScan(raw,weak){
   rb.forEach(r=>{let o=g[r.c];if(!o){o=g[r.c]={c:r.c,n:0,f:r.t,w:0};keys.push(r.c);}o.n++;if(r.w)o.w=1;});
   keys.forEach(k=>{if(keys.some(o=>o!==k&&o.length>k.length&&o.indexOf(k)>=0))return;const o=g[k];if(!best||o.n>best.n||(o.n===best.n&&o.f<best.f))best=o;});
   if(!best||best.n<(best.w?Math.max(3,need):need)||t-best.f<settle)return;
+  const bc=alnum(partCode(best.c));
+  if(bc){const cs=[...new Set(rb.map(r=>alnum(partCode(r.c))).filter(x=>x&&x!==bc&&(x.includes(bc)||bc.includes(x))))];
+    if(cs.length){rb=[];lastC=best.c;lastCT=t;doubt(best.c,[bc,...cs]);return;}}
   rb=[];lastC=best.c;lastCT=t;handleCode(best.c);
+}
+/* لو في شك (أكتر من رقم محتمل، أو قراءة فيها زيادة عن قراءة تانية) مانسجّلش لوحدنا: الرقم بينزل في خانة التعديل وانت تراجعه */
+function doubt(raw,cands){
+  beep(200,.25,"square");try{navigator.vibrate&&navigator.vibrate([80,60,80]);}catch(e){}
+  const sorted=cands.slice().sort((a,b)=>b.length-a.length),guess=fmt(sorted[0],12),names=sorted.map(x=>fmt(x,12)).join("  /  ");
+  if(tab==="j"){if(!$("jcode").value.trim()||jEdit){$("jcode").value=guess;}}
+  else{const box=$("code");if(document.activeElement!==box&&(!box.value||fromBad)){box.value=guess;fromBad=true;check();autoSnap();}}
+  msg("🤔 في شك: القراءة طلعت "+names+" - راجع الرقم في الخانة وعدّل عليه "+(tab==="j"?"ثم اكتب العدد":"وادوس إضافة"),"warn");
 }
 function autoSnap(){
   if(!$("autoPh").checked||cur.full)return;
@@ -548,10 +560,11 @@ async function handleCode(raw){
   flash();
   const L=parseLoc(raw);
   if(L){if(gotoLoc(L)){scanBeep();msg("📍 اتثبّت المكان من الملصق: "+$("loc").value,"ok");}else msg("⚠️ مكان غريب: "+raw,"warn");return;}
+  {const oks=[...new Set(tokens(raw).filter(okLen))];if(oks.length>1){doubt(raw,oks);return;}}
   if(tab==="j"){
     const jc=partCode(raw);
     if(!jc){beep(200,.2,"square");const g=bestGuess(raw);if(g&&!$("jcode").value)$("jcode").value=g;msg("✏️ القراءة ["+String(raw).slice(0,40)+"] مش 10 أو 12 خانة - اتحطت في خانة الرقم، عدّل عليها","warn");return;}
-    if($("jcode").value.trim())return; /* لسه في قطعة مستنية العدد */
+    if($("jcode").value.trim()&&!jEdit)return; /* لسه في قطعة مستنية العدد */
     $("jcode").value=jc;scanBeep();try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}
     msg("اكتب العدد للقطعة: "+jc,"ok");$("jqty").focus();return;
   }
@@ -753,7 +766,7 @@ $("restoreFile").addEventListener("change",e=>{
 });
 
 /* ============ الجرد (تبويب مستقل: عدد كل قطعة في كل مكان) ============ */
-let tab="n",jrows=[],jshown=100;
+let tab="n",jrows=[],jshown=100,jEdit=null;
 let jlocSaved=null;try{jlocSaved=localStorage.getItem("toyota_jloc");}catch(e){} /* نقراه قبل ما التشغيل يثبّت المكان ويكتب فوقه */
 const toEn=s=>String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 try{jrows=JSON.parse(localStorage.getItem("toyota_jard_v1")||"[]");}catch(e){}
@@ -784,10 +797,21 @@ $("jloc").addEventListener("input",()=>{try{localStorage.setItem("toyota_jloc",$
 $("jloc").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("jcode").focus();}});
 $("jcode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("jqty").focus();}});
 $("jqty").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("jAdd").click();}});
+function jEndEdit(){
+  if(jEdit){$("jloc").value=jEdit.prev;try{localStorage.setItem("toyota_jloc",$("jloc").value);}catch(e){}}
+  jEdit=null;$("jAdd").textContent="➕ إضافة للجرد";$("jAdd").className="b-green";$("jCancel").hidden=true;$("jcode").value="";$("jqty").value="";updateLocBar();
+}
+$("jCancel").onclick=()=>{jEndEdit();renderJ();};
 $("jAdd").onclick=()=>{
   const code=fmt($("jcode").value),n=alnum(code).length,q=toEn($("jqty").value.trim());
   if(n!==10&&n!==12){alert("الرقم لازم 10 أو 12 خانة (أرقام وحروف)");$("jcode").focus();return;}
   if(q===""||isNaN(q)||Number(q)<0){msg("اكتب العدد","warn");$("jqty").focus();return;}
+  if(jEdit){
+    const r=jrows.find(x=>x.id===jEdit.id),nl=($("jloc").value||"").trim()||jEdit.prev;
+    if(r){r.code=code;r.loc=nl;r.qty=Number(q);r.time=isoTime();jSave();}
+    jEdit=null;$("jloc").value=nl;try{localStorage.setItem("toyota_jloc",nl);}catch(e){}   /* المكان الجديد بيفضل هو الحالي */
+    jEndEdit();renderJ();scanBeep();msg("💾 اتحفظ التعديل: "+code+" × "+q+" في "+nl,"ok");return;
+  }
   const loc=($("jloc").value||"").trim()||$("loc").value||curLoc(),ex=jrows.find(r=>alnum(r.code)===alnum(code)&&r.loc===loc);
   if(ex&&confirm("القطعة دي متسجلة في "+loc+" بعدد "+ex.qty+".\nموافق = اجمع "+q+" عليها (يبقى "+(ex.qty+Number(q))+")\nإلغاء = سطر جديد")){ex.qty+=Number(q);ex.time=isoTime();}
   else jrows.unshift({id:uid(),ts:Date.now(),code,loc,qty:Number(q),date:isoDate(),time:isoTime()});
@@ -798,7 +822,8 @@ $("jAdd").onclick=()=>{
 $("jtb").addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id,r=jrows.find(x=>x.id===id);if(!r)return;
   if(b.dataset.a==="d"){if(confirm("تحذف "+r.code+" × "+r.qty+"؟")){jrows=jrows.filter(x=>x.id!==id);jSave();renderJ();}}
-  else{let v=prompt("العدد الجديد لـ "+r.code+" في "+r.loc,r.qty);if(v!==null){v=toEn(v.trim());}if(v!==null&&v!==""&&!isNaN(v)&&Number(v)>=0){r.qty=Number(v);jSave();renderJ();}}
+  else{jEdit={id,prev:$("jloc").value};$("jcode").value=r.code;$("jloc").value=r.loc;$("jqty").value=r.qty;
+    $("jAdd").textContent="💾 حفظ التعديل";$("jAdd").className="b-blue";$("jCancel").hidden=false;msg("✏️ بتعدّل: الرقم أو المكان أو العدد - وادوس حفظ","ok");$("jcode").scrollIntoView({behavior:"smooth",block:"center"});}
 });
 $("jUndo").onclick=()=>{if(!jrows.length)return;const r=jrows[0];if(confirm("تحذف آخر بند: "+r.code+" × "+r.qty+"؟")){jrows.shift();jSave();renderJ();}};
 $("jNew").onclick=()=>{if(!jrows.length)return;if(confirm("تبدأ جرد جديد؟ هيتمسح الجرد الحالي ("+jrows.length+" بند). صدّر الإكسيل الأول.")&&confirm("متأكد؟ مفيش رجوع.")){jrows=[];jSave();renderJ();}};
