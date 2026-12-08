@@ -31,6 +31,8 @@ button{padding:12px;border-radius:10px;border:none;font-weight:bold;cursor:point
 body[data-t="j"] h1{background:#16a34a}body[data-t="j"] .tabs button#tJ.on{background:#16a34a;border-color:#16a34a}body[data-t="j"] .locbar{border-color:#1d6fe0}
 body[data-t="j"] .only-n{display:none!important}body:not([data-t="j"]) .only-j{display:none!important}
 .big-in{font-size:22px!important;text-align:center;font-weight:bold}
+.lscroll{overflow:auto;max-height:420px;border:1px solid #e3e6ea;border-radius:10px}.lscroll thead th{position:sticky;top:0;z-index:2}
+.srow{display:flex;gap:6px;align-items:center;border-top:1px solid #e3e6ea;padding:8px 0}.srow>div{flex:1;min-width:0}.srow button{padding:8px 10px;flex:0 0 auto}
 .warnbox{position:sticky;top:72px;z-index:10;background:#fff7ed;border:2px solid #f59e0b;border-radius:12px;padding:10px;margin:8px 0;font-size:14px;font-weight:bold}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:30}
 #lb img{max-width:96%;max-height:96%;border-radius:8px}
@@ -42,12 +44,44 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 </style>
 </head>
 <body>
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v5.2</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v5.9</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button></div>
 <div class="locbar"><button class="b-white sm" id="lbPrev">◀ السابق</button><div style="flex:1;text-align:center"><div class="big" id="lbLoc">A1-01-01</div><div class="hint" id="lbCnt"></div></div><button class="b-green sm" id="lbNext">التالي ▶</button></div>
 <div class="warnbox" id="dup" hidden><div id="dupTxt"></div><div class="row" style="margin-top:8px"><button class="b-green" id="dupYes">سجّل برضه</button><button class="b-white" id="dupNo">تجاهل</button></div></div>
 <div id="lb" hidden onclick="this.hidden=true"><img id="lbImg" alt=""></div>
 <div style="text-align:center;font-size:12px;color:#666;margin:4px">toyota.meshelnopy.com - ترتيب الرفوف + الجرد</div>
+
+<div class="card" id="genCard">
+  <b>📍 اختيار المكان والرفوف</b>
+  <div class="row" style="gap:4px">
+    <div style="min-width:0"><label style="font-size:11px">المنطقة</label><select id="zone" style="padding:8px 2px;font-size:15px"></select></div>
+    <div style="min-width:0"><label style="font-size:11px">الاستند</label><select id="stand" style="padding:8px 2px;font-size:15px"></select></div>
+    <div style="min-width:0"><label style="font-size:11px">الرف</label><select id="shelf" style="padding:8px 2px;font-size:15px"></select></div>
+    <div style="min-width:0"><label style="font-size:11px">المكان</label><select id="pos" style="padding:8px 2px;font-size:15px"></select></div>
+  </div>
+  <button class="b-green" id="applyLoc" style="width:100%;margin-top:4px">✅ ثبّت المكان ده</button>
+  <div class="row">
+    <button class="b-white" id="newZone">+ منطقة</button>
+    <button class="b-white" id="newStand">+ استند</button>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <button class="b-white" id="newShelf">+ رف</button>
+    <button class="b-white" id="newPos">+ مكان</button>
+  </div>
+  <div style="margin-top:8px"><span class="badge" id="preview">المكان الحالي: A1-01-01</span>
+  <details style="margin-top:8px"><summary>🏷️ معاينة ملصق الرف (باركود)</summary>
+  <div style="background:#fff;border:1px solid #ccc;border-radius:6px;padding:10px 12px;margin-top:8px;text-align:left;box-shadow:0 1px 4px rgba(0,0,0,.1)">
+    <div style="color:#111;padding:0;font-weight:bold;font-size:12px;letter-spacing:1px">📍 ملصق الرف - جاهز للطباعة</div>
+    <div id="previewBig" style="font-size:36px;font-weight:900;letter-spacing:1px;margin:2px 0 4px;color:#111;font-family:Arial Black,Arial,sans-serif">A1-01-01</div>
+    <div id="curBC"></div>
+    <canvas id="curQR" width="60" height="60" style="margin-top:4px"></canvas>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;border-top:1px solid #ddd;padding-top:4px"><span style="font-size:10px;color:#c00;font-weight:bold">TOYOTA &nbsp; SHELF LOCATION</span><span style="font-size:10px;color:#666">Meshelnopy</span></div>
+    <div style="font-size:11px;color:#666">امسح الباركود للوصول للمكان</div>
+  </div></div>
+  </details>
+  <div class="hint">A = المنطقة | A1 = الاستند 1 | 01 = الرف | 01 = المكان - المناطق والرفوف والأماكن من غير حد أقصى</div>
+</div>
+
 
 <div class="card">
   <b>📷 الكاميرا - مسح الباركود</b>
@@ -86,7 +120,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 <div class="card only-j">
   <b>📋 الجرد - <span id="jCount">0</span> بند · مجموع <span id="jSum">0</span></b>
   <input id="jsearch" placeholder="ابحث برقم القطعة أو المكان...">
-  <div style="overflow:auto"><table><thead><tr><th>#</th><th>رقم القطعة</th><th>المكان</th><th>العدد</th><th></th></tr></thead><tbody id="jtb"></tbody></table></div>
+  <div class="lscroll"><table><thead><tr><th>#</th><th>رقم القطعة</th><th>المكان</th><th>العدد</th><th></th></tr></thead><tbody id="jtb"></tbody></table></div>
   <button class="b-white" id="jMore" hidden style="width:100%;margin-top:8px"></button>
   <button class="b-green" id="jXl" style="width:100%;margin-top:8px">📊 تصدير إكسيل الجرد (xlsx)</button>
   <div class="hint">الملف فيه 3 أوراق: كل البنود، وإجمالي كل مكان، وإجمالي كل قطعة.</div>
@@ -120,7 +154,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 <div class="card only-n">
   <b>القايمة - <span id="count">0</span> قطعة</b>
   <input id="search" placeholder="ابحث برقم القطعة أو المكان...">
-  <div style="overflow:auto"><table><thead><tr><th>#</th><th>رقم القطعة</th><th>المكان</th><th>صورة</th><th>تعديل</th><th>حذف</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <div class="lscroll"><table><thead><tr><th>#</th><th>رقم القطعة</th><th>المكان</th><th>صورة</th><th>تعديل</th><th>حذف</th></tr></thead><tbody id="tbody"></tbody></table></div>
   <button class="b-white" id="more" hidden style="width:100%;margin-top:8px"></button>
 </div>
 
@@ -136,48 +170,29 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
   <div class="hint">صوّر الكرتونة / الباركود مع كل رقم (أو دوس 📸 صورة من الكاميرا فوق). الصورة بتتصغّر تلقائي وبتتحفظ في مخزن المتصفح الكبير.</div>
 </div>
 
-<div class="card">
-  <b>🗺️ مولّد المنطقة</b>
-  <div class="hint">المنطقة الأولى A ← الاستند الأول A1 ← الرف الأول A1-01-01</div>
-  <div class="row">
-    <div><label>المنطقة</label><select id="zone"></select></div>
-    <div><label>الاستند</label><select id="stand"></select></div>
-  </div>
-  <div class="row">
-    <div><label>الرف / الدور</label><select id="shelf"></select></div>
-    <div><label>المكان / العين</label><select id="pos"></select></div>
-  </div>
-  <div class="row">
-    <button class="b-white" id="newZone">+ منطقة</button>
-    <button class="b-white" id="newStand">+ استند</button>
-  </div>
-  <div class="row" style="margin-top:6px">
-    <button class="b-white" id="newShelf">+ رف</button>
-    <button class="b-white" id="newPos">+ مكان</button>
-  </div>
-  <div style="margin-top:8px"><span class="badge" id="preview">المكان الحالي: A1-01-01</span>
-  <div style="background:#fff;border:1px solid #ccc;border-radius:6px;padding:10px 12px;margin-top:8px;text-align:left;box-shadow:0 1px 4px rgba(0,0,0,.1)">
-    <div style="color:#111;padding:0;font-weight:bold;font-size:12px;letter-spacing:1px">📍 ملصق الرف - جاهز للطباعة</div>
-    <div id="previewBig" style="font-size:36px;font-weight:900;letter-spacing:1px;margin:2px 0 4px;color:#111;font-family:Arial Black,Arial,sans-serif">A1-01-01</div>
-    <div id="curBC"></div>
-    <canvas id="curQR" width="60" height="60" style="margin-top:4px"></canvas>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;border-top:1px solid #ddd;padding-top:4px"><span style="font-size:10px;color:#c00;font-weight:bold">TOYOTA &nbsp; SHELF LOCATION</span><span style="font-size:10px;color:#666">Meshelnopy</span></div>
-    <div style="font-size:11px;color:#666">امسح الباركود للوصول للمكان</div>
-  </div></div>
-  <button class="b-green" id="applyLoc" style="width:100%;margin-top:8px">✅ ثبّت المكان ده</button>
-  <div class="hint">A = المنطقة | A1 = الاستند 1 | 01 = الرف | 01 = المكان - المناطق والرفوف والأماكن من غير حد أقصى</div>
-</div>
-
 <div class="card only-n">
   <b>🖨️ طباعة وتصدير</b>
-  <div class="hint">إكسيل الشغل = الرقم + المكان + الصورة (ملف xlsx حقيقي) | ملصقات الرفوف = المكان بس، للطباعة واللصق</div>
-  <button class="b-green" id="excelWork" style="width:100%;margin-top:6px">📊 تصدير إكسيل الشغل (xlsx)</button>
-  <button class="b-green-outline" id="excelFast" style="width:100%;margin-top:6px">⚡ إكسيل بدون صور (سريع - للكميات الكبيرة)</button>
+  <div class="hint">إكسيل الشغل = الرقم + المكان + الصورة (ملف xlsx حقيقي) + في آخره ورقة (Sheet) لكل رف جاهزة للطباعة | ملصقات الرفوف = المكان بس، للطباعة واللصق</div>
+  <button class="b-green" id="excelFast" style="width:100%;margin-top:6px">📊 تصدير Excel بدون صور (سريع)</button>
+  <div class="row" style="margin-top:6px"><button class="b-white" id="zipBtn">🗜️ ZIP (إكسل + صور)</button><button class="b-white" id="excelWork">🖼️ Excel بالصور</button></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="xlHQ" style="width:auto;margin:0"> صور أوضح جوه الإكسيل (أبطأ)</label>
+  <div class="hint">⚡ بدون صور: ثواني حتى لو آلاف القطع. 🗜️ ZIP: إكسيل + الصور كملفات (أسرع طريقة للصور). 🖼️ بالصور: الصورة جوه الخلية نفسها.</div>
   <label>الملصقات تشمل</label>
   <select id="labelScope"><option value="used">الأماكن اللي اتسجل عليها قطع</option><option value="stand">الاستند الحالي كله (كل الرفوف × الأماكن)</option><option value="cur">المكان الحالي بس</option></select>
+  <div class="row" style="margin-top:6px"><button class="b-blue" id="shelfSheets">📄 ورقة لكل رف - بدون صور (سريع)</button><button class="b-white" id="shelfSheetsPh">🖼️ ورقة لكل رف - بالصور</button></div>
+  <div class="hint">كل رف = ورقة (Sheet) لوحدها، A4 جاهزة للطباعة: اسم الرف كبير فوق وباركوده، وتحته أرقام القطع. اطبع الملف كله وكل رف هيطلع في صفحة.</div>
   <button class="b-red" id="pdfLabels" style="width:100%;margin-top:6px">🖨️ طباعة ملصقات الرفوف (PDF - الأوضح)</button>
   <button class="b-green" id="excelLabels" style="width:100%;margin-top:6px">📊 تنزيل ملصقات الرفوف (xlsx)</button>
   <button class="b-purple" id="exportPhotosBtn" style="width:100%;margin-top:6px">📸 تقرير بالصور (HTML) - احتياطي</button>
+</div>
+
+<div class="card" id="sessCard">
+  <b>🗂️ الجلسات - <span id="sessKind">الترتيب</span></b>
+  <div class="hint">احفظ اللي شغال عليه دلوقتي وارجعله في أي وقت (جوه الجهاز، والصور كمان). الترتيب والجرد كل واحد له جلساته.</div>
+  <div class="hint" id="sessCur" style="color:#16a34a"></div>
+  <input id="sessName" placeholder="اسم الجلسة (مثلاً: مستودع 1 - ديسمبر) — التاريخ بيتسجل لوحده" maxlength="60">
+  <div class="row"><button class="b-green" id="sessSave">💾 حفظ الجلسة</button><button class="b-white" id="sessNew">🆕 جلسة جديدة</button></div>
+  <div id="sessList" style="margin-top:8px"></div>
 </div>
 
 <div class="card">
@@ -188,11 +203,12 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
     <button class="b-white" id="backupLite">⬇️ بدون صور (خفيفة)</button>
     <label class="b-white" for="restoreFile" style="display:flex;align-items:center;justify-content:center;text-align:center">⬆️ استرجاع نسخة</label>
   </div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="autoBk" style="width:auto;margin:0"> نسخة احتياطية تلقائية (ملف JSON خفيف ينزل كل 50 إضافة أو 30 دقيقة)</label>
   <input type="file" id="restoreFile" accept="application/json" style="display:none">
   <button class="b-white" id="clearBtn" style="width:100%;margin-top:6px">🗑️ مسح كل القطع</button>
 </div>
 
-<div class="foot">إصدار 5.2 - 7 ديسمبر 2026</div>
+<div class="foot">إصدار 5.4 - 8 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -281,8 +297,8 @@ function scanBeep(){try{AC=AC||new(window.AudioContext||window.webkitAudioContex
 function dupSound(){beep(220,.25,"square");setTimeout(()=>beep(220,.25,"square"),320);try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}
 
 /* ============ التخزين: IndexedDB (الصور فيها، مش في localStorage) ============ */
-let db=null,items=[],cur={},editId=null,prevLoc="",pending=null,shown=100,warned=false;const memPh={};
-function openDB(){return new Promise(res=>{try{const r=indexedDB.open("toyota_db",1);r.onupgradeneeded=()=>{r.result.createObjectStore("items",{keyPath:"id"});r.result.createObjectStore("photos",{keyPath:"id"});};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null);}catch(e){res(null);}});}
+let db=null,items=[],cur={},editId=null,prevLoc="",pending=null,shown=10,warned=false;const memPh={};const pendW=[];const flushPh=()=>Promise.all(pendW.slice());
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open("toyota_db",2);r.onupgradeneeded=()=>{const d=r.result;["items","photos","sessions","sphotos"].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:"id"});});};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null);}catch(e){res(null);}});}
 function rq(store,mode,fn){return new Promise((res,rej)=>{if(!db)return res(null);const t=db.transaction(store,mode),r=fn(t);t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error);});}
 const saveErr=e=>{if(!warned){warned=true;alert("مشكلة في الحفظ: "+(e&&e.message||e)+"\nاعمل نسخة احتياطية حالًا.");}};
 const dbPut=(s,o)=>rq(s,"readwrite",t=>t.objectStore(s).put(o)).catch(saveErr);
@@ -291,12 +307,17 @@ const dbAll=s=>rq(s,"readonly",t=>t.objectStore(s).getAll());
 const dbGet=(s,id)=>rq(s,"readonly",t=>t.objectStore(s).get(id));
 const dbClear=()=>rq(["items","photos"],"readwrite",t=>{t.objectStore("items").clear();return t.objectStore("photos").clear();}).catch(saveErr);
 const putPhoto=(id,d)=>db?dbPut("photos",{id,data:d}):(memPh[id]=d);
-const getPhoto=async id=>db?((await dbGet("photos",id))||{}).data||"":memPh[id]||"";
+const getPhoto=async id=>{await flushPh();return db?((await dbGet("photos",id))||{}).data||"":memPh[id]||"";};
 
 /* ============ الصور: تصغير قبل الحفظ (800px بجودة 0.6 + مصغّرة 120px للجدول) ============ */
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();let u=null;i.onload=()=>{res(i);if(u)setTimeout(()=>URL.revokeObjectURL(u),3000);};i.onerror=rej;if(typeof src==="string")i.src=src;else{u=URL.createObjectURL(src);i.src=u;}});}
 function shrink(el,w,h,max,q){const s=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));c.getContext("2d").drawImage(el,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q);}
-function setPhoto(el,w,h){cur={full:shrink(el,w,h,800,.6),th:shrink(el,w,h,120,.6)};$("photoPreview").innerHTML='<img src="'+cur.th+'" style="width:100px;height:100px;object-fit:cover;border-radius:10px;border:1px solid #ddd">';}
+function setPhoto(el,w,h){
+  /* الالتقاط = رسم الإطار + مصغّرة صغيرة بس (ملّي ثواني). ترميز الصورة الكاملة بيتم في الخلفية (toBlob) من غير ما يعطّل المسح */
+  const s=Math.min(1,800/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));c.getContext("2d").drawImage(el,0,0,c.width,c.height);
+  const fb=()=>c.toDataURL("image/jpeg",.6);
+  const fullP=new Promise(res=>{try{c.toBlob(b=>{if(!b)return res(fb());const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(fb());fr.readAsDataURL(b);},"image/jpeg",.6);}catch(e){res(fb());}});
+  cur={fullP,th:shrink(c,c.width,c.height,120,.6)};$("photoPreview").innerHTML='<img src="'+cur.th+'" style="width:100px;height:100px;object-fit:cover;border-radius:10px;border:1px solid #ddd">';}
 function clearPhoto(){cur={};$("photo").value="";$("photoPreview").innerHTML="";}
 $("photo").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const im=await loadImg(f);setPhoto(im,im.naturalWidth,im.naturalHeight);}catch(err){msg("مقدرتش أقرأ الصورة","warn");}});
 
@@ -310,9 +331,9 @@ async function commit(code,loc,force){
   let it;
   if(editId){it=items.find(r=>r.id===editId);if(!it){endEdit();return false;}const nl=eLocRead();if(!nl){alert("المكان ناقص: اكتب المنطقة (حروف) والاستند والرف والمكان (أرقام)");return false;}loc=nl;eLocRegister(parseLoc(nl));it.code=code;it.loc=nl;}
   else{it={id:uid(),ts:Date.now(),code,loc,date:isoDate(),time:isoTime(),th:"",ph:0};items.unshift(it);}
-  if(cur.full){it.th=cur.th;it.ph=1;await putPhoto(it.id,cur.full);}
+  if(cur.fullP){it.th=cur.th;it.ph=1;const iid=it.id,wp=cur.fullP.then(d=>putPhoto(iid,d)).catch(()=>{});pendW.push(wp);wp.then(()=>{const k=pendW.indexOf(wp);if(k>=0)pendW.splice(k,1);});}
   await dbPut("items",it);
-  endEdit();clearPhoto();$("code").value="";check();render();return true;
+  const wasNew=!editId;endEdit();clearPhoto();$("code").value="";check();render();if(wasNew)autoBackupBump();return true;
 }
 function eLocRead(){
   const z=($("eZ").value||"").toUpperCase().replace(/[^A-Z]/g,""),sn=parseInt($("eS").value,10),sh=parseInt($("eH").value,10),ps=parseInt($("eP").value,10);
@@ -348,8 +369,8 @@ function render(){
   $("tbody").innerHTML=list.slice(0,shown).map(r=>'<tr><td>'+(items.length-pos.get(r.id))+'</td><td class="code" dir="ltr">'+esc(r.code)+'</td><td dir="ltr">'+esc(r.loc)+'</td><td>'+(r.th?'<img src="'+esc(r.th)+'" data-a="p" data-id="'+esc(r.id)+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px">':"-")+'</td><td><button data-a="e" data-id="'+esc(r.id)+'" style="background:#dbeafe;color:#1d4ed8;padding:6px 10px">✏️ تعديل</button></td><td><button data-a="d" data-id="'+esc(r.id)+'" style="background:#fee;color:#dc2626;padding:6px 10px">🗑 حذف</button></td></tr>').join("");
   $("more").hidden=list.length<=shown;$("more").textContent="عرض المزيد ("+(list.length-shown)+")";updateLocBar();
 }
-$("more").onclick=()=>{shown+=200;render();};
-$("search").addEventListener("input",()=>{shown=100;render();});
+$("more").onclick=()=>{shown+=30;render();};
+$("search").addEventListener("input",()=>{shown=10;render();});
 $("tbody").addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id,r=items.find(x=>x.id===id);if(!r)return;
   if(b.dataset.a==="d"){if(confirm("تحذف القطعة دي؟")){items=items.filter(x=>x.id!==id);await dbDel("items",id);await dbDel("photos",id);delete memPh[id];render();}}
@@ -547,7 +568,7 @@ function doubt(raw,cands){
   msg("🤔 في شك: القراءة طلعت "+names+" - راجع الرقم في الخانة وعدّل عليه "+(tab==="j"?"ثم اكتب العدد":"وادوس إضافة"),"warn");
 }
 function autoSnap(){
-  if(!$("autoPh").checked||cur.full)return;
+  if(!$("autoPh").checked||cur.fullP)return;
   const v=h5?document.querySelector("#reader video"):$("v");
   if(v&&v.videoWidth)try{setPhoto(v,v.videoWidth,v.videoHeight);}catch(e){}
 }
@@ -627,36 +648,96 @@ function downloadBlob(data,name,type){const blob=data instanceof Blob?data:new B
 const XLSX_T="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 function busy(btn,on,txt){btn.disabled=on;if(on){btn._t=btn.textContent;btn.textContent="⏳ جاري التجهيز...";}else btn.textContent=btn._t||txt;}
 
-/* ============ إكسيل الشغل: xlsx حقيقي بالترتيب اللي اتمسح بيه + صور ============ */
-async function exportWork(photos,b){
+/* ============ إكسيل الشغل: xlsx حقيقي + صور (سريع) + ZIP ============ */
+const tick=()=>new Promise(r=>setTimeout(r,0));
+function prog(b,t){b.textContent="⏳ "+t;}
+function jpgSize(d){try{const i0=d.indexOf(",")+1,x=atob(d.slice(i0,i0+4000));let i=2;while(i<x.length-9){if(x.charCodeAt(i)!==255){i++;continue;}const m=x.charCodeAt(i+1);if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC)return{h:x.charCodeAt(i+5)*256+x.charCodeAt(i+6),w:x.charCodeAt(i+7)*256+x.charCodeAt(i+8)};i+=2+x.charCodeAt(i+2)*256+x.charCodeAt(i+3);}}catch(e){}return null;}
+function b64bytes(d){const x=atob(d.slice(d.indexOf(",")+1)),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u;}
+/* mode: "none" بدون صور | "thumb" الصورة المصغّرة المحفوظة جاهزة (فورية) | "hq" إعادة معالجة أوضح (أبطأ). names: Map(id→اسم ملف الصورة) لعمود PhotoFile */
+async function buildWork(mode,names,b){
+  const wb=new ExcelJS.Workbook(),wsI=wb.addWorksheet("Index"),ws=wb.addWorksheet("Items"),ct={horizontal:"center",vertical:"middle"};
+  const list=items.slice().reverse(),BOX=96,PAD=6,COLPX=BOX+2*PAD,ROWPX=BOX+2*PAD,photos=mode!=="none";
+  const mx=k=>list.reduce((m,r)=>Math.max(m,String(r[k]||"").length),0);
+  const cols=[{header:"Code",key:"code",width:Math.max(12,mx("code")+5)},{header:"Location",key:"loc",width:Math.max(11,mx("loc")+4)},{header:"Date",key:"date",width:13},{header:"Time",key:"time",width:11}];
+  if(photos)cols.push({header:"Photo",key:"photo",width:(COLPX-5)/7});
+  if(names)cols.push({header:"PhotoFile",key:"pf",width:34});
+  ws.columns=cols;ws.getRow(1).font={bold:true};ws.getRow(1).alignment=ct;
+  let n=0;
+  for(const it of list){
+    const row=ws.addRow({code:it.code,loc:it.loc,date:it.date,time:it.time,pf:names&&names.get(it.id)||""});row.alignment=ct;if(photos)row.height=ROWPX*.75;
+    if(photos&&it.ph){try{
+      if(mode==="thumb"&&it.th){
+        const sz=jpgSize(it.th)||{w:BOX,h:BOX},k=Math.min(BOX/sz.w,BOX/sz.h),w=Math.round(sz.w*k),h=Math.round(sz.h*k);
+        const id=wb.addImage({base64:it.th,extension:"jpeg"});
+        ws.addImage(id,{tl:{col:4+(COLPX-w)/2/COLPX,row:row.number-1+(ROWPX-h)/2/ROWPX},ext:{width:w,height:h},editAs:"oneCell"});
+      }else{
+        const f=await getPhoto(it.id);if(f){
+          const im=await loadImg(f),S=200,cc=document.createElement("canvas");cc.width=cc.height=S;const g=cc.getContext("2d");
+          g.fillStyle="#fff";g.fillRect(0,0,S,S);const k=Math.min(S/im.naturalWidth,S/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;
+          g.drawImage(im,(S-iw)/2,(S-ih)/2,iw,ih);
+          const id=wb.addImage({base64:cc.toDataURL("image/jpeg",.85),extension:"jpeg"});
+          ws.addImage(id,{tl:{col:4,row:row.number-1},br:{col:5,row:row.number},editAs:"oneCell"});
+        }
+      }
+    }catch(e){}}
+    if(++n%25===0){if(b)prog(b,"تجهيز "+n+"/"+list.length);await tick();}
+  }
+  const cnt={};list.forEach(r=>{cnt[r.loc]=(cnt[r.loc]||0)+1;});
+  const sm=wb.addWorksheet("Summary");sm.columns=[{header:"Location",key:"l",width:16},{header:"Parts",key:"n",width:10}];sm.getRow(1).font={bold:true};sm.getRow(1).alignment=ct;
+  Object.keys(cnt).sort(natural).forEach(l=>{sm.addRow({l,n:cnt[l]}).alignment=ct;});
+  const byP={};list.forEach(r=>{const k=alnum(r.code),p=byP[k]||(byP[k]={c:r.code,l:[]});p.l.push(r.loc);});
+  const bp=wb.addWorksheet("By Part");bp.columns=[{header:"Code",key:"c",width:Math.max(12,mx("code")+5)},{header:"Count",key:"n",width:9},{header:"Locations",key:"l",width:60}];bp.getRow(1).font={bold:true};bp.getRow(1).alignment=ct;
+  Object.keys(byP).sort(natural).forEach(k=>{const p=byP[k];bp.addRow({c:p.c,n:p.l.length,l:p.l.sort(natural).join("  |  ")}).alignment={vertical:"middle"};});
+  const shv=await addShelfSheets(wb,photos,b);
+  fillIndex(wsI,shv,[["Items","كل القطع (الرقم + المكان"+(photos?" + الصورة":"")+")"],["Summary","عدد القطع في كل مكان"],["By Part","كل رقم وأماكنه"]],list.length);
+  [[ws,cols.length+2],[sm,4],[bp,5]].forEach(([w,c])=>backLink(w,c,1));
+  if(b)prog(b,"كتابة الملف...");await tick();
+  return wb.xlsx.writeBuffer(photos?{zip:{compression:"STORE"}}:undefined);   /* الصور JPEG أصلًا مضغوطة، فمفيش داعي نضغطها تاني */
+}
+async function exportWork(mode,b){
   if(!items.length){alert("لسه مفيش قطع");return;}
   busy(b,true);
-  try{
-    const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Items"),ct={horizontal:"center",vertical:"middle"};
-    const list=items.slice().reverse(),BOX=96,PAD=6,COLPX=BOX+2*PAD,ROWPT=(BOX+2*PAD)*.75; /* الخلية = الصورة + هامش، من غير تعديل يدوي */
-    const mx=k=>list.reduce((m,r)=>Math.max(m,String(r[k]||"").length),0);
-    ws.columns=[{header:"Code",key:"code",width:Math.max(12,mx("code")+5)},{header:"Location",key:"loc",width:Math.max(11,mx("loc")+4)},{header:"Date",key:"date",width:13},{header:"Time",key:"time",width:11}].concat(photos?[{header:"Photo",key:"photo",width:(COLPX-5)/7}]:[]);
-    ws.getRow(1).font={bold:true};ws.getRow(1).alignment=ct;
-    for(const it of list){
-      const row=ws.addRow({code:it.code,loc:it.loc,date:it.date,time:it.time});row.alignment=ct;if(photos)row.height=ROWPT;
-      if(photos&&it.ph){const f=await getPhoto(it.id);if(f)try{
-        const im=await loadImg(f),S=200,cc=document.createElement("canvas");cc.width=cc.height=S;const g=cc.getContext("2d");
-        g.fillStyle="#fff";g.fillRect(0,0,S,S);const k=Math.min(S/im.naturalWidth,S/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;
-        g.drawImage(im,(S-iw)/2,(S-ih)/2,iw,ih);
-        const id=wb.addImage({base64:cc.toDataURL("image/jpeg",.85),extension:"jpeg"});
-        ws.addImage(id,{tl:{col:4,row:row.number-1},br:{col:5,row:row.number},editAs:"oneCell"});
-      }catch(e){}}
-    }
-    /* ورقة ملخص: عدد القطع في كل مكان */
-    const cnt={};list.forEach(r=>{cnt[r.loc]=(cnt[r.loc]||0)+1;});
-    const sm=wb.addWorksheet("Summary");sm.columns=[{header:"Location",key:"l",width:16},{header:"Parts",key:"n",width:10}];sm.getRow(1).font={bold:true};sm.getRow(1).alignment=ct;
-    Object.keys(cnt).sort(natural).forEach(l=>{sm.addRow({l,n:cnt[l]}).alignment=ct;});
-    downloadBlob(await wb.xlsx.writeBuffer(),outName(photos?"toyota_work":"toyota_work_fast","xlsx"),XLSX_T);
-  }catch(e){alert("حصلت مشكلة في تجهيز الملف: "+e.message);}
+  try{await flushPh();downloadBlob(await buildWork(mode,null,b),outName(mode==="none"?"toyota_work_fast":"toyota_work","xlsx"),XLSX_T);}
+  catch(e){alert("حصلت مشكلة في تجهيز الملف: "+e.message);}
   busy(b,false);
 }
-$("excelWork").onclick=()=>exportWork(true,$("excelWork"));
-$("excelFast").onclick=()=>exportWork(false,$("excelFast"));
+$("excelWork").onclick=()=>exportWork($("xlHQ").checked?"hq":"thumb",$("excelWork"));
+$("excelFast").onclick=()=>exportWork("none",$("excelFast"));
+
+/* ZIP: إكسيل بدون صور + فولدر photos بالصور كملفات jpg (zip بدون ضغط = سريع جدًا) */
+const CRC32=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC32[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function zipBin(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const lh=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0)));
+    parts.push(lh,nm,f.data);
+    cd.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
+    off+=lh.length+nm.length+sz;
+  }
+  let cl=0;cd.forEach(p=>cl+=p.length);
+  const end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cl),u32(off),u16(0)));
+  return new Blob(parts.concat(cd,[end]),{type:"application/zip"});
+}
+$("zipBtn").onclick=async()=>{
+  if(!items.length){alert("لسه مفيش قطع");return;}
+  const b=$("zipBtn");busy(b,true);
+  try{
+    await flushPh();
+    const list=items.slice().reverse(),files=[],names=new Map();let n=0,k=0;
+    for(const it of list){
+      if(it.ph){const d=await getPhoto(it.id);if(d){const nm="photos/"+String(++n).padStart(4,"0")+"_"+it.loc+"_"+alnum(it.code)+".jpg";names.set(it.id,nm);files.push({name:nm,data:b64bytes(d)});}}
+      if(++k%20===0){prog(b,"الصور "+k+"/"+list.length);await tick();}
+    }
+    const xl=await buildWork("none",names,b);
+    files.unshift({name:"toyota_work.xlsx",data:new Uint8Array(xl)});
+    downloadBlob(zipBin(files),outName("toyota_zip","zip"),"application/zip");
+    msg("🗜️ اتحمّل ZIP: "+list.length+" قطعة و"+n+" صورة","ok");
+  }catch(e){alert("حصلت مشكلة في تجهيز الـ ZIP: "+e.message);}
+  busy(b,false);
+};
 
 /* ============ ملصقات الرفوف: باركود Code128 فيكتور + منطقة هادية + QR ============ */
 function barcodeSvg(text,h){
@@ -707,6 +788,68 @@ $("excelLabels").onclick=async()=>{
   busy(b,false);
 };
 
+/* ============ ورقة إكسيل لكل رف (للطباعة واللصق) ============ */
+
+/* فهرس: الصفحة الرئيسية بروابط لكل الصفحات، وكل صفحة فيها رابط رجوع */
+const LINK={size:13,underline:true,color:{argb:"FF1D6FE0"}};
+function backLink(ws,col,row){const c=ws.getCell(row||1,col);c.value={text:"⬅ الفهرس",hyperlink:"#'Index'!A1"};c.font=LINK;c.alignment={horizontal:"center",vertical:"middle"};}
+function fillIndex(ws,shelves,mains,total){
+  const ct={horizontal:"center",vertical:"middle"},thin={style:"thin",color:{argb:"FF999999"}},bd=c=>c.border={top:thin,bottom:thin,left:thin,right:thin};
+  ws.columns=[{width:7},{width:30},{width:14},{width:34}];
+  ws.mergeCells("A1:D1");const t=ws.getCell("A1");t.value="📋 الفهرس";t.font={bold:true,size:30};t.alignment=ct;ws.getRow(1).height=46;
+  ws.mergeCells("A2:D2");const i=ws.getCell("A2");i.value=shelves.length+" رف  ·  "+total+" قطعة  ·  "+isoDate();i.font={size:12,color:{argb:"FF555555"}};i.alignment=ct;
+  let r=4;const hd=(a,b,c,d)=>{const h=ws.getRow(r);h.values=[a,b,c,d];h.font={bold:true,size:13};h.alignment=ct;h.eachCell(bd);h.eachCell(x=>{x.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE8EEF8"}};});r++;};
+  hd("","الصفحات الرئيسية","","وصف");
+  for(const [sn,d] of mains){const row=ws.getRow(r);row.getCell(2).value={text:sn,hyperlink:"#'"+sn+"'!A1"};row.getCell(2).font=LINK;row.getCell(4).value=d;row.alignment=ct;row.eachCell(bd);r++;}
+  r++;hd("#","الرف","عدد القطع","");
+  shelves.forEach((x,k)=>{const row=ws.getRow(r);row.getCell(1).value=k+1;row.getCell(2).value={text:x.L,hyperlink:"#'"+x.sn+"'!A1"};row.getCell(2).font={size:15,bold:true,underline:true,color:{argb:"FF1D6FE0"}};row.getCell(3).value=x.n;row.alignment=ct;row.height=22;row.eachCell(bd);r++;});
+  ws.views=[{state:"frozen",ySplit:2}];
+  ws.pageSetup={paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0};
+}
+async function addShelfSheets(wb,photos,b){
+  const out=[];
+  try{
+    const by={};items.slice().reverse().forEach(r=>{(by[r.loc]||(by[r.loc]=[])).push(r);});
+    const locs=Object.keys(by).sort(natural);
+    const ct={horizontal:"center",vertical:"middle"},thin={style:"thin",color:{argb:"FF999999"}};
+    let n=0;
+    for(const L of locs){
+      const arr=by[L],sn=L.replace(/[\\\/?*\[\]:]/g,"-").slice(0,31),ws=wb.addWorksheet(sn);out.push({L,sn,n:arr.length});
+      ws.columns=photos?[{width:7},{width:34},{width:10},{width:16}]:[{width:7},{width:34},{width:10}];const LC=photos?"D":"C";
+      ws.mergeCells("A1:"+LC+"1");const t=ws.getCell("A1");t.value=L;t.font={bold:true,size:44};t.alignment=ct;ws.getRow(1).height=62;
+      ws.mergeCells("A2:"+LC+"2");ws.getRow(2).height=62;
+      try{const id=wb.addImage({base64:barcodeCanvas(L).toDataURL("image/png"),extension:"png"});ws.addImage(id,{tl:{col:0.35,row:1.08},ext:{width:290,height:56},editAs:"oneCell"});}catch(e){}
+      ws.mergeCells("A3:B3");const i=ws.getCell("A3");i.value=arr.length+" قطعة   ·   "+isoDate();i.font={size:12,color:{argb:"FF555555"}};i.alignment=ct;
+      ws.mergeCells("C3:"+LC+"3");const bk=ws.getCell("C3");bk.value={text:"⬅ الفهرس",hyperlink:"#'Index'!A1"};bk.font={size:12,underline:true,color:{argb:"FF1D6FE0"}};bk.alignment=ct;
+      const h=ws.getRow(4);h.values=photos?["#","رقم القطعة","✓","صورة"]:["#","رقم القطعة","✓"];h.font={bold:true,size:13};h.alignment=ct;
+      arr.forEach((r,k)=>{const row=ws.addRow(photos?[k+1,r.code,"",""]:[k+1,r.code,""]);row.font={size:16,bold:true};row.alignment=ct;row.height=photos&&r.ph&&r.th?66:24;
+        if(photos&&r.ph&&r.th){try{const sz=jpgSize(r.th)||{w:80,h:80},kk=Math.min(80/sz.w,60/sz.h),w=Math.round(sz.w*kk),h=Math.round(sz.h*kk),id=wb.addImage({base64:r.th,extension:"jpeg"});ws.addImage(id,{tl:{col:3+(16*7+5-w)/2/(16*7+5),row:row.number-1+(88-h)/2/88},ext:{width:w,height:h},editAs:"oneCell"});}catch(e){}}
+        (photos?["A","B","C","D"]:["A","B","C"]).forEach(c=>row.getCell(c).border={top:thin,bottom:thin,left:thin,right:thin});});
+      ws.getRow(4).eachCell(c=>c.border={top:thin,bottom:thin,left:thin,right:thin});
+      ws.pageSetup={paperSize:9,orientation:"portrait",horizontalCentered:true,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.5,right:.5,top:.6,bottom:.6,header:.3,footer:.3}};
+      ws.headerFooter.oddFooter="&C"+"&P / &N";
+      ws.views=[{rightToLeft:false}];
+      if(++n%20===0){if(b)prog(b,"تجهيز "+n+"/"+locs.length);await tick();}
+    }
+  }catch(e){console.warn(e);}
+  return out;
+}
+async function shelfSheets(photos,b){
+  if(!items.length){alert("لسه مفيش قطع");return;}
+  busy(b,true);
+  try{
+    if(photos)await flushPh();
+    const wb=new ExcelJS.Workbook(),wi=wb.addWorksheet("Index");
+    const shv=await addShelfSheets(wb,photos,b);fillIndex(wi,shv,[],items.length);
+    downloadBlob(await wb.xlsx.writeBuffer(),outName(photos?"toyota_shelves_photos":"toyota_shelves","xlsx"),XLSX_T);
+    msg("✅ "+Object.keys(items.reduce((o,r)=>(o[r.loc]=1,o),{})).length+" ورقة (رف لكل ورقة)","ok");
+  }catch(e){alert("حصلت مشكلة في تجهيز الملف: "+e.message);}
+  busy(b,false);
+}
+$("shelfSheets").onclick=()=>shelfSheets(false,$("shelfSheets"));
+$("shelfSheetsPh").onclick=()=>shelfSheets(true,$("shelfSheetsPh"));
+
+
 /* ============ طباعة ملصقات الرفوف (A4، باركود فيكتور، ملصقين في الصف) ============ */
 $("pdfLabels").onclick=()=>{
   const locs=targetLocs();if(!locs.length)return;
@@ -746,6 +889,22 @@ async function doBackup(withPh,b){
   }catch(e){alert("فشلت النسخة الاحتياطية: "+e.message);}
   busy(b,false);
 }
+
+/* ============ نسخة احتياطية تلقائية ============ */
+const AB={n:0,last:Date.now()};
+try{$("autoBk").checked=localStorage.getItem("toyota_autobk")!=="0";}catch(e){$("autoBk").checked=true;}
+$("autoBk").onchange=()=>{try{localStorage.setItem("toyota_autobk",$("autoBk").checked?"1":"0");}catch(e){}};
+async function autoBackupBump(){
+  if(!$("autoBk").checked)return;
+  AB.n++;
+  if(AB.n<50&&!(AB.n>0&&Date.now()-AB.last>30*60*1000))return;
+  AB.n=0;AB.last=Date.now();
+  try{
+    const arr=items.map(r=>({id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time,photo:""}));
+    downloadBlob(JSON.stringify({v:2,app:"toyota",auto:true,exportedAt:new Date().toISOString(),items:arr,jard:jrows,zones,stands,shelfMax,posMax}),outName("toyota_auto_backup","json"),"application/json");
+    msg("💾 اتحفظت نسخة احتياطية تلقائية (بدون صور)","ok");
+  }catch(e){}
+}
 $("backupBtn").onclick=()=>doBackup(true,$("backupBtn"));
 $("backupLite").onclick=()=>doBackup(false,$("backupLite"));
 $("restoreFile").addEventListener("change",e=>{
@@ -766,7 +925,7 @@ $("restoreFile").addEventListener("change",e=>{
 });
 
 /* ============ الجرد (تبويب مستقل: عدد كل قطعة في كل مكان) ============ */
-let tab="n",jrows=[],jshown=100,jEdit=null;
+let tab="n",jrows=[],jshown=10,jEdit=null;
 let jlocSaved=null;try{jlocSaved=localStorage.getItem("toyota_jloc");}catch(e){} /* نقراه قبل ما التشغيل يثبّت المكان ويكتب فوقه */
 const toEn=s=>String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 try{jrows=JSON.parse(localStorage.getItem("toyota_jard_v1")||"[]");}catch(e){}
@@ -778,7 +937,7 @@ function setTab(t){
   document.title=t==="j"?"جرد تويوتا":"مستودع تويوتا";
   try{localStorage.setItem("toyota_tab",t);}catch(e){}
   if(t==="j")renderJ();else render();
-  updateLocBar();window.scrollTo(0,0);
+  updateLocBar();renderSess();window.scrollTo(0,0);
 }
 $("tN").onclick=()=>setTab("n");$("tJ").onclick=()=>setTab("j");
 function renderJ(){
@@ -790,8 +949,8 @@ function renderJ(){
   $("jlocs").innerHTML=[...new Set(jrows.map(r=>r.loc))].slice(0,60).map(l=>"<option value=\""+esc(l)+"\">").join("");
   updateLocBar();
 }
-$("jMore").onclick=()=>{jshown+=200;renderJ();};
-$("jsearch").addEventListener("input",()=>{jshown=100;renderJ();});
+$("jMore").onclick=()=>{jshown+=30;renderJ();};
+$("jsearch").addEventListener("input",()=>{jshown=10;renderJ();});
 $("jcode").addEventListener("input",()=>{$("jcode").value=fmt($("jcode").value);});
 $("jloc").addEventListener("input",()=>{try{localStorage.setItem("toyota_jloc",$("jloc").value);}catch(e){}updateLocBar();});
 $("jloc").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("jcode").focus();}});
@@ -817,7 +976,7 @@ $("jAdd").onclick=()=>{
   else jrows.unshift({id:uid(),ts:Date.now(),code,loc,qty:Number(q),date:isoDate(),time:isoTime()});
   if(!jSave())return;
   $("jcode").value="";$("jqty").value="";if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-  renderJ();scanBeep();msg("✅ جرد: "+code+" × "+q+" في "+loc+" - وجّه على اللي بعده","ok");
+  autoBackupBump();renderJ();scanBeep();msg("✅ جرد: "+code+" × "+q+" في "+loc+" - وجّه على اللي بعده","ok");
 };
 $("jtb").addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id,r=jrows.find(x=>x.id===id);if(!r)return;
@@ -838,15 +997,104 @@ $("jXl").onclick=async()=>{
     w1.columns=[{header:"Code",key:"c",width:Math.max(12,mx("code")+5)},{header:"Location",key:"l",width:Math.max(11,mx("loc")+4)},{header:"Qty",key:"q",width:9},{header:"Date",key:"d",width:13},{header:"Time",key:"t",width:11}];hd(w1);
     list.forEach(r=>{w1.addRow({c:r.code,l:r.loc,q:r.qty,d:r.date,t:r.time}).alignment=ct;});
     const byL={},byP={};
-    list.forEach(r=>{const a=byL[r.loc]||(byL[r.loc]={n:0,q:0});a.n++;a.q+=r.qty;const p=byP[r.code]||(byP[r.code]={q:0,l:{}});p.q+=r.qty;p.l[r.loc]=1;});
+    list.forEach(r=>{const a=byL[r.loc]||(byL[r.loc]={n:0,q:0});a.n++;a.q+=r.qty;const p=byP[r.code]||(byP[r.code]={q:0,l:{}});p.q+=r.qty;p.l[r.loc]=(p.l[r.loc]||0)+r.qty;});
     const w2=wb.addWorksheet("By Location");w2.columns=[{header:"Location",key:"l",width:16},{header:"Lines",key:"n",width:10},{header:"Total Qty",key:"q",width:12}];hd(w2);
     Object.keys(byL).sort(natural).forEach(l=>{w2.addRow({l,n:byL[l].n,q:byL[l].q}).alignment=ct;});
-    const w3=wb.addWorksheet("By Part");w3.columns=[{header:"Code",key:"c",width:Math.max(12,mx("code")+5)},{header:"Total Qty",key:"q",width:12},{header:"Locations",key:"n",width:11}];hd(w3);
-    Object.keys(byP).sort(natural).forEach(c=>{w3.addRow({c,q:byP[c].q,n:Object.keys(byP[c].l).length}).alignment=ct;});
+    const w3=wb.addWorksheet("By Part");w3.columns=[{header:"Code",key:"c",width:Math.max(12,mx("code")+5)},{header:"Total Qty",key:"q",width:12},{header:"Locations",key:"n",width:11},{header:"Where (qty)",key:"w",width:60}];hd(w3);
+    Object.keys(byP).sort(natural).forEach(c=>{w3.addRow({c,q:byP[c].q,n:Object.keys(byP[c].l).length,w:Object.keys(byP[c].l).sort(natural).map(l=>l+" ("+byP[c].l[l]+")").join("  |  ")}).alignment=ct;});
     downloadBlob(await wb.xlsx.writeBuffer(),outName("toyota_count","xlsx"),XLSX_T);
   }catch(e){alert("حصلت مشكلة في تجهيز الملف: "+e.message);}
   busy(b,false);
 };
+
+/* ============ الجلسات: حفظ واسترجاع (الترتيب بالصور، والجرد) ============ */
+const curSess={n:null,j:null};try{const x=JSON.parse(localStorage.getItem("toyota_sess")||"{}");curSess.n=x.n||null;curSess.j=x.j||null;}catch(e){}
+function saveCurSess(){try{localStorage.setItem("toyota_sess",JSON.stringify(curSess));}catch(e){}}
+const sessStamp=()=>{const d=new Date();return pad(d.getDate())+"/"+pad(d.getMonth()+1)+" "+pad(d.getHours())+":"+pad(d.getMinutes());};
+const fullStamp=t=>{const d=new Date(t);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());};
+const sessAll=async()=>((await dbAll("sessions"))||[]);
+async function delSessPhotos(rec){if(rec&&rec.kind==="n"&&rec.data&&rec.data.items)for(const it of rec.data.items)if(it.ph)await dbDel("sphotos",rec.id+":"+it.id);}
+async function saveSession(name,o){
+  o=o||{};const kind=tab,count=kind==="j"?jrows.length:items.length;
+  if(!count)return null;
+  if(!db){alert("التخزين مش متاح في المتصفح ده (تصفح خاص؟). استخدم النسخة الاحتياطية.");return null;}
+  await flushPh();
+  const id=o.id||uid();
+  if(o.id){const old=await dbGet("sessions",o.id);await delSessPhotos(old);}
+  let data;
+  if(kind==="j")data={jrows:JSON.parse(JSON.stringify(jrows)),jloc:$("jloc").value};
+  else{
+    const arr=items.map(r=>({id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time,ph:r.ph?1:0}));
+    let k=0;for(const r of items){if(r.ph){const d=await getPhoto(r.id);if(d)await dbPut("sphotos",{id:id+":"+r.id,data:d,th:r.th});else arr.find(x=>x.id===r.id).ph=0;}if(++k%25===0){msg("حفظ الصور "+k+"/"+items.length);await tick();}}
+    data={items:arr,zones,stands,shelfMax,posMax};
+  }
+  await dbPut("sessions",{id,kind,name,ts:Date.now(),count,auto:!!o.auto,data});
+  return id;
+}
+async function autoSave(label){
+  const c=tab==="j"?jrows.length:items.length;if(!c)return;
+  await saveSession(label+" "+sessStamp(),{auto:true});
+  const autos=(await sessAll()).filter(s=>s.kind===tab&&s.auto).sort((a,b)=>b.ts-a.ts);
+  for(const s of autos.slice(3)){await delSessPhotos(s);await dbDel("sessions",s.id);}
+}
+async function openSession(id){
+  const rec=await dbGet("sessions",id);if(!rec)return;
+  if(rec.kind!==tab)return;
+  if(!confirm("هتفتح الجلسة \""+rec.name+"\" ("+rec.count+" بند). الشغل الحالي هيتحفظ تلقائيًا الأول. تكمل؟"))return;
+  msg("جاري فتح الجلسة...");
+  await autoSave("قبل فتح جلسة");
+  if(rec.kind==="j"){jrows=(rec.data.jrows||[]).slice();jSave();if(rec.data.jloc!==undefined){$("jloc").value=rec.data.jloc;try{localStorage.setItem("toyota_jloc",rec.data.jloc);}catch(e){}}renderJ();}
+  else{
+    await dbClear();items=[];for(const k in memPh)delete memPh[k];
+    const d=rec.data;let k=0;
+    for(const r of d.items){
+      const it={id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time,th:"",ph:0};
+      if(r.ph){const x=await dbGet("sphotos",rec.id+":"+r.id);if(x&&x.data){it.th=x.th||"";it.ph=1;await putPhoto(it.id,x.data);}}
+      items.push(it);await dbPut("items",it);if(++k%25===0){msg("فتح الصور "+k+"/"+d.items.length);await tick();}
+    }
+    items.sort((a,b)=>b.ts-a.ts);
+    zones=d.zones&&d.zones.length?d.zones:["A"];stands=d.stands||{A:1};shelfMax=d.shelfMax||10;posMax=d.posMax||10;saveCfg();refreshZone();render();
+  }
+  curSess[tab]=id;saveCurSess();$("sessName").value=rec.auto?"":rec.name;await renderSess();updateLocBar();msg("✅ اتفتحت الجلسة: "+rec.name,"ok");
+}
+async function renderSess(){
+  $("sessKind").textContent=tab==="j"?"الجرد":"الترتيب";
+  const l=(await sessAll()).filter(s=>s.kind===tab).sort((a,b)=>b.ts-a.ts),c=l.find(s=>s.id===curSess[tab]);
+  if(document.activeElement!==$("sessName"))$("sessName").value=c&&!c.auto?c.name:"";
+  $("sessCur").textContent=c?"الجلسة الحالية: "+c.name+" — اتحفظت "+fullStamp(c.ts)+" (احفظ بنفس الاسم لتحديثها، أو اكتب اسم جديد لنسخة جديدة)":"";
+  $("sessList").innerHTML=l.length?l.map(s=>{const d=new Date(s.ts);return'<div class="srow"><div><b>'+(s.auto?"🕘 ":"")+esc(s.name)+'</b><div class="hint">'+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+" · "+s.count+(s.kind==="j"?" بند":" قطعة")+'</div></div><button class="b-blue" data-a="o" data-id="'+esc(s.id)+'">↩ فتح</button><button class="b-white" data-a="d" data-id="'+esc(s.id)+'" style="color:#dc2626">🗑</button></div>';}).join(""):'<div class="hint">مفيش جلسات محفوظة لسه.</div>';
+}
+$("sessSave").onclick=async()=>{
+  const b=$("sessSave"),cnt=tab==="j"?jrows.length:items.length;
+  if(!cnt){alert("مفيش بيانات تتحفظ لسه.");return;}
+  const list=await sessAll(),cur=list.find(s=>s.id===curSess[tab]&&s.kind===tab&&!s.auto);
+  let name=$("sessName").value.trim();
+  if(!name){name=(prompt("اكتب اسم الجلسة:",cur?cur.name:"")||"").trim();if(!name)return;}
+  const ex=cur&&cur.name===name?cur:null;
+  busy(b,true);
+  try{
+    const id=await saveSession(name,{id:ex?ex.id:null});
+    if(id){curSess[tab]=id;saveCurSess();$("sessName").value=name;await renderSess();msg((ex?"💾 اتحدّثت الجلسة: ":"💾 اتحفظت الجلسة: ")+name+" — "+fullStamp(Date.now()),"ok");}
+  }catch(e){alert("مقدرتش أحفظ الجلسة: "+e.message);}
+  busy(b,false);
+};
+$("sessNew").onclick=async()=>{
+  const cnt=tab==="j"?jrows.length:items.length;
+  if(cnt&&!confirm("تبدأ جلسة جديدة فاضية؟ الشغل الحالي ("+cnt+") هيتحفظ تلقائيًا الأول وتقدر ترجعله من القايمة."))return;
+  const b=$("sessNew");busy(b,true);
+  try{
+    await autoSave("قبل جلسة جديدة");
+    if(tab==="j"){jrows=[];jSave();renderJ();}
+    else{items=[];await dbClear();for(const k in memPh)delete memPh[k];render();}
+    curSess[tab]=null;saveCurSess();$("sessName").value="";await renderSess();updateLocBar();msg("🆕 جلسة جديدة فاضية","ok");
+  }catch(e){alert("حصلت مشكلة: "+e.message);}
+  busy(b,false);
+};
+$("sessList").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id;
+  if(b.dataset.a==="o")await openSession(id);
+  else if(confirm("تحذف الجلسة دي نهائيًا؟")){const rec=await dbGet("sessions",id);await delSessPhotos(rec);await dbDel("sessions",id);if(curSess[tab]===id){curSess[tab]=null;saveCurSess();}await renderSess();}
+});
 
 /* ============ التشغيل ============ */
 refreshZone();check();
