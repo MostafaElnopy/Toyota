@@ -40,12 +40,14 @@ body[data-t="j"] .only-n{display:none!important}body:not([data-t="j"]) .only-j{d
 table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid #ddd;padding:8px;text-align:center} th{background:#111;color:#fff}
 .code{direction:ltr;font-weight:bold;unicode-bidi:isolate}
 .badge{background:#eaf2ff;color:#1d6fe0;padding:6px 10px;border-radius:20px;font-weight:bold;display:inline-block}
-.ckb,.ck{width:22px;height:22px;margin:0;accent-color:#1d6fe0}.bulk{background:#fff7e0;border:2px solid #f0b429;border-radius:10px;padding:10px;margin:8px 0}.bulk input{padding:8px 4px;font-size:15px;text-align:center}.foot{font-size:11px;color:#999;text-align:center;margin:14px 0}
+.sessbar{display:flex;gap:6px;align-items:center;margin:8px 0}.sessbar select{flex:1;min-width:0;font-weight:bold;font-size:16px;padding:10px 6px;border:2px solid #1d6fe0;border-radius:10px;background:#fff}.ckb,.ck{width:22px;height:22px;margin:0;accent-color:#1d6fe0}.bulk{background:#fff7e0;border:2px solid #f0b429;border-radius:10px;padding:10px;margin:8px 0}.bulk input{padding:8px 4px;font-size:15px;text-align:center}.foot{font-size:11px;color:#999;text-align:center;margin:14px 0}
 </style>
 </head>
 <body>
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v6.0</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v6.3</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button></div>
+<div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
+<div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
 <div class="locbar"><button class="b-white sm" id="lbPrev">◀ السابق</button><div style="flex:1;text-align:center"><div class="big" id="lbLoc">A1-01-01</div><div class="hint" id="lbCnt"></div></div><button class="b-green sm" id="lbNext">التالي ▶</button></div>
 <div class="warnbox" id="dup" hidden><div id="dupTxt"></div><div class="row" style="margin-top:8px"><button class="b-green" id="dupYes">سجّل برضه</button><button class="b-white" id="dupNo">تجاهل</button></div></div>
 <div id="lb" hidden onclick="this.hidden=true"><img id="lbImg" alt=""></div>
@@ -206,7 +208,8 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
     <button class="b-white" id="backupLite">⬇️ بدون صور (خفيفة)</button>
     <label class="b-white" for="restoreFile" style="display:flex;align-items:center;justify-content:center;text-align:center">⬆️ استرجاع نسخة</label>
   </div>
-  <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="autoBk" style="width:auto;margin:0"> نسخة احتياطية تلقائية (ملف JSON خفيف ينزل كل 20 إضافة أو 10 دقايق)</label>
+  <div class="hint" id="persistTxt"></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="autoBk" style="width:auto;margin:0"> نسخة احتياطية تلقائية (ملف JSON خفيف ينزل كل 100 إضافة أو ساعة)</label>
   <input type="file" id="restoreFile" accept="application/json" style="display:none">
   <button class="b-white" id="clearBtn" style="width:100%;margin-top:6px">🗑️ مسح كل القطع</button>
 </div>
@@ -897,6 +900,13 @@ async function doBackup(withPh,b){
   busy(b,false);
 }
 
+/* ============ طلب تخزين دائم: المتصفح ميمسحش البيانات لوحده لو المساحة قلّت ============ */
+(async()=>{try{
+  if(!(navigator.storage&&navigator.storage.persist))return;
+  let ok=await navigator.storage.persisted();if(!ok)ok=await navigator.storage.persist();
+  let u="";try{const e=await navigator.storage.estimate();u=" · مستخدم "+Math.round((e.usage||0)/1048576)+" ميجا";}catch(x){}
+  $("persistTxt").textContent=(ok?"🔒 التخزين دائم (المتصفح مش هيمسح بياناتك لوحده)":"⚠️ التخزين مش مضمون: ثبّت الموقع على الشاشة الرئيسية (إضافة للشاشة) وصدّر نسخة احتياطية من وقت للتاني")+u;
+}catch(e){}})();
 /* ============ نسخة احتياطية تلقائية ============ */
 const AB={n:0,last:Date.now()};
 try{$("autoBk").checked=localStorage.getItem("toyota_autobk")!=="0";}catch(e){$("autoBk").checked=true;}
@@ -904,7 +914,7 @@ $("autoBk").onchange=()=>{try{localStorage.setItem("toyota_autobk",$("autoBk").c
 async function autoBackupBump(){
   if(!$("autoBk").checked)return;
   AB.n++;
-  if(AB.n<20&&!(AB.n>0&&Date.now()-AB.last>10*60*1000))return;
+  if(AB.n<100&&!(AB.n>0&&Date.now()-AB.last>60*60*1000))return;
   AB.n=0;AB.last=Date.now();
   try{
     const arr=items.map(r=>({id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time,photo:""}));
@@ -1158,6 +1168,9 @@ async function renderSess(){
   const l=(await sessAll()).filter(s=>s.kind===tab).sort((a,b)=>(b.num||0)-(a.num||0)||b.ts-a.ts),c=l.find(s=>s.id===curSess[tab]);
   $("sessCur").textContent=c?"الشغّال دلوقتي: "+sessTitle(c)+" — بدأت "+fullStamp(c.created||c.ts).slice(0,10)+" · آخر حفظ "+fullStamp(c.ts).slice(11)+" (بيتحفظ لوحده)":"مفيش "+KN[tab]+" شغّال - أول ما تسجّل حاجة بيتعمل "+KN[tab]+" جديد برقم تلقائي";
   if(document.activeElement!==$("sessName"))$("sessName").value=c?c.title||"":"";
+  $("sbSel").innerHTML=l.length?l.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===curSess[tab]?" selected":"")+'>'+(s.id===curSess[tab]?"▶ ":"")+esc(sessTitle(s))+" — "+s.count+(s.kind==="j"?" بند":" قطعة")+'</option>').join(""):'<option value="">'+KN[tab]+": هتتعمل أول ما تسجّل</option>";
+  if(c)$("sbSel").value=c.id;
+  $("sbHint").textContent=c?"بتتحفظ لوحدها · آخر حفظ "+fullStamp(c.ts).slice(11)+(daysTxt(c)?" · "+daysTxt(c):""):"ابدأ سجّل وهتتحفظ تلقائي";
   $("sessList").innerHTML=l.length?l.map(s=>{const cu=s.id===curSess[tab];return'<div class="srow"><div><b>'+(cu?"▶ ":"")+esc(sessTitle(s))+'</b><div class="hint">بدأت '+fullStamp(s.created||s.ts).slice(0,10)+" · آخر حفظ "+fullStamp(s.ts)+" · "+s.count+(s.kind==="j"?" بند":" قطعة")+'</div>'+(s.days&&Object.keys(s.days).length?'<div class="hint" style="color:#1d6fe0">'+esc(daysTxt(s))+'</div>':"")+'</div>'+(cu?'<button class="b-white" disabled>✔ شغّالة</button>':'<button class="b-blue" data-a="o" data-id="'+esc(s.id)+'">↩ فتح</button>')+'<button class="b-white" data-a="d" data-id="'+esc(s.id)+'" style="color:#dc2626">🗑</button></div>';}).join(""):'<div class="hint">مفيش جلسات محفوظة لسه.</div>';
 }
 $("sessSave").onclick=async()=>{
@@ -1186,6 +1199,17 @@ $("sessNew").onclick=async()=>{
   }catch(e){alert("حصلت مشكلة: "+e.message);}
   busy(b,false);
 };
+$("sbSel").addEventListener("change",async()=>{const id=$("sbSel").value;if(id&&id!==curSess[tab])await openSession(id);await renderSess();});
+$("sbRen").onclick=async()=>{
+  const id=curSess[tab],rec=id&&await dbGet("sessions",id);
+  if(!rec){alert("سجّل أول قطعة الأول وهتتعمل الجلسة، وبعدها تقدر تغيّر اسمها.");return;}
+  const t=prompt("اسم تضيفه بعد "+KN[tab]+" "+(rec.num||"")+" (مثلاً: مستودع الجملة). سيبه فاضي لو عايز الرقم بس:",rec.title||"");
+  if(t===null)return;
+  await qSave(()=>saveSession({title:t.trim(),empty:true}));await renderSess();
+  const r=await dbGet("sessions",id);msg("✏️ الاسم دلوقتي: "+sessTitle(r),"ok");
+};
+$("sbNew").onclick=()=>$("sessNew").click();
+$("sbSave").onclick=()=>$("sessSave").click();
 $("sessList").addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const id=b.dataset.id;
   if(b.dataset.a==="o")await openSession(id);
