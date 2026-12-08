@@ -40,11 +40,11 @@ body[data-t="j"] .only-n{display:none!important}body:not([data-t="j"]) .only-j{d
 table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid #ddd;padding:8px;text-align:center} th{background:#111;color:#fff}
 .code{direction:ltr;font-weight:bold;unicode-bidi:isolate}
 .badge{background:#eaf2ff;color:#1d6fe0;padding:6px 10px;border-radius:20px;font-weight:bold;display:inline-block}
-.foot{font-size:11px;color:#999;text-align:center;margin:14px 0}
+.ckb,.ck{width:22px;height:22px;margin:0;accent-color:#1d6fe0}.bulk{background:#fff7e0;border:2px solid #f0b429;border-radius:10px;padding:10px;margin:8px 0}.bulk input{padding:8px 4px;font-size:15px;text-align:center}.foot{font-size:11px;color:#999;text-align:center;margin:14px 0}
 </style>
 </head>
 <body>
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v5.9</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v6.0</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button></div>
 <div class="locbar"><button class="b-white sm" id="lbPrev">◀ السابق</button><div style="flex:1;text-align:center"><div class="big" id="lbLoc">A1-01-01</div><div class="hint" id="lbCnt"></div></div><button class="b-green sm" id="lbNext">التالي ▶</button></div>
 <div class="warnbox" id="dup" hidden><div id="dupTxt"></div><div class="row" style="margin-top:8px"><button class="b-green" id="dupYes">سجّل برضه</button><button class="b-white" id="dupNo">تجاهل</button></div></div>
@@ -120,7 +120,8 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 <div class="card only-j">
   <b>📋 الجرد - <span id="jCount">0</span> بند · مجموع <span id="jSum">0</span></b>
   <input id="jsearch" placeholder="ابحث برقم القطعة أو المكان...">
-  <div class="lscroll"><table><thead><tr><th>#</th><th>رقم القطعة</th><th>المكان</th><th>العدد</th><th></th></tr></thead><tbody id="jtb"></tbody></table></div>
+  <div id="bulkJbox"></div>
+  <div class="lscroll"><table><thead><tr><th><input type="checkbox" id="ckAllJ" class="ckb"></th><th>#</th><th>رقم القطعة</th><th>المكان</th><th>العدد</th><th></th></tr></thead><tbody id="jtb"></tbody></table></div>
   <button class="b-white" id="jMore" hidden style="width:100%;margin-top:8px"></button>
   <button class="b-green" id="jXl" style="width:100%;margin-top:8px">📊 تصدير إكسيل الجرد (xlsx)</button>
   <div class="hint">الملف فيه 3 أوراق: كل البنود، وإجمالي كل مكان، وإجمالي كل قطعة.</div>
@@ -154,7 +155,9 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 <div class="card only-n">
   <b>القايمة - <span id="count">0</span> قطعة</b>
   <input id="search" placeholder="ابحث برقم القطعة أو المكان...">
-  <div class="lscroll"><table><thead><tr><th>#</th><th>رقم القطعة</th><th>المكان</th><th>صورة</th><th>تعديل</th><th>حذف</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <div class="hint">☑ علّم على القطع (أو العلامة اللي فوق في الجدول لتحديد كل النتايج) وهتظهر أدوات تعديل المكان مرة واحدة.</div>
+  <div id="bulkNbox"></div>
+  <div class="lscroll"><table><thead><tr><th><input type="checkbox" id="ckAllN" class="ckb"></th><th>#</th><th>رقم القطعة</th><th>المكان</th><th>صورة</th><th>✏️</th><th>🗑</th></tr></thead><tbody id="tbody"></tbody></table></div>
   <button class="b-white" id="more" hidden style="width:100%;margin-top:8px"></button>
 </div>
 
@@ -187,11 +190,11 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 </div>
 
 <div class="card" id="sessCard">
-  <b>🗂️ الجلسات - <span id="sessKind">الترتيب</span></b>
-  <div class="hint">احفظ اللي شغال عليه دلوقتي وارجعله في أي وقت (جوه الجهاز، والصور كمان). الترتيب والجرد كل واحد له جلساته.</div>
+  <b>🗂️ الجلسات - <span id="sessKind">ترتيب</span></b>
+  <div class="hint">كل شغل بيتسجّل في جلسة مرقّمة (ترتيب 1، ترتيب 2 / جرد 1، جرد 2). بتتحفظ لوحدها، وكل ما تفتحها وتكمّل بيتضاف على القديم، وتشوف تحت كل جلسة اتسجّل كام النهاردة وإمبارح.</div>
   <div class="hint" id="sessCur" style="color:#16a34a"></div>
-  <input id="sessName" placeholder="اسم الجلسة (مثلاً: مستودع 1 - ديسمبر) — التاريخ بيتسجل لوحده" maxlength="60">
-  <div class="row"><button class="b-green" id="sessSave">💾 حفظ الجلسة</button><button class="b-white" id="sessNew">🆕 جلسة جديدة</button></div>
+  <input id="sessName" placeholder="عنوان للجلسة (اختياري، مثلاً: مستودع 1) - الرقم والتاريخ تلقائي" maxlength="60">
+  <div class="row"><button class="b-green" id="sessSave">💾 حفظ دلوقتي</button><button class="b-white" id="sessNew">🆕 رقم جديد</button></div>
   <div id="sessList" style="margin-top:8px"></div>
 </div>
 
@@ -203,7 +206,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
     <button class="b-white" id="backupLite">⬇️ بدون صور (خفيفة)</button>
     <label class="b-white" for="restoreFile" style="display:flex;align-items:center;justify-content:center;text-align:center">⬆️ استرجاع نسخة</label>
   </div>
-  <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="autoBk" style="width:auto;margin:0"> نسخة احتياطية تلقائية (ملف JSON خفيف ينزل كل 50 إضافة أو 30 دقيقة)</label>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="autoBk" style="width:auto;margin:0"> نسخة احتياطية تلقائية (ملف JSON خفيف ينزل كل 20 إضافة أو 10 دقايق)</label>
   <input type="file" id="restoreFile" accept="application/json" style="display:none">
   <button class="b-white" id="clearBtn" style="width:100%;margin-top:6px">🗑️ مسح كل القطع</button>
 </div>
@@ -236,7 +239,9 @@ function refreshZone(){const z=$("zone").value||zones[0]||"A";fill($("zone"),zon
 function curLoc(){return($("stand").value||"A1")+"-"+($("shelf").value||"01")+"-"+($("pos").value||"01");}
 function updatePreview(){$("preview").textContent="المكان الحالي: "+curLoc();drawPreview();}
 $("zone").addEventListener("change",refreshZone);
-["stand","shelf","pos"].forEach(id=>$(id).addEventListener("change",updatePreview));
+$("stand").addEventListener("change",()=>{fillShelfPos("01","01");updatePreview();});   /* استند جديد ← الرف والمكان يرجعوا 1 */
+$("shelf").addEventListener("change",()=>{$("pos").value="01";updatePreview();});          /* رف جديد ← المكان يرجع 1 */
+$("pos").addEventListener("change",updatePreview);
 $("newZone").onclick=()=>{const n=zoneName(zones.length);zones.push(n);stands[n]=1;saveCfg();fill($("zone"),zones,n);refreshZone();};
 $("newStand").onclick=()=>{const z=$("zone").value||"A";stands[z]=(stands[z]||1)+1;saveCfg();fillStands(z,z+stands[z]);updatePreview();};
 $("newShelf").onclick=()=>{const n=parseInt($("shelf").value||"1",10)+1;if(n>shelfMax)shelfMax=n;saveCfg();fillShelfPos(pad(n),"01");updatePreview();};
@@ -341,6 +346,8 @@ function eLocRead(){
 }
 function eLocSync(){const L=eLocRead();if(L)$("loc").value=L;}
 ["eZ","eS","eH","eP"].forEach(id=>$(id).addEventListener("input",eLocSync));
+$("eS").addEventListener("change",()=>{$("eH").value="1";$("eP").value="1";eLocSync();});
+$("eH").addEventListener("change",()=>{$("eP").value="1";eLocSync();});
 function eLocFill(loc){const L=parseLoc(loc);$("eZ").value=L?L.z:"";$("eS").value=L?L.sn:"";$("eH").value=L?L.sh:"";$("eP").value=L?L.ps:"";$("editLoc").hidden=false;}
 function eLocRegister(L){ /* لو المكان الجديد برا الحدود الحالية نوسّعها من غير ما نغيّر المكان المثبّت */
   if(!zones.includes(L.z))zones.push(L.z);
@@ -366,8 +373,8 @@ function render(){
   const pos=new Map(items.map((r,i)=>[r.id,i]));
   const list=items.filter(r=>!q||r.loc.toUpperCase().includes(q)||r.code.includes(q)||(qd.length>2&&alnum(r.code).includes(qd)));
   $("count").textContent=items.length;
-  $("tbody").innerHTML=list.slice(0,shown).map(r=>'<tr><td>'+(items.length-pos.get(r.id))+'</td><td class="code" dir="ltr">'+esc(r.code)+'</td><td dir="ltr">'+esc(r.loc)+'</td><td>'+(r.th?'<img src="'+esc(r.th)+'" data-a="p" data-id="'+esc(r.id)+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px">':"-")+'</td><td><button data-a="e" data-id="'+esc(r.id)+'" style="background:#dbeafe;color:#1d4ed8;padding:6px 10px">✏️ تعديل</button></td><td><button data-a="d" data-id="'+esc(r.id)+'" style="background:#fee;color:#dc2626;padding:6px 10px">🗑 حذف</button></td></tr>').join("");
-  $("more").hidden=list.length<=shown;$("more").textContent="عرض المزيد ("+(list.length-shown)+")";updateLocBar();
+  $("tbody").innerHTML=list.slice(0,shown).map(r=>'<tr><td><input type="checkbox" class="ck" data-id="'+esc(r.id)+'"'+(selN.has(r.id)?" checked":"")+'></td><td>'+(items.length-pos.get(r.id))+'</td><td class="code" dir="ltr">'+esc(r.code)+'</td><td dir="ltr">'+esc(r.loc)+'</td><td>'+(r.th?'<img src="'+esc(r.th)+'" data-a="p" data-id="'+esc(r.id)+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px">':"-")+'</td><td><button data-a="e" data-id="'+esc(r.id)+'" style="background:#dbeafe;color:#1d4ed8;padding:6px 10px">✏️</button></td><td><button data-a="d" data-id="'+esc(r.id)+'" style="background:#fee;color:#dc2626;padding:6px 10px">🗑</button></td></tr>').join("");
+  $("more").hidden=list.length<=shown;$("more").textContent="عرض المزيد ("+(list.length-shown)+")";updateLocBar();updBulk("n");try{schedSave();}catch(e){}
 }
 $("more").onclick=()=>{shown+=30;render();};
 $("search").addEventListener("input",()=>{shown=10;render();});
@@ -897,7 +904,7 @@ $("autoBk").onchange=()=>{try{localStorage.setItem("toyota_autobk",$("autoBk").c
 async function autoBackupBump(){
   if(!$("autoBk").checked)return;
   AB.n++;
-  if(AB.n<50&&!(AB.n>0&&Date.now()-AB.last>30*60*1000))return;
+  if(AB.n<20&&!(AB.n>0&&Date.now()-AB.last>10*60*1000))return;
   AB.n=0;AB.last=Date.now();
   try{
     const arr=items.map(r=>({id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time,photo:""}));
@@ -931,6 +938,7 @@ const toEn=s=>String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
 try{jrows=JSON.parse(localStorage.getItem("toyota_jard_v1")||"[]");}catch(e){}
 function jSave(){try{localStorage.setItem("toyota_jard_v1",JSON.stringify(jrows));return true;}catch(e){alert("التخزين ممتلئ! صدّر الجرد دلوقتي وابدأ جرد جديد.");return false;}}
 function setTab(t){
+  try{flushSave(tab);}catch(e){}
   tab=t;document.body.setAttribute("data-t",t);
   $("tN").className=t==="n"?"on":"";$("tJ").className=t==="j"?"on":"";
   $("ttl").firstChild.textContent=t==="j"?"📋 جرد المخزون ":"📦 مستودع تويوتا ";
@@ -944,10 +952,10 @@ function renderJ(){
   const q=($("jsearch").value||"").trim().toUpperCase(),qd=alnum(q);
   const list=jrows.filter(r=>!q||r.loc.toUpperCase().includes(q)||(qd.length>2&&alnum(r.code).includes(qd)));
   $("jCount").textContent=jrows.length;$("jSum").textContent=jrows.reduce((s,r)=>s+r.qty,0);
-  $("jtb").innerHTML=list.slice(0,jshown).map((r,i)=>'<tr><td>'+(jrows.length-jrows.indexOf(r))+'</td><td class="code" dir="ltr">'+esc(r.code)+'</td><td dir="ltr">'+esc(r.loc)+'</td><td><b>'+esc(r.qty)+'</b></td><td><button data-a="e" data-id="'+esc(r.id)+'" style="background:#dbeafe;color:#1d4ed8;padding:6px 10px">✏️</button> <button data-a="d" data-id="'+esc(r.id)+'" style="background:#fee;color:#dc2626;padding:6px 10px">🗑</button></td></tr>').join("");
+  $("jtb").innerHTML=list.slice(0,jshown).map((r,i)=>'<tr><td><input type="checkbox" class="ck" data-id="'+esc(r.id)+'"'+(selJ.has(r.id)?" checked":"")+'></td><td>'+(jrows.length-jrows.indexOf(r))+'</td><td class="code" dir="ltr">'+esc(r.code)+'</td><td dir="ltr">'+esc(r.loc)+'</td><td><b>'+esc(r.qty)+'</b></td><td><button data-a="e" data-id="'+esc(r.id)+'" style="background:#dbeafe;color:#1d4ed8;padding:6px 10px">✏️</button> <button data-a="d" data-id="'+esc(r.id)+'" style="background:#fee;color:#dc2626;padding:6px 10px">🗑</button></td></tr>').join("");
   $("jMore").hidden=list.length<=jshown;$("jMore").textContent="عرض المزيد ("+(list.length-jshown)+")";
   $("jlocs").innerHTML=[...new Set(jrows.map(r=>r.loc))].slice(0,60).map(l=>"<option value=\""+esc(l)+"\">").join("");
-  updateLocBar();
+  updateLocBar();updBulk("j");try{schedSave();}catch(e){}
 }
 $("jMore").onclick=()=>{jshown+=30;renderJ();};
 $("jsearch").addEventListener("input",()=>{jshown=10;renderJ();});
@@ -1007,91 +1015,179 @@ $("jXl").onclick=async()=>{
   busy(b,false);
 };
 
-/* ============ الجلسات: حفظ واسترجاع (الترتيب بالصور، والجرد) ============ */
+
+/* ============ تعديل مجموعة: علّم على القطع وغيّر الاستند/الرف/المكان مرة واحدة ============ */
+const selN=new Set(),selJ=new Set();
+function bulkMarkup(p,txt){
+  return '<div class="bulk" id="bk'+p+'" hidden><div style="display:flex;justify-content:space-between;align-items:center"><b>☑ <span id="bc'+p+'">0</span> محدد</b><button class="b-white sm" id="bx'+p+'">إلغاء التحديد</button></div>'
+  +'<div class="hint">غيّر اللي عايزه بس — الخانة الفاضية بتفضل زي ما هي. (لو غيّرت الرف من غير ما تكتب المكان، المكان بيفضل زي ما هو)</div>'
+  +'<div class="row" style="gap:4px"><div style="min-width:0"><label style="font-size:11px">المنطقة</label><input id="bz'+p+'" maxlength="3" placeholder="A" autocapitalize="characters"></div><div style="min-width:0"><label style="font-size:11px">الاستند</label><input id="bs'+p+'" inputmode="numeric" maxlength="3" placeholder="1"></div><div style="min-width:0"><label style="font-size:11px">الرف</label><input id="bh'+p+'" inputmode="numeric" maxlength="3" placeholder="01"></div><div style="min-width:0"><label style="font-size:11px">المكان</label><input id="bp'+p+'" inputmode="numeric" maxlength="3" placeholder="01"></div></div>'
+  +(txt?'<label>أو مكان كامل بالنص (يحل محل المكان القديم للمحدد كله)</label><input id="bt'+p+'" maxlength="60" placeholder="مثال: مخزن الجملة - رف 3">':'')
+  +'<div class="row" style="margin-top:6px"><button class="b-green" id="ba'+p+'">✅ طبّق على المحدد</button><button class="b-white" id="bd'+p+'" style="color:#dc2626">🗑 حذف المحدد</button></div></div>';
+}
+$("bulkNbox").innerHTML=bulkMarkup("N",false);$("bulkJbox").innerHTML=bulkMarkup("J",true);
+const bSet=k=>k==="n"?selN:selJ,bRows=k=>k==="n"?items:jrows,bP=k=>k==="n"?"N":"J";
+function bFilt(k){
+  if(k==="n"){const q=$("search").value.trim().toUpperCase(),qd=alnum(q);return items.filter(r=>!q||r.loc.toUpperCase().includes(q)||r.code.includes(q)||(qd.length>2&&alnum(r.code).includes(qd)));}
+  const q=($("jsearch").value||"").trim().toUpperCase(),qd=alnum(q);return jrows.filter(r=>!q||r.loc.toUpperCase().includes(q)||(qd.length>2&&alnum(r.code).includes(qd)));
+}
+function updBulk(k){
+  const S=bSet(k),ids=new Set(bRows(k).map(r=>r.id));[...S].forEach(i=>{if(!ids.has(i))S.delete(i);});
+  const p=bP(k);if(!$("bk"+p))return;
+  $("bk"+p).hidden=!S.size;$("bc"+p).textContent=S.size;
+  const f=bFilt(k);$("ckAll"+p).checked=f.length>0&&f.every(r=>S.has(r.id));
+}
+["n","j"].forEach(k=>{
+  const p=bP(k),S=bSet(k),tb=k==="n"?$("tbody"):$("jtb");
+  tb.addEventListener("change",e=>{const c=e.target.closest(".ck");if(!c)return;if(c.checked)S.add(c.dataset.id);else S.delete(c.dataset.id);updBulk(k);});
+  $("ckAll"+p).addEventListener("change",e=>{const f=bFilt(k);if(e.target.checked)f.forEach(r=>S.add(r.id));else f.forEach(r=>S.delete(r.id));k==="n"?render():renderJ();});
+  $("bx"+p).onclick=()=>{S.clear();k==="n"?render():renderJ();};
+  const val=()=>{const g=id=>$(id+p).value||"";return{z:g("bz").toUpperCase().replace(/[^A-Z]/g,""),sn:parseInt(toEn(g("bs")),10)||0,sh:parseInt(toEn(g("bh")),10)||0,ps:parseInt(toEn(g("bp")),10)||0,t:k==="j"?g("bt").trim():""};};
+  const clr=()=>["bz","bs","bh","bp","bt"].forEach(id=>{if($(id+p))$(id+p).value="";});
+  $("ba"+p).onclick=async()=>{
+    const v=val(),ids=[...S];if(!ids.length)return;
+    if(!v.z&&!v.sn&&!v.sh&&!v.ps&&!v.t){msg("اكتب الاستند أو الرف أو المكان اللي عايز تغيّره","warn");return;}
+    if(!confirm("تعدّل المكان لـ "+ids.length+" "+(k==="n"?"قطعة":"بند")+" مرة واحدة؟"))return;
+    let ok=0,skip=0;
+    for(const id of ids){
+      const r=bRows(k).find(x=>x.id===id);if(!r)continue;
+      if(v.t){r.loc=v.t;ok++;if(k==="n")await dbPut("items",r);continue;}
+      const L=parseLoc(r.loc);if(!L){skip++;continue;}
+      const N={z:v.z||L.z,sn:v.sn||L.sn,sh:v.sh||L.sh,ps:v.ps||L.ps};
+      r.loc=N.z+N.sn+"-"+pad(N.sh)+"-"+pad(N.ps);eLocRegister(N);ok++;if(k==="n")await dbPut("items",r);
+    }
+    if(k==="j")jSave();
+    S.clear();clr();k==="n"?render():renderJ();updateLocBar();
+    msg("✅ اتعدّل مكان "+ok+(skip?" · اتخطّى "+skip+" (مكانهم مش بصيغة رف زي A1-01-01، استخدم المكان بالنص)":""),"ok");
+  };
+  $("bd"+p).onclick=async()=>{
+    const ids=[...S];if(!ids.length)return;
+    if(!confirm("تحذف "+ids.length+" "+(k==="n"?"قطعة":"بند")+" نهائيًا؟")||!confirm("متأكد؟ مفيش رجوع."))return;
+    if(k==="n"){const set=new Set(ids);items=items.filter(r=>!set.has(r.id));for(const id of ids){await dbDel("items",id);await dbDel("photos",id);delete memPh[id];}}
+    else{const set=new Set(ids);jrows=jrows.filter(r=>!set.has(r.id));jSave();}
+    S.clear();k==="n"?render():renderJ();msg("🗑 اتحذف "+ids.length,"ok");
+  };
+});
+
+/* ============ الجلسات المرقّمة: ترتيب 1، ترتيب 2 ... وجرد 1، جرد 2 ... (بتتحفظ لوحدها وبتكمّل على القديم) ============ */
+const KN={n:"ترتيب",j:"جرد"};
 const curSess={n:null,j:null};try{const x=JSON.parse(localStorage.getItem("toyota_sess")||"{}");curSess.n=x.n||null;curSess.j=x.j||null;}catch(e){}
 function saveCurSess(){try{localStorage.setItem("toyota_sess",JSON.stringify(curSess));}catch(e){}}
-const sessStamp=()=>{const d=new Date();return pad(d.getDate())+"/"+pad(d.getMonth()+1)+" "+pad(d.getHours())+":"+pad(d.getMinutes());};
 const fullStamp=t=>{const d=new Date(t);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());};
 const sessAll=async()=>((await dbAll("sessions"))||[]);
-async function delSessPhotos(rec){if(rec&&rec.kind==="n"&&rec.data&&rec.data.items)for(const it of rec.data.items)if(it.ph)await dbDel("sphotos",rec.id+":"+it.id);}
-async function saveSession(name,o){
-  o=o||{};const kind=tab,count=kind==="j"?jrows.length:items.length;
-  if(!count)return null;
-  if(!db){alert("التخزين مش متاح في المتصفح ده (تصفح خاص؟). استخدم النسخة الاحتياطية.");return null;}
+const sessTitle=s=>s.num?KN[s.kind]+" "+s.num+(s.title?" - "+s.title:""):(s.name||"جلسة");
+async function nextNum(kind){return(await sessAll()).filter(s=>s.kind===kind).reduce((m,s)=>Math.max(m,s.num||0),0)+1;}
+async function delSessPhotos(rec){if(rec&&rec.kind==="n"&&rec.data&&rec.data.items)for(const it of rec.data.items)if(it.ph){await dbDel("sphotos",rec.id+":"+it.id);sphSeen.delete(rec.id+":"+it.id);}}
+let sq=Promise.resolve();const qSave=f=>(sq=sq.then(f,f));
+const sphSeen=new Set(),lastSig={n:"",j:""};let ssT=null;
+const rowsOf=k=>k==="j"?jrows:items;
+const sigOf=k=>{const r=rowsOf(k);let o=r.length+"#";for(const x of r)o+=x.id+"|"+x.code+"|"+x.loc+"|"+(x.qty===undefined?"":x.qty)+"|"+(x.ph?1:0)+";";return o;};
+function daysOf(rows){const d={};rows.forEach(r=>{const k=r.date||"";d[k]=(d[k]||0)+1;});return d;}
+async function saveSession(o){
+  o=o||{};const kind=o.kind||tab,rows=rowsOf(kind),count=rows.length;
+  if(!count&&!o.empty)return null;
+  if(!db){if(!o.silent)alert("التخزين مش متاح في المتصفح ده (تصفح خاص؟). استخدم النسخة الاحتياطية.");return null;}
   await flushPh();
-  const id=o.id||uid();
-  if(o.id){const old=await dbGet("sessions",o.id);await delSessPhotos(old);}
+  let id=o.id||curSess[kind],old=id?await dbGet("sessions",id):null;
+  if(old&&old.kind!==kind){old=null;id=null;}
+  id=id||uid();
+  const num=old?old.num:await nextNum(kind),title=o.title!==undefined?o.title:(old&&old.title)||"";
   let data;
   if(kind==="j")data={jrows:JSON.parse(JSON.stringify(jrows)),jloc:$("jloc").value};
   else{
+    const have=new Set(old&&old.data&&old.data.items?old.data.items.filter(x=>x.ph).map(x=>x.id):[]);
     const arr=items.map(r=>({id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time,ph:r.ph?1:0}));
-    let k=0;for(const r of items){if(r.ph){const d=await getPhoto(r.id);if(d)await dbPut("sphotos",{id:id+":"+r.id,data:d,th:r.th});else arr.find(x=>x.id===r.id).ph=0;}if(++k%25===0){msg("حفظ الصور "+k+"/"+items.length);await tick();}}
+    let k=0;
+    for(const r of items){
+      if(r.ph){const key=id+":"+r.id;
+        if(sphSeen.has(key)||have.has(r.id))sphSeen.add(key);
+        else{const d=await getPhoto(r.id);if(d){await dbPut("sphotos",{id:key,data:d,th:r.th});sphSeen.add(key);}else arr.find(x=>x.id===r.id).ph=0;}}
+      if(++k%25===0){if(!o.silent)msg("حفظ الصور "+k+"/"+items.length);await tick();}
+    }
+    if(old&&old.data&&old.data.items){const ids=new Set(items.map(r=>r.id));for(const x of old.data.items)if(x.ph&&!ids.has(x.id)){await dbDel("sphotos",id+":"+x.id);sphSeen.delete(id+":"+x.id);}}
     data={items:arr,zones,stands,shelfMax,posMax};
   }
-  await dbPut("sessions",{id,kind,name,ts:Date.now(),count,auto:!!o.auto,data});
+  const rec={id,kind,num,title,created:old?(old.created||old.ts):Date.now(),ts:Date.now(),count,days:daysOf(rows),data};
+  rec.name=sessTitle(rec);
+  await dbPut("sessions",rec);
+  curSess[kind]=id;saveCurSess();lastSig[kind]=sigOf(kind);
   return id;
 }
-async function autoSave(label){
-  const c=tab==="j"?jrows.length:items.length;if(!c)return;
-  await saveSession(label+" "+sessStamp(),{auto:true});
-  const autos=(await sessAll()).filter(s=>s.kind===tab&&s.auto).sort((a,b)=>b.ts-a.ts);
-  for(const s of autos.slice(3)){await delSessPhotos(s);await dbDel("sessions",s.id);}
+/* حفظ تلقائي: بعد أي تغيير بـ 8 ثواني، وكمان لما تقفل الصفحة أو تبدّل التبويب */
+function schedSave(){
+  clearTimeout(ssT);ssT=null;const k=tab;
+  if(!rowsOf(k).length||sigOf(k)===lastSig[k])return;
+  ssT=setTimeout(()=>flushSave(k),8000);
 }
+function flushSave(k){
+  clearTimeout(ssT);ssT=null;k=k||tab;
+  if(!rowsOf(k).length||sigOf(k)===lastSig[k])return Promise.resolve();
+  return qSave(()=>saveSession({kind:k,silent:true}).then(()=>{if(tab===k)return renderSess();}).catch(()=>{}));
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSave(tab);});
+window.addEventListener("pagehide",()=>{flushSave(tab);});
 async function openSession(id){
   const rec=await dbGet("sessions",id);if(!rec)return;
   if(rec.kind!==tab)return;
-  if(!confirm("هتفتح الجلسة \""+rec.name+"\" ("+rec.count+" بند). الشغل الحالي هيتحفظ تلقائيًا الأول. تكمل؟"))return;
+  if(rec.id===curSess[tab]){msg("دي الجلسة الشغّالة دلوقتي: "+sessTitle(rec),"ok");return;}
+  if(!confirm("هتفتح "+sessTitle(rec)+" ("+rec.count+" "+(rec.kind==="j"?"بند":"قطعة")+"). الشغل الحالي بيتحفظ في جلسته الأول، وهتكمّل على "+sessTitle(rec)+" وكل اللي بتسجّله بيتضاف على القديم. تكمل؟"))return;
   msg("جاري فتح الجلسة...");
-  await autoSave("قبل فتح جلسة");
+  await flushSave(tab);await sq;
   if(rec.kind==="j"){jrows=(rec.data.jrows||[]).slice();jSave();if(rec.data.jloc!==undefined){$("jloc").value=rec.data.jloc;try{localStorage.setItem("toyota_jloc",rec.data.jloc);}catch(e){}}renderJ();}
   else{
     await dbClear();items=[];for(const k in memPh)delete memPh[k];
     const d=rec.data;let k=0;
     for(const r of d.items){
       const it={id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time,th:"",ph:0};
-      if(r.ph){const x=await dbGet("sphotos",rec.id+":"+r.id);if(x&&x.data){it.th=x.th||"";it.ph=1;await putPhoto(it.id,x.data);}}
+      if(r.ph){const x=await dbGet("sphotos",rec.id+":"+r.id);if(x&&x.data){it.th=x.th||"";it.ph=1;await putPhoto(it.id,x.data);sphSeen.add(rec.id+":"+r.id);}}
       items.push(it);await dbPut("items",it);if(++k%25===0){msg("فتح الصور "+k+"/"+d.items.length);await tick();}
     }
     items.sort((a,b)=>b.ts-a.ts);
     zones=d.zones&&d.zones.length?d.zones:["A"];stands=d.stands||{A:1};shelfMax=d.shelfMax||10;posMax=d.posMax||10;saveCfg();refreshZone();render();
   }
-  curSess[tab]=id;saveCurSess();$("sessName").value=rec.auto?"":rec.name;await renderSess();updateLocBar();msg("✅ اتفتحت الجلسة: "+rec.name,"ok");
+  curSess[tab]=id;saveCurSess();lastSig[tab]=sigOf(tab);clearTimeout(ssT);ssT=null;
+  selN.clear();selJ.clear();updBulk(tab);
+  await renderSess();updateLocBar();msg("✅ اتفتحت "+sessTitle(rec)+" — كمّل شغل وهيتضاف على القديم","ok");
+}
+function daysTxt(s){
+  const d=s.days||{},t=isoDate(),y=isoDate(new Date(Date.now()-864e5));
+  return Object.keys(d).sort().reverse().slice(0,4).map(k=>(k===t?"النهاردة":k===y?"إمبارح":k||"؟")+" +"+d[k]).join(" · ");
 }
 async function renderSess(){
-  $("sessKind").textContent=tab==="j"?"الجرد":"الترتيب";
-  const l=(await sessAll()).filter(s=>s.kind===tab).sort((a,b)=>b.ts-a.ts),c=l.find(s=>s.id===curSess[tab]);
-  if(document.activeElement!==$("sessName"))$("sessName").value=c&&!c.auto?c.name:"";
-  $("sessCur").textContent=c?"الجلسة الحالية: "+c.name+" — اتحفظت "+fullStamp(c.ts)+" (احفظ بنفس الاسم لتحديثها، أو اكتب اسم جديد لنسخة جديدة)":"";
-  $("sessList").innerHTML=l.length?l.map(s=>{const d=new Date(s.ts);return'<div class="srow"><div><b>'+(s.auto?"🕘 ":"")+esc(s.name)+'</b><div class="hint">'+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+" · "+s.count+(s.kind==="j"?" بند":" قطعة")+'</div></div><button class="b-blue" data-a="o" data-id="'+esc(s.id)+'">↩ فتح</button><button class="b-white" data-a="d" data-id="'+esc(s.id)+'" style="color:#dc2626">🗑</button></div>';}).join(""):'<div class="hint">مفيش جلسات محفوظة لسه.</div>';
+  $("sessKind").textContent=KN[tab];
+  const l=(await sessAll()).filter(s=>s.kind===tab).sort((a,b)=>(b.num||0)-(a.num||0)||b.ts-a.ts),c=l.find(s=>s.id===curSess[tab]);
+  $("sessCur").textContent=c?"الشغّال دلوقتي: "+sessTitle(c)+" — بدأت "+fullStamp(c.created||c.ts).slice(0,10)+" · آخر حفظ "+fullStamp(c.ts).slice(11)+" (بيتحفظ لوحده)":"مفيش "+KN[tab]+" شغّال - أول ما تسجّل حاجة بيتعمل "+KN[tab]+" جديد برقم تلقائي";
+  if(document.activeElement!==$("sessName"))$("sessName").value=c?c.title||"":"";
+  $("sessList").innerHTML=l.length?l.map(s=>{const cu=s.id===curSess[tab];return'<div class="srow"><div><b>'+(cu?"▶ ":"")+esc(sessTitle(s))+'</b><div class="hint">بدأت '+fullStamp(s.created||s.ts).slice(0,10)+" · آخر حفظ "+fullStamp(s.ts)+" · "+s.count+(s.kind==="j"?" بند":" قطعة")+'</div>'+(s.days&&Object.keys(s.days).length?'<div class="hint" style="color:#1d6fe0">'+esc(daysTxt(s))+'</div>':"")+'</div>'+(cu?'<button class="b-white" disabled>✔ شغّالة</button>':'<button class="b-blue" data-a="o" data-id="'+esc(s.id)+'">↩ فتح</button>')+'<button class="b-white" data-a="d" data-id="'+esc(s.id)+'" style="color:#dc2626">🗑</button></div>';}).join(""):'<div class="hint">مفيش جلسات محفوظة لسه.</div>';
 }
 $("sessSave").onclick=async()=>{
-  const b=$("sessSave"),cnt=tab==="j"?jrows.length:items.length;
-  if(!cnt){alert("مفيش بيانات تتحفظ لسه.");return;}
-  const list=await sessAll(),cur=list.find(s=>s.id===curSess[tab]&&s.kind===tab&&!s.auto);
-  let name=$("sessName").value.trim();
-  if(!name){name=(prompt("اكتب اسم الجلسة:",cur?cur.name:"")||"").trim();if(!name)return;}
-  const ex=cur&&cur.name===name?cur:null;
+  const b=$("sessSave"),title=$("sessName").value.trim(),has=!!curSess[tab]&&!!(await dbGet("sessions",curSess[tab]));
+  if(!rowsOf(tab).length&&!has){alert("مفيش بيانات تتحفظ لسه.");return;}
   busy(b,true);
   try{
-    const id=await saveSession(name,{id:ex?ex.id:null});
-    if(id){curSess[tab]=id;saveCurSess();$("sessName").value=name;await renderSess();msg((ex?"💾 اتحدّثت الجلسة: ":"💾 اتحفظت الجلسة: ")+name+" — "+fullStamp(Date.now()),"ok");}
+    await flushPh();
+    const id=await qSave(()=>saveSession({title:title,empty:has}));
+    if(id){const r=await dbGet("sessions",id);await renderSess();msg("💾 اتحفظت "+sessTitle(r)+" — "+fullStamp(r.ts),"ok");}
   }catch(e){alert("مقدرتش أحفظ الجلسة: "+e.message);}
   busy(b,false);
 };
 $("sessNew").onclick=async()=>{
-  const cnt=tab==="j"?jrows.length:items.length;
-  if(cnt&&!confirm("تبدأ جلسة جديدة فاضية؟ الشغل الحالي ("+cnt+") هيتحفظ تلقائيًا الأول وتقدر ترجعله من القايمة."))return;
+  const cnt=rowsOf(tab).length;
+  if(!confirm("تبدأ "+KN[tab]+" جديد برقم جديد؟ "+(cnt?"الحالي ("+cnt+") بيتحفظ في جلسته وتقدر تفتحه في أي وقت.":"")))return;
   const b=$("sessNew");busy(b,true);
   try{
-    await autoSave("قبل جلسة جديدة");
-    if(tab==="j"){jrows=[];jSave();renderJ();}
-    else{items=[];await dbClear();for(const k in memPh)delete memPh[k];render();}
-    curSess[tab]=null;saveCurSess();$("sessName").value="";await renderSess();updateLocBar();msg("🆕 جلسة جديدة فاضية","ok");
+    await flushSave(tab);await sq;
+    if(tab==="j"){jrows=[];jSave();}
+    else{items=[];await dbClear();for(const k in memPh)delete memPh[k];}
+    curSess[tab]=null;saveCurSess();selN.clear();selJ.clear();
+    await qSave(()=>saveSession({kind:tab,empty:true}));
+    tab==="j"?renderJ():render();await renderSess();updateLocBar();
+    const r=await dbGet("sessions",curSess[tab]);msg("🆕 "+(r?sessTitle(r):KN[tab])+" جاهز - سجّل وهيتحفظ لوحده","ok");
   }catch(e){alert("حصلت مشكلة: "+e.message);}
   busy(b,false);
 };
 $("sessList").addEventListener("click",async e=>{
-  const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id;
+  const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const id=b.dataset.id;
   if(b.dataset.a==="o")await openSession(id);
   else if(confirm("تحذف الجلسة دي نهائيًا؟")){const rec=await dbGet("sessions",id);await delSessPhotos(rec);await dbDel("sessions",id);if(curSess[tab]===id){curSess[tab]=null;saveCurSess();}await renderSess();}
 });
