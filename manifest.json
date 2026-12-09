@@ -1,6 +1,6 @@
 {
-  "name": "QR NQAL - نقل وجرد",
-  "short_name": "QR NQAL",
+  "name": "مستودع تويوتا - Meshelnopy",
+  "short_name": "تويوتا مستودع",
   "description": "مسح الباركود للنقل وجرد المخزون",
   "lang": "ar",
   "dir": "rtl",
@@ -11,7 +11,17 @@
   "background_color": "#f5f6f8",
   "theme_color": "#1d6fe0",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
