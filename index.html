@@ -51,6 +51,9 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 .scl span{unicode-bidi:plaintext;white-space:nowrap;line-height:1.15}.scl i{position:absolute;top:2px;inset-inline-start:5px;font-style:normal;font-size:max(9px,.36em);font-weight:600;color:#6b7686}.snog .scl{border-color:transparent}
 .spn{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:#666}
 .slb{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;padding:6px 8px;overflow:hidden;border:1px dashed #666;margin-inline-end:-1px;margin-block-end:-1px;text-align:center}.slb.snb{border-color:transparent}
+.chipx{color:#1d6fe0;font-weight:800;text-decoration:underline;cursor:pointer;direction:ltr;display:inline-block}
+#fqSug{border:1px solid #cfd4da;border-radius:10px;max-height:300px;overflow:auto;background:#fff;margin-top:4px}
+.sugx{display:flex;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #eef1f5;cursor:pointer}.sugx:active{background:#eaf2ff}.sugx span{color:#6b7686;font-size:13px}
 .srpage{overflow:hidden}.srpage .slb{justify-content:center}
 .slhd{display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;border-bottom:3px solid #000;margin-bottom:6px;overflow:hidden}
 #sPrintArea{display:none}
@@ -60,7 +63,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 </style>
 </head>
 <body>
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v7.0</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v7.1</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -237,8 +240,10 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
     <div class="row" id="sOriRow" style="margin-top:6px"><div><label>الورقة (طولي / عرضي)</label><select id="sOri"><option value="p">طولي</option><option value="l">عرضي</option></select></div></div>
     <div style="margin-top:8px;border:2px solid #7c3aed;border-radius:12px;padding:8px;background:#faf7ff">
       <b style="color:#7c3aed">📥 هات الأرقام من الرف</b>
-      <div class="row"><div><label>المصدر</label><select id="sSrc"><option value="n">📦 ترتيب الرفوف</option><option value="j">📋 الجرد</option></select></div>
-      <div style="flex:2"><label>اختار الرف / المكان</label><select id="sLoc"></select></div></div>
+      <label>المصدر (علّم على واحد أو أكتر)</label>
+      <button type="button" class="b-white sm" id="sSrcBtn" style="width:100%;text-align:right">📂 اختار المصدر ▾</button>
+      <div id="sSrcList" hidden style="max-height:260px;overflow:auto;border:1px solid #cfd4da;border-radius:10px;padding:6px;background:#fff;margin-top:4px"></div>
+      <label>اختار الرف / المكان</label><select id="sLoc"></select>
       <div class="hint" id="sLocHint">اختار رف وهتتعبّى الأرقام وتظهر الملصقات جاهزة للطباعة</div>
     </div>
     <div id="sShelfCtl" hidden>
@@ -303,8 +308,11 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 </div>
 <div class="card" id="findCard">
   <b>🔎 فين القطعة؟</b>
-  <div class="row"><input id="fqIn" autocomplete="off" placeholder="رقم القطعة أو آخره (4 خانات على الأقل)" style="direction:ltr;flex:3"><button class="b-blue sm" id="fqGo" type="button">بحث</button></div>
+  <div class="row"><input id="fqIn" autocomplete="off" inputmode="text" placeholder="اكتب أول الرقم وهتظهر القايمة" style="direction:ltr;flex:3"><button class="b-blue sm" id="fqGo" type="button">بحث</button></div>
+  <div id="fqSug" hidden></div>
+  <button class="b-white sm" id="fqDup" type="button" style="width:100%;margin-top:6px">🔁 المكرر (قطع في أكتر من رف)</button>
   <div class="hint" id="fqOut">بيدوّر في كل الجلسات (الترتيب والجرد)</div>
+  <div id="shelfBox" hidden style="border:2px solid #1d6fe0;border-radius:12px;padding:8px;margin-top:6px;background:#f4f8ff"></div>
 </div>
 <div class="card" id="toolCard">
   <b>📊 تقارير</b>
@@ -330,7 +338,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
   <div class="row"><button class="b-green" id="syNow" type="button" hidden>🔄 زامن الآن</button><button class="b-white" id="syOff" type="button" hidden>فصل</button></div>
   <div class="hint">الجلسات (ترتيب/جرد) بتتزامن لوحدها بعد كل حفظ، وبتتدمج بين الأجهزة. الصور مش بتتزامن.</div>
 </div>
-<div class="foot">إصدار 7.0 - 9 ديسمبر 2026</div>
+<div class="foot">إصدار 7.1 - 9 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -1519,21 +1527,76 @@ async function allRows(kind){
   }
   return[...m.values()];
 }
-$("fqGo").onclick=async()=>{
-  const q=alnum($("fqIn").value),out=$("fqOut");
-  if(q.length<4){out.className="hint warn";out.textContent="اكتب 4 خانات على الأقل من الرقم";return;}
+let fqC={t:0,N:[],J:[],codes:[]};
+async function fqLoad(force){
+  if(!force&&Date.now()-fqC.t<20000&&fqC.N)return;
+  const N=await allRows("n"),J=await allRows("j"),m=new Map();
+  N.concat(J).forEach(r=>{const k=alnum(r.code);if(k&&!m.has(k))m.set(k,r.code);});
+  fqC={t:Date.now(),N,J,codes:[...m.entries()].sort((x,y)=>x[0]<y[0]?-1:1)};
+}
+const chip=l=>'<a class="chipx" data-shelf="'+esc(l)+'">'+esc(l)+'</a>';
+function fqSuggest(){
+  const q=alnum($("fqIn").value),box=$("fqSug");
+  if(!q){box.hidden=true;box.innerHTML="";return;}
+  let c=fqC.codes.filter(x=>x[0].startsWith(q));if(c.length<8)c=c.concat(fqC.codes.filter(x=>!x[0].startsWith(q)&&x[0].includes(q)));
+  if(!c.length){box.innerHTML='<div class="hint" style="padding:6px">مفيش رقم بيبدأ بـ '+esc(q)+'</div>';box.hidden=false;return;}
+  box.innerHTML=c.slice(0,25).map(x=>{const n=new Set(fqC.N.filter(r=>alnum(r.code)===x[0]).map(r=>r.loc)).size;return'<div class="sugx" data-code="'+esc(x[1])+'"><b style="direction:ltr">'+esc(x[1])+'</b><span>'+(n?n+" مكان":"جرد بس")+'</span></div>';}).join("")+(c.length>25?'<div class="hint" style="padding:4px">... كمّل كتابة عشان تضيّق</div>':"");
+  box.hidden=false;
+}
+async function fqRun(code){
+  const q=alnum(code!==undefined?code:$("fqIn").value),out=$("fqOut");$("fqSug").hidden=true;
+  if(q.length<3){out.className="hint warn";out.textContent="اكتب 3 خانات على الأقل من الرقم";return;}
   out.className="hint";out.textContent="⏳ بدوّر...";
   try{
-    const N=(await allRows("n")).filter(r=>alnum(r.code).includes(q)),J=(await allRows("j")).filter(r=>alnum(r.code).includes(q));
+    await fqLoad(true);
+    const N=fqC.N.filter(r=>alnum(r.code).includes(q)),J=fqC.J.filter(r=>alnum(r.code).includes(q));
     if(!N.length&&!J.length){out.className="hint warn";out.textContent="مفيش قطعة بالرقم ده، لا في الترتيب ولا في الجرد.";return;}
     const lines=[];
-    N.slice(0,25).forEach(r=>lines.push("📦 "+r.code+" ← "+r.loc+" ("+r.from+")"));
-    J.slice(0,25).forEach(r=>lines.push("📋 "+r.code+" × "+(r.qty===undefined?"?":r.qty)+" ← "+r.loc+" ("+r.from+")"));
-    out.className="hint ok";out.innerHTML=lines.map(esc).join("<br>")+(N.length+J.length>50?"<br>... فيه نتايج أكتر، اكتب رقم أطول":"");
+    N.slice(0,30).forEach(r=>lines.push("📦 "+esc(r.code)+" ← "+chip(r.loc)+" <small>("+esc(r.from)+")</small>"));
+    J.slice(0,30).forEach(r=>lines.push("📋 "+esc(r.code)+" × "+(r.qty===undefined?"?":r.qty)+" ← "+esc(r.loc)+" <small>("+esc(r.from)+")</small>"));
+    out.className="hint ok";out.innerHTML=lines.join("<br>")+(N.length+J.length>60?"<br>... فيه نتايج أكتر، اكتب رقم أطول":"")+'<div style="margin-top:4px;color:#555">اضغط على اسم الرف تشوف الأرقام اللي فيه</div>';
   }catch(e){out.className="hint warn";out.textContent="مشكلة في البحث: "+(e&&e.message||e);}
+}
+$("fqGo").onclick=()=>fqRun();
+let fqT=null;
+$("fqIn").addEventListener("input",()=>{clearTimeout(fqT);fqT=setTimeout(async()=>{try{await fqLoad(false);}catch(e){}fqSuggest();},120);});
+$("fqIn").addEventListener("focus",()=>{fqLoad(false).then(fqSuggest).catch(()=>{});});
+$("fqIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();fqRun();}});
+$("fqSug").addEventListener("click",e=>{const d=e.target.closest(".sugx");if(!d)return;$("fqIn").value=d.dataset.code;fqRun(d.dataset.code);});
+document.addEventListener("click",e=>{if(!e.target.closest("#fqIn")&&!e.target.closest("#fqSug"))$("fqSug").hidden=true;});
+/* المكرر: قطع في أكتر من رف */
+$("fqDup").onclick=async()=>{
+  const out=$("fqOut");out.className="hint";out.textContent="⏳ بجمّع...";$("fqSug").hidden=true;
+  try{
+    await fqLoad(true);const m=new Map();
+    fqC.N.forEach(r=>{const k=alnum(r.code);const o=m.get(k)||m.set(k,{code:r.code,locs:new Set()}).get(k);o.locs.add(String(r.loc||"").toUpperCase());});
+    const d=[...m.values()].filter(o=>o.locs.size>1).sort((a,b)=>b.locs.size-a.locs.size||(a.code<b.code?-1:1));
+    if(!d.length){out.className="hint ok";out.textContent="مفيش قطعة متسجلة في أكتر من رف 👌";return;}
+    out.className="hint ok";
+    out.innerHTML="<b>🔁 "+d.length+" قطعة في أكتر من رف:</b><br>"+d.slice(0,120).map(o=>"• "+esc(o.code)+" ("+o.locs.size+") ← "+[...o.locs].sort(natural).map(chip).join(" ")).join("<br>")+(d.length>120?"<br>... وفيه "+(d.length-120)+" قطعة تانية":"");
+  }catch(e){out.className="hint warn";out.textContent="مشكلة: "+(e&&e.message||e);}
 };
-$("fqIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("fqGo").click();}});
-
+/* محتوى رف */
+async function showShelf(loc,fromReport){
+  const box=$("shelfBox");await fqLoad(false);
+  if(fromReport)$("srOut").parentNode.insertBefore(box,$("srOut"));else $("findCard").appendChild(box);
+  const L=String(loc).toUpperCase(),codes=new Map();
+  fqC.N.forEach(r=>{if(String(r.loc||"").toUpperCase()===L){const k=alnum(r.code);if(!codes.has(k))codes.set(k,r.code);}});
+  const list=[...codes.values()].sort(natural);
+  box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>📦 الرف '+esc(loc)+" — "+list.length+' رقم</b><button class="b-white sm" id="shelfX" type="button">✖</button></div>'
+    +(list.length?'<div style="columns:2;column-gap:12px;margin:6px 0;direction:ltr;text-align:left">'+list.map(c=>'<div><a class="chipx" data-code="'+esc(c)+'">'+esc(c)+'</a></div>').join("")+'</div>':'<div class="hint">مفيش أرقام على الرف ده في الترتيب.</div>')
+    +(list.length?'<button class="b-blue sm" id="shelfLbl" type="button" data-loc="'+esc(loc)+'" style="width:100%">🏷️ اعمل ملصقات باركود للأرقام دي</button>':"");
+  box.hidden=false;box.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+document.addEventListener("click",e=>{
+  const sh=e.target.closest("[data-shelf]");if(sh){e.preventDefault();showShelf(sh.dataset.shelf,!!sh.closest("#srOut"));return;}
+  const cd=e.target.closest("#shelfBox [data-code]");if(cd){e.preventDefault();$("fqIn").value=cd.dataset.code;fqRun(cd.dataset.code);return;}
+  if(e.target.id==="shelfX"){$("shelfBox").hidden=true;return;}
+  if(e.target.id==="shelfLbl"){
+    const L=e.target.dataset.loc,codes=[...$("shelfBox").querySelectorAll("[data-code]")].map(x=>x.dataset.code);
+    SS.lt=codes.join("\n");SS.text=codes.join("\n");SS.title=L;SS.mode="labels";sSave();setTab("s");
+  }
+});
 /* تقرير الفروقات بين الترتيب والجرد (إكسيل) */
 $("varBtn").onclick=async()=>{
   const b=$("varBtn");busy(b,true);
@@ -1575,7 +1638,7 @@ function srShow(){
   if(f!=="all")l=l.filter(x=>x.tag===f);
   l.sort(so==="loc"?(a,b)=>natural(a.loc,b.loc):so==="asc"?(a,b)=>a.n-b.n||natural(a.loc,b.loc):(a,b)=>b.n-a.n||natural(a.loc,b.loc));
   const mx=Math.max(1,...srData.map(x=>x.n));
-  $("srOut").innerHTML='<div class="hint">'+srData.length+" رف · قليل (≤"+low+"): "+cnt.low+" · كتير (≥"+high+"): "+cnt.high+"</div>"+l.slice(0,300).map(x=>'<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><b style="min-width:92px;direction:ltr;text-align:left">'+esc(x.loc)+'</b><div style="flex:1;background:#eef1f5;border-radius:6px;overflow:hidden;height:20px"><div style="width:'+Math.max(4,x.n/mx*100)+'%;height:100%;background:'+(x.tag==="high"?"#e8710a":x.tag==="low"?"#1d6fe0":"#2e9e5b")+'"></div></div><span style="min-width:62px">'+x.n+" رقم "+(x.tag==="high"?"🟠":x.tag==="low"?"🔵":"")+"</span></div>").join("")+(l.length>300?'<div class="hint">... وفيه '+(l.length-300)+" رف تانيين، صدّر إكسيل تشوفهم كلهم</div>":"");
+  $("srOut").innerHTML='<div class="hint">'+srData.length+" رف · قليل (≤"+low+"): "+cnt.low+" · كتير (≥"+high+"): "+cnt.high+"</div>"+l.slice(0,300).map(x=>'<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><a class="chipx" data-shelf="'+esc(x.loc)+'" style="min-width:92px;text-align:left">'+esc(x.loc)+'</a><div style="flex:1;background:#eef1f5;border-radius:6px;overflow:hidden;height:20px"><div style="width:'+Math.max(4,x.n/mx*100)+'%;height:100%;background:'+(x.tag==="high"?"#e8710a":x.tag==="low"?"#1d6fe0":"#2e9e5b")+'"></div></div><span style="min-width:62px">'+x.n+" رقم "+(x.tag==="high"?"🟠":x.tag==="low"?"🔵":"")+"</span></div>").join("")+(l.length>300?'<div class="hint">... وفيه '+(l.length-300)+" رف تانيين، صدّر إكسيل تشوفهم كلهم</div>":"");
   return l;
 }
 $("srGo").onclick=async()=>{const b=$("srGo");busy(b,true);try{await srLoad();if(!srData.length){$("srOut").textContent="مفيش رفوف مسجّلة لسه.";}else srShow();}catch(e){alert("مشكلة: "+(e&&e.message||e));}busy(b,false);};
@@ -1595,7 +1658,7 @@ $("srXlsx").onclick=async()=>{
 try{const z=JSON.parse(localStorage.getItem("toyota_sr")||"{}");if(z.low!==undefined)$("srLow").value=z.low;if(z.high!==undefined)$("srHigh").value=z.high;}catch(e){}
 
 /* ============ تبويب الأرقام: ورقة أرقام + ملصقات باركود (طباعة / إكسيل) ============ */
-const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true};
+const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,src:["n"],rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true};
 try{Object.assign(SS,JSON.parse(localStorage.getItem("toyota_sheet_v1")||"{}"));}catch(e){}
 const sSave=()=>{try{localStorage.setItem("toyota_sheet_v1",JSON.stringify(SS));}catch(e){}};
 const SW=793,SH=1122,SPAD=40,SLPAD=30,SFONT='"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif';
@@ -1747,17 +1810,35 @@ $("sLclr").onclick=()=>{if(!SS.lt)return;if(confirm("تمسح كل الأرقا�
 async function sOpen(){sToUI();sRender();await sFillSrc();await sFillLocs();}
 window.addEventListener("resize",()=>{if(tab==="s")sRender();});
 /* اختيار رف من قائمة: بيجيب كل الأرقام اللي جواه جاهزة للطباعة بالباركود (من الشغل الحالي أو من أي جلسة محفوظة) */
+const sSrcSel=()=>Array.isArray(SS.src)&&SS.src.length?SS.src:["n"];
 async function sGetRows(){
-  const v=$("sSrc").value;
-  if(v==="j")return jrows;if(v==="n")return items;
-  if(v.indexOf("s:")===0){const rec=await dbGet("sessions",v.slice(2));if(!rec||!rec.data)return[];return rec.kind==="j"?(rec.data.jrows||[]):(rec.data.items||[]);}
-  return[];
+  const out=new Map();
+  for(const v of sSrcSel()){
+    let arr=[];
+    if(v==="j")arr=jrows;else if(v==="n")arr=items;
+    else if(v.indexOf("s:")===0){const rec=await dbGet("sessions",v.slice(2));if(rec&&rec.data)arr=rec.kind==="j"?(rec.data.jrows||[]):(rec.data.items||[]);}
+    arr.forEach(r=>{if(!out.has(r.id))out.set(r.id,r);});
+  }
+  return[...out.values()];
 }
+function sSrcLabel(){const n=sSrcSel().length;$("sSrcBtn").textContent="📂 المصدر: "+n+" محدد "+(n===1&&sSrcSel()[0]==="n"?"(الترتيب الشغّال)":"")+" ▾";}
 async function sFillSrc(){
-  const keep=$("sSrc").value||"n",l=(await sessAll()).sort((a,b)=>(a.kind>b.kind?1:a.kind<b.kind?-1:0)||(b.num||0)-(a.num||0)||b.ts-a.ts);
-  $("sSrc").innerHTML='<option value="n">📦 ترتيب الرفوف (الشغّال دلوقتي)</option><option value="j">📋 الجرد (الشغّال دلوقتي)</option>'+l.map(x=>'<option value="s:'+esc(x.id)+'">📁 '+esc(sessTitle(x))+' — '+x.count+'</option>').join("");
-  if([...$("sSrc").options].some(o=>o.value===keep))$("sSrc").value=keep;
+  const l=(await sessAll()).sort((a,b)=>(a.kind>b.kind?1:a.kind<b.kind?-1:0)||(b.num||0)-(a.num||0)||b.ts-a.ts),sel=new Set(sSrcSel());
+  const opt=(v,t)=>'<label style="display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #eef1f5;margin:0"><input type="checkbox" class="sSrcCb" value="'+esc(v)+'" '+(sel.has(v)?"checked":"")+' style="width:20px;height:20px;margin:0"> <span>'+esc(t)+'</span></label>';
+  $("sSrcList").innerHTML='<div class="row" style="margin-bottom:4px"><button type="button" class="b-white sm" id="sSrcAll">تحديد الكل</button><button type="button" class="b-white sm" id="sSrcNone">مسح التحديد</button></div>'
+    +opt("n","📦 ترتيب الرفوف (الشغّال دلوقتي)")+opt("j","📋 الجرد (الشغّال دلوقتي)")+l.map(x=>opt("s:"+x.id,"📁 "+sessTitle(x)+" — "+x.count)).join("");
+  sSrcLabel();
 }
+function sSrcCommit(){
+  SS.src=[...document.querySelectorAll("#sSrcList .sSrcCb:checked")].map(x=>x.value);if(!SS.src.length)SS.src=["n"];
+  sSave();sSrcLabel();$("sLoc").value="";sFillLocs();
+}
+$("sSrcBtn").onclick=()=>{$("sSrcList").hidden=!$("sSrcList").hidden;};
+$("sSrcList").addEventListener("change",e=>{if(e.target.classList.contains("sSrcCb"))sSrcCommit();});
+$("sSrcList").addEventListener("click",e=>{
+  if(e.target.id==="sSrcAll"){document.querySelectorAll("#sSrcList .sSrcCb").forEach(x=>x.checked=true);sSrcCommit();}
+  if(e.target.id==="sSrcNone"){document.querySelectorAll("#sSrcList .sSrcCb").forEach(x=>x.checked=false);sSrcCommit();}
+});
 async function sFillLocs(){
   const rows=await sGetRows(),by={},all=new Set();
   rows.forEach(r=>{(by[r.loc]||(by[r.loc]=new Set())).add(r.code);all.add(r.code);});
@@ -1775,7 +1856,6 @@ async function sPick(){
   SS.lt=codes.join("\n");SS.text=codes.join("\n");SS.title=v==="*"?"":v;SS.mode="labels";
   sSave();sToUI();sRender();
 }
-$("sSrc").onchange=()=>{$("sLoc").value="";sFillLocs();};
 $("sLoc").onchange=sPick;
 /* طباعة / حفظ PDF */
 const sCss='@page{size:A4 '+'ORI'+';margin:0}*{box-sizing:border-box}body{margin:0;background:#ddd}.bar{padding:10px;text-align:center;background:#111;color:#fff;position:sticky;top:0;z-index:5}.bar button{padding:12px 22px;font-size:16px;font-weight:bold;border:0;border-radius:8px;background:#1d6fe0;color:#fff}.spage{background:#fff;padding:40px;position:relative;overflow:hidden;color:#000;margin:0 auto 12px;font-family:'+SFONT+';break-after:page}.slpage{padding:30px}.sttl{font-weight:900;line-height:1.2;text-align:center;padding-bottom:14px;border-bottom:5px solid #000;margin-bottom:22px;word-break:break-word}.scont{height:28px;margin-bottom:14px;font-weight:800;font-size:16px;border-bottom:2px solid #000;color:#333;overflow:hidden;white-space:nowrap}.sgr{display:grid}.scl{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;padding:0 8px;overflow:hidden;border:1.5px solid #000;margin-inline-end:-1.5px;margin-block-end:-1.5px}.scl span{unicode-bidi:plaintext;white-space:nowrap;line-height:1.15}.scl i{position:absolute;top:2px;inset-inline-start:5px;font-style:normal;font-size:max(9px,.36em);font-weight:600;color:#6b7686}.snog .scl{border-color:transparent}.spn{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:#666}.slgr{display:grid}.slb{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;padding:6px 8px;overflow:hidden;border:1px dashed #666;margin-inline-end:-1px;margin-block-end:-1px;text-align:center}.slb.snb{border-color:transparent}.sln{font-weight:900;line-height:1.1;white-space:nowrap;unicode-bidi:plaintext}.sempty{display:none}@media print{body{background:#fff}.bar{display:none}.spage{margin:0;break-after:page}.spage:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
