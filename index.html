@@ -60,7 +60,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 </style>
 </head>
 <body>
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v6.8</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v7.0</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -213,6 +213,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
   <div class="hint" id="sessCur" style="color:#16a34a"></div>
   <input id="sessName" placeholder="عنوان للجلسة (اختياري، مثلاً: مستودع 1) - الرقم والتاريخ تلقائي" maxlength="60">
   <div class="row"><button class="b-green" id="sessSave">💾 حفظ دلوقتي</button><button class="b-white" id="sessNew">🆕 رقم جديد</button></div>
+  <button class="b-white sm" id="sessMerge" type="button" style="width:100%;margin-top:6px">🔗 دمج كل الجلسات في جلسة واحدة</button>
   <div id="sessList" style="margin-top:8px"></div>
 </div>
 
@@ -300,6 +301,24 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
   <div id="sPages" style="direction:ltr"></div>
   <div id="sMeasure" style="position:absolute;left:-9999px;top:0;visibility:hidden"></div>
 </div>
+<div class="card" id="findCard">
+  <b>🔎 فين القطعة؟</b>
+  <div class="row"><input id="fqIn" autocomplete="off" placeholder="رقم القطعة أو آخره (4 خانات على الأقل)" style="direction:ltr;flex:3"><button class="b-blue sm" id="fqGo" type="button">بحث</button></div>
+  <div class="hint" id="fqOut">بيدوّر في كل الجلسات (الترتيب والجرد)</div>
+</div>
+<div class="card" id="toolCard">
+  <b>📊 تقارير</b>
+  <button class="b-white" id="varBtn" type="button" style="width:100%;margin-top:6px">📥 تقرير الفروقات بين الترتيب والجرد (إكسيل)</button>
+  <div class="hint" id="varOut">اتجردت ومش مرتّبة · مرتّبة ومتجردتش · فرق المكان</div>
+  <div class="only-n" style="margin-top:10px;border-top:1px solid #e3e7ec;padding-top:8px">
+    <b>📦 عدد الأرقام على كل رف</b>
+    <div class="hint">من غير كميات: ده عدد أرقام القطع على الرف، مش ممتلئ أو فاضي. القطع الكبيرة رقم أو اتنين بتملّي الرف، والصغيرة ممكن 20+. فظبط الحدود حسب نوع رفوفك.</div>
+    <div class="row"><div><label for="srLow">قليل (حتى)</label><input id="srLow" type="number" inputmode="numeric" min="0" value="2"></div><div><label for="srHigh">كتير (من)</label><input id="srHigh" type="number" inputmode="numeric" min="1" value="15"></div></div>
+    <div class="row"><div><label for="srFilter">اعرض</label><select id="srFilter"><option value="all">الكل</option><option value="low">القليل بس</option><option value="high">الكتير بس</option></select></div><div><label for="srSort">رتّب</label><select id="srSort"><option value="desc">الأكتر أولًا</option><option value="asc">الأقل أولًا</option><option value="loc">بالمكان</option></select></div></div>
+    <div class="row" style="margin-top:6px"><button class="b-blue sm" id="srGo" type="button">📊 اعرض</button><button class="b-green sm" id="srXlsx" type="button">📥 إكسيل</button></div>
+    <div id="srOut" style="margin-top:6px"></div>
+  </div>
+</div>
 <div class="card" id="syncCard">
   <b>☁️ المزامنة بين الأجهزة</b>
   <div class="hint" id="syStat">مش متربط لسه</div>
@@ -311,7 +330,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
   <div class="row"><button class="b-green" id="syNow" type="button" hidden>🔄 زامن الآن</button><button class="b-white" id="syOff" type="button" hidden>فصل</button></div>
   <div class="hint">الجلسات (ترتيب/جرد) بتتزامن لوحدها بعد كل حفظ، وبتتدمج بين الأجهزة. الصور مش بتتزامن.</div>
 </div>
-<div class="foot">إصدار 6.8 - 9 ديسمبر 2026</div>
+<div class="foot">إصدار 7.0 - 9 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -432,6 +451,10 @@ async function commit(code,loc,force){
   if(editId){const nl=eLocRead();if(nl)loc=nl;}
   const dup=force?null:items.find(r=>alnum(r.code)===alnum(code)&&r.id!==editId);
   if(dup){pending={code,loc};$("dupTxt").textContent="⚠️ "+code+" متسجل قبل كده في "+dup.loc+" — تسجّله كمان في "+loc+"؟ (عادي لو نفس القطعة في أكتر من رف)";$("dup").hidden=false;dupSound();return false;}
+  if(!force&&!editId){
+    let old=[];try{old=await histLookup(code);}catch(e){}
+    if(old.length){pending={code,loc};$("dupTxt").textContent="⚠️ "+code+" متسجل قبل كده في جلسات قديمة: "+whereTxt(old)+" — تسجّله كمان في "+loc+"؟ (عادي لو نفس القطعة في أكتر من رف)";$("dup").hidden=false;dupSound();return false;}
+  }
   hideDup();
   let it;
   if(editId){it=items.find(r=>r.id===editId);if(!it){endEdit();return false;}const nl=eLocRead();if(!nl){alert("المكان ناقص: اكتب المنطقة (حروف) والاستند والرف والمكان (أرقام)");return false;}loc=nl;eLocRegister(parseLoc(nl));it.code=code;it.loc=nl;}
@@ -480,7 +503,7 @@ $("more").onclick=()=>{shown+=30;render();};
 $("search").addEventListener("input",()=>{shown=10;render();});
 $("tbody").addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id,r=items.find(x=>x.id===id);if(!r)return;
-  if(b.dataset.a==="d"){if(confirm("تحذف القطعة دي؟")){items=items.filter(x=>x.id!==id);await dbDel("items",id);await dbDel("photos",id);delete memPh[id];render();}}
+  if(b.dataset.a==="d"){if(confirm("تحذف القطعة دي؟")){items=items.filter(x=>x.id!==id);noteDel("n",[id]);await dbDel("items",id);await dbDel("photos",id);delete memPh[id];render();}}
   else if(b.dataset.a==="e"){if(!editId)prevLoc=$("loc").value;editId=id;$("code").value=r.code;$("loc").value=r.loc;eLocFill(r.loc);$("addBtn").textContent="💾 حفظ التعديل";$("addBtn").style.background="#1d4ed8";$("cancelEdit").hidden=false;check();window.scrollTo({top:$("code").offsetTop-20,behavior:"smooth"});$("code").focus();}
   else if(b.dataset.a==="p"){const d=await getPhoto(id);if(d){$("lbImg").src=d;$("lb").hidden=false;}}
 });
@@ -1094,10 +1117,15 @@ $("jAdd").onclick=()=>{
   if(!jSave())return;
   $("jcode").value="";$("jqty").value="";if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   autoBackupBump();renderJ();scanBeep();msg("✅ جرد: "+code+" × "+q+" في "+loc+" - وجّه على اللي بعده","ok");
+  (async()=>{try{
+    const w=items.filter(r=>alnum(r.code)===alnum(code)).map(r=>({loc:r.loc,from:"الترتيب الحالي"})).concat(await histLookup(code));
+    if(w.length)msg("✅ جرد: "+code+" × "+q+" في "+loc+" · 📦 مرتّبة على: "+whereTxt(w),"ok");
+    else msg("✅ جرد: "+code+" × "+q+" في "+loc+" · ⚠️ مش لاقيها في الترتيب","warn");
+  }catch(e){}})();
 };
 $("jtb").addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id,r=jrows.find(x=>x.id===id);if(!r)return;
-  if(b.dataset.a==="d"){if(confirm("تحذف "+r.code+" × "+r.qty+"؟")){jrows=jrows.filter(x=>x.id!==id);jSave();renderJ();}}
+  if(b.dataset.a==="d"){if(confirm("تحذف "+r.code+" × "+r.qty+"؟")){jrows=jrows.filter(x=>x.id!==id);noteDel("j",[id]);jSave();renderJ();}}
   else{jEdit={id,prev:$("jloc").value};$("jcode").value=r.code;$("jloc").value=r.loc;$("jqty").value=r.qty;
     $("jAdd").textContent="💾 حفظ التعديل";$("jAdd").className="b-blue";$("jCancel").hidden=false;msg("✏️ بتعدّل: الرقم أو المكان أو العدد - وادوس حفظ","ok");$("jcode").scrollIntoView({behavior:"smooth",block:"center"});}
 });
@@ -1172,11 +1200,39 @@ function updBulk(k){
   $("bd"+p).onclick=async()=>{
     const ids=[...S];if(!ids.length)return;
     if(!confirm("تحذف "+ids.length+" "+(k==="n"?"قطعة":"بند")+" نهائيًا؟")||!confirm("متأكد؟ مفيش رجوع."))return;
-    if(k==="n"){const set=new Set(ids);items=items.filter(r=>!set.has(r.id));for(const id of ids){await dbDel("items",id);await dbDel("photos",id);delete memPh[id];}}
-    else{const set=new Set(ids);jrows=jrows.filter(r=>!set.has(r.id));jSave();}
+    if(k==="n"){noteDel("n",ids);const set=new Set(ids);items=items.filter(r=>!set.has(r.id));for(const id of ids){await dbDel("items",id);await dbDel("photos",id);delete memPh[id];}}
+    else{noteDel("j",ids);const set=new Set(ids);jrows=jrows.filter(r=>!set.has(r.id));jSave();}
     S.clear();k==="n"?render():renderJ();msg("🗑 اتحذف "+ids.length,"ok");
   };
 });
+
+const rowDels={n:new Set(),j:new Set()};
+try{const x=JSON.parse(localStorage.getItem("toyota_rowdels")||"{}");(x.n||[]).forEach(i=>rowDels.n.add(i));(x.j||[]).forEach(i=>rowDels.j.add(i));}catch(e){}
+function noteDel(kind,ids){
+  const st=rowDels[kind];ids.forEach(i=>st.add(i));
+  if(st.size>5000){const a=[...st].slice(-4000);st.clear();a.forEach(i=>st.add(i));}
+  try{localStorage.setItem("toyota_rowdels",JSON.stringify({n:[...rowDels.n],j:[...rowDels.j]}));}catch(e){}
+}
+/* ============ فهرس القطع في كل الجلسات القديمة (للتحذير: القطعة دي متسجلة قبل كده على رف كذا) ============ */
+let histMap=null,histBuilding=null;
+function histDirty(){histMap=null;}
+async function histBuild(){
+  if(histMap)return histMap;
+  if(histBuilding)return histBuilding;
+  histBuilding=(async()=>{
+    const m=new Map();
+    try{
+      for(const rec of await sessAll()){
+        if(rec.kind!=="n"||!rec.data||!rec.data.items||rec.id===curSess.n)continue;
+        for(const r of rec.data.items){const k=alnum(r.code);if(!k)continue;(m.get(k)||m.set(k,[]).get(k)).push({loc:r.loc,from:sessTitle(rec)});}
+      }
+    }catch(e){}
+    histMap=m;histBuilding=null;return m;
+  })();
+  return histBuilding;
+}
+async function histLookup(code){const m=await histBuild();return m.get(alnum(code))||[];}
+function whereTxt(list){const seen=new Set(),o=[];list.forEach(x=>{const t=x.loc+" ("+x.from+")";if(!seen.has(t)){seen.add(t);o.push(t);}});return o.slice(0,4).join("، ")+(seen.size>4?" ...":"");}
 
 /* ============ الجلسات المرقّمة: ترتيب 1، ترتيب 2 ... وجرد 1، جرد 2 ... (بتتحفظ لوحدها وبتكمّل على القديم) ============ */
 const KN={n:"ترتيب",j:"جرد"};
@@ -1202,7 +1258,7 @@ async function saveSession(o){
   id=id||uid();
   const num=old?old.num:await nextNum(kind),title=o.title!==undefined?o.title:(old&&old.title)||"";
   let data;
-  if(kind==="j")data={jrows:JSON.parse(JSON.stringify(jrows)),jloc:$("jloc").value};
+  if(kind==="j")data={jrows:JSON.parse(JSON.stringify(jrows)),jloc:$("jloc").value,dels:[...rowDels.j]};
   else{
     const have=new Set(old&&old.data&&old.data.items?old.data.items.filter(x=>x.ph).map(x=>x.id):[]);
     const arr=items.map(r=>({id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time,ph:r.ph?1:0}));
@@ -1214,12 +1270,12 @@ async function saveSession(o){
       if(++k%25===0){if(!o.silent)msg("حفظ الصور "+k+"/"+items.length);await tick();}
     }
     if(old&&old.data&&old.data.items){const ids=new Set(items.map(r=>r.id));for(const x of old.data.items)if(x.ph&&!ids.has(x.id)){await dbDel("sphotos",id+":"+x.id);sphSeen.delete(id+":"+x.id);}}
-    data={items:arr,zones,stands,shelfMax,posMax};
+    data={items:arr,zones,stands,shelfMax,posMax,dels:[...rowDels.n]};
   }
   const rec={id,kind,num,title,created:old?(old.created||old.ts):Date.now(),ts:Date.now(),count,days:daysOf(rows),data};
   rec.name=sessTitle(rec);
   await dbPut("sessions",rec);
-  curSess[kind]=id;saveCurSess();lastSig[kind]=sigOf(kind);
+  curSess[kind]=id;saveCurSess();lastSig[kind]=sigOf(kind);histDirty();
   try{syncSoon();}catch(e){}
   return id;
 }
@@ -1241,6 +1297,10 @@ async function openSession(id){
   if(rec.kind!==tab)return;
   if(rec.id===curSess[tab]){msg("دي الجلسة الشغّالة دلوقتي: "+sessTitle(rec),"ok");return;}
   if(!confirm("هتفتح "+sessTitle(rec)+" ("+rec.count+" "+(rec.kind==="j"?"بند":"قطعة")+"). الشغل الحالي بيتحفظ في جلسته الأول، وهتكمّل على "+sessTitle(rec)+" وكل اللي بتسجّله بيتضاف على القديم. تكمل؟"))return;
+  await loadSession(rec);
+}
+async function loadSession(rec){
+  const id=rec.id;
   msg("جاري فتح الجلسة...");
   await flushSave(tab);await sq;
   if(rec.kind==="j"){jrows=(rec.data.jrows||[]).slice();jSave();if(rec.data.jloc!==undefined){$("jloc").value=rec.data.jloc;try{localStorage.setItem("toyota_jloc",rec.data.jloc);}catch(e){}}renderJ();}
@@ -1255,7 +1315,7 @@ async function openSession(id){
     items.sort((a,b)=>b.ts-a.ts);
     zones=d.zones&&d.zones.length?d.zones:["A"];stands=d.stands||{A:1};shelfMax=d.shelfMax||10;posMax=d.posMax||10;saveCfg();refreshZone();render();
   }
-  curSess[tab]=id;saveCurSess();lastSig[tab]=sigOf(tab);clearTimeout(ssT);ssT=null;
+  curSess[tab]=id;saveCurSess();lastSig[tab]=sigOf(tab);clearTimeout(ssT);ssT=null;histDirty();
   selN.clear();selJ.clear();updBulk(tab);
   await renderSess();updateLocBar();msg("✅ اتفتحت "+sessTitle(rec)+" — كمّل شغل وهيتضاف على القديم","ok");
 }
@@ -1299,6 +1359,39 @@ $("sessNew").onclick=async()=>{
   }catch(e){alert("حصلت مشكلة: "+e.message);}
   busy(b,false);
 };
+async function mergeAllSessions(){
+  const kind=tab;
+  await flushSave(kind);await sq;
+  const all=(await sessAll()).filter(s=>s.kind===kind).sort((a,b)=>(a.created||a.ts)-(b.created||b.ts));
+  if(all.length<2){alert("مفيش غير جلسة واحدة، مفيش حاجة تتدمج.");return;}
+  const target=all.filter(s=>s.num).sort((a,b)=>a.num-b.num)[0]||all[0],total=all.reduce((n,s)=>n+(s.count||0),0);
+  if(!confirm("هتدمج "+all.length+" جلسة ("+total+" "+(kind==="j"?"بند":"قطعة")+") كلها في "+sessTitle(target)+" وتتمسح الجلسات التانية.\nالأفضل تعمل نسخة احتياطية الأول (زر النسخة الاحتياطية تحت).\nتكمل؟"))return;
+  msg("جاري الدمج...");
+  const key=kind==="j"?"jrows":"items";let merged=(target.data&&target.data[key]||[]).slice();
+  const zs=new Set((target.data&&target.data.zones)||["A"]),st=Object.assign({},(target.data&&target.data.stands)||{});let shM=(target.data&&target.data.shelfMax)||10,poM=(target.data&&target.data.posMax)||10;
+  for(const o of all){
+    if(o.id===target.id)continue;
+    const rows=(o.data&&o.data[key])||[];merged=mergeRows(merged,rows);
+    if(kind==="n"){
+      for(const r of rows)if(r.ph){const x=await dbGet("sphotos",o.id+":"+r.id);if(x)await dbPut("sphotos",{id:target.id+":"+r.id,data:x.data,th:x.th});}
+      ((o.data&&o.data.zones)||[]).forEach(z=>zs.add(z));const os=(o.data&&o.data.stands)||{};for(const z in os)st[z]=Math.max(st[z]||1,os[z]);
+      shM=Math.max(shM,(o.data&&o.data.shelfMax)||0);poM=Math.max(poM,(o.data&&o.data.posMax)||0);
+    }
+  }
+  const data=Object.assign({},target.data||{});data[key]=merged;if(kind==="n"){data.zones=[...zs];data.stands=st;data.shelfMax=shM;data.posMax=poM;}
+  const rec=Object.assign({},target,{ts:Date.now(),count:merged.length,days:daysOf(merged),data});rec.name=sessTitle(rec);
+  await dbPut("sessions",rec);
+  for(const o of all){
+    if(o.id===target.id)continue;
+    await delSessPhotos(o);await dbDel("sessions",o.id);
+    if(SYNC){const pd=syDel();pd.push({id:o.id,ts:Date.now()});syDelSave(pd);}
+  }
+  curSess[kind]=null;saveCurSess();histDirty();
+  await loadSession(rec);
+  msg("✅ اتدمجت "+all.length+" جلسة في "+sessTitle(rec)+" ("+merged.length+")","ok");
+  syncSoon(2000);
+}
+$("sessMerge").onclick=async()=>{const b=$("sessMerge");busy(b,true);try{await mergeAllSessions();}catch(e){alert("الدمج مانجحش: "+(e&&e.message||e));}busy(b,false);};
 $("sbSel").addEventListener("change",async()=>{const id=$("sbSel").value;if(id&&id!==curSess[tab])await openSession(id);await renderSess();});
 $("sbRen").onclick=async()=>{
   const id=curSess[tab],rec=id&&await dbGet("sessions",id);
@@ -1313,7 +1406,7 @@ $("sbSave").onclick=()=>$("sessSave").click();
 $("sessList").addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const id=b.dataset.id;
   if(b.dataset.a==="o")await openSession(id);
-  else if(confirm("تحذف الجلسة دي نهائيًا؟")){const rec=await dbGet("sessions",id);await delSessPhotos(rec);await dbDel("sessions",id);if(curSess[tab]===id){curSess[tab]=null;saveCurSess();}if(SYNC){const pd=syDel();pd.push({id,ts:Date.now()});syDelSave(pd);syncSoon(2000);}await renderSess();}
+  else if(confirm("تحذف الجلسة دي نهائيًا؟")){const rec=await dbGet("sessions",id);await delSessPhotos(rec);await dbDel("sessions",id);histDirty();if(curSess[tab]===id){curSess[tab]=null;saveCurSess();}if(SYNC){const pd=syDel();pd.push({id,ts:Date.now()});syDelSave(pd);syncSoon(2000);}await renderSess();}
 });
 
 /* ============ التشغيل ============ */
@@ -1366,16 +1459,18 @@ async function syncNow(manual){
       }
       /* موجودة في الاتنين وبتختلف: دمج (اتحاد الصفوف) */
       const lrows=(l.data&&l.data[key])||[],remoteNewer=r.ts>l.ts;
-      const merged=remoteNewer?mergeRows(rrows,lrows):mergeRows(lrows,rrows);
+      const dset=new Set([...(((l.data&&l.data.dels)||[])),...(rd.dels||[]),...rowDels[l.kind]]);
+      const merged=(remoteNewer?mergeRows(rrows,lrows):mergeRows(lrows,rrows)).filter(x=>!dset.has(x.id));
+      noteDel(l.kind,[...dset]);
       const base=remoteNewer?{num:r.num,title:r.title,created:r.created}:{num:l.num,title:l.title,created:l.created};
-      const needLocal=sigRows(merged)!==sigRows(lrows)||base.title!==l.title||base.num!==l.num,needRemote=sigRows(merged)!==sigRows(rrows)||base.title!==r.title;
+      const needLocal=sigRows(merged)!==sigRows(lrows)||base.title!==l.title||base.num!==l.num,needRemote=sigRows(merged)!==sigRows(rrows)||base.title!==r.title||dset.size!==((rd.dels||[]).length);
       if(!needLocal&&!needRemote){continue;}
-      const T=Date.now(),data=Object.assign({},remoteNewer?Object.assign({},l.data,rd):l.data);data[key]=merged;
+      const T=Date.now(),data=Object.assign({},remoteNewer?Object.assign({},l.data,rd):l.data);data[key]=merged;data.dels=[...dset].slice(-3000);
       const rec={id:l.id,kind:l.kind,num:base.num,title:base.num?base.title:"",created:base.created||l.created,ts:T,count:merged.length,days:daysOf(merged),data};rec.name=base.num?sessTitle(rec):(l.name||base.title||"جلسة");
       await dbPut("sessions",rec);lm.set(rec.id,rec);
       if(curSess[l.kind]===l.id){
         if(l.kind==="j"){jrows=merged.slice();jSave();if(tab==="j")renderJ();}
-        else{const have=new Set(items.map(x=>x.id));for(const x of merged)if(!have.has(x.id)){const it={id:x.id,ts:x.ts,code:x.code,loc:x.loc,date:x.date,time:x.time,th:"",ph:0};items.push(it);await dbPut("items",it);}items.sort((a,b)=>b.ts-a.ts);if(tab==="n")render();}
+        else{const gone=items.filter(x=>dset.has(x.id));if(gone.length){items=items.filter(x=>!dset.has(x.id));for(const g of gone){await dbDel("items",g.id);await dbDel("photos",g.id);}}const have=new Set(items.map(x=>x.id));for(const x of merged)if(!have.has(x.id)){const it={id:x.id,ts:x.ts,code:x.code,loc:x.loc,date:x.date,time:x.time,th:"",ph:0};items.push(it);await dbPut("items",it);}items.sort((a,b)=>b.ts-a.ts);if(tab==="n")render();}
         lastSig[l.kind]=sigOf(l.kind);
       }
       if(needLocal)down++;
@@ -1390,7 +1485,7 @@ async function syncNow(manual){
       try{await syCall({action:"put",rec:{id:l.id,kind:l.kind,num:l.num||0,title:l.num?(l.title||""):(l.name||""),created:l.created,ts:l.ts,count:l.count,days:l.days,data:l.data}});up++;}
       catch(e){fails.push((l.name||l.id)+": "+(e&&e.message||e));}
     }
-    syLast=Date.now();await renderSess();
+    syLast=Date.now();histDirty();await renderSess();
     if(fails.length){syStat("⚠ "+fails.length+" جلسة ما اتبعتتش: "+fails[0]+" — اضغط زامن الآن تاني","warn");if(manual)alert("بعض الجلسات ما اتبعتتش:\n"+fails.join("\n"));}
     else syStat("✅ آخر مزامنة "+fullStamp(syLast).slice(11)+" · ↑"+up+" ↓"+down,"ok");
   }catch(e){syStat("⚠ "+(e&&e.message||e)+(navigator.onLine===false?" (مفيش نت)":""),"warn");if(manual)alert("المزامنة مانجحتش: "+(e&&e.message||e));}
@@ -1412,6 +1507,92 @@ $("syOff").onclick=()=>{if(confirm("تفصل المزامنة على الجها�
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SYNC&&Date.now()-syLast>60000)syncSoon(1500);});
 window.addEventListener("online",()=>syncSoon(2000));
 syUiRefresh();if(SYNC)setTimeout(()=>syncNow(false),3000);
+
+/* ============ دوّر على قطعة + تقرير الفروقات + تقرير الرفوف ============ */
+async function allRows(kind){
+  const m=new Map();
+  (kind==="n"?items:jrows).forEach(r=>m.set(r.id,Object.assign({from:"الحالي"},r)));
+  for(const rec of await sessAll()){
+    if(rec.kind!==kind||!rec.data)continue;
+    const arr=kind==="j"?rec.data.jrows:rec.data.items;
+    (arr||[]).forEach(r=>{if(!m.has(r.id))m.set(r.id,Object.assign({from:sessTitle(rec)},r));});
+  }
+  return[...m.values()];
+}
+$("fqGo").onclick=async()=>{
+  const q=alnum($("fqIn").value),out=$("fqOut");
+  if(q.length<4){out.className="hint warn";out.textContent="اكتب 4 خانات على الأقل من الرقم";return;}
+  out.className="hint";out.textContent="⏳ بدوّر...";
+  try{
+    const N=(await allRows("n")).filter(r=>alnum(r.code).includes(q)),J=(await allRows("j")).filter(r=>alnum(r.code).includes(q));
+    if(!N.length&&!J.length){out.className="hint warn";out.textContent="مفيش قطعة بالرقم ده، لا في الترتيب ولا في الجرد.";return;}
+    const lines=[];
+    N.slice(0,25).forEach(r=>lines.push("📦 "+r.code+" ← "+r.loc+" ("+r.from+")"));
+    J.slice(0,25).forEach(r=>lines.push("📋 "+r.code+" × "+(r.qty===undefined?"?":r.qty)+" ← "+r.loc+" ("+r.from+")"));
+    out.className="hint ok";out.innerHTML=lines.map(esc).join("<br>")+(N.length+J.length>50?"<br>... فيه نتايج أكتر، اكتب رقم أطول":"");
+  }catch(e){out.className="hint warn";out.textContent="مشكلة في البحث: "+(e&&e.message||e);}
+};
+$("fqIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("fqGo").click();}});
+
+/* تقرير الفروقات بين الترتيب والجرد (إكسيل) */
+$("varBtn").onclick=async()=>{
+  const b=$("varBtn");busy(b,true);
+  try{
+    const N=await allRows("n"),J=await allRows("j");
+    if(!N.length&&!J.length){alert("مفيش بيانات لا في الترتيب ولا في الجرد.");busy(b,false);return;}
+    const nBy=new Map(),jBy=new Map(),up=x=>String(x||"").trim().toUpperCase();
+    N.forEach(r=>{const k=alnum(r.code);(nBy.get(k)||nBy.set(k,{code:r.code,locs:new Set()}).get(k)).locs.add(up(r.loc));});
+    J.forEach(r=>{const k=alnum(r.code);const o=jBy.get(k)||jBy.set(k,{code:r.code,locs:new Set(),qty:0}).get(k);o.locs.add(up(r.loc));o.qty+=Number(r.qty)||0;});
+    const A=[],B=[],C=[];
+    jBy.forEach((o,k)=>{const n=nBy.get(k);if(!n)A.push([o.code,o.qty,[...o.locs].join(" | ")]);
+      else{const jl=[...o.locs].filter(l=>parseLoc(l));if(jl.length&&!jl.some(l=>n.locs.has(l)))C.push([o.code,[...n.locs].join(" | "),jl.join(" | "),o.qty]);}});
+    nBy.forEach((o,k)=>{if(!jBy.has(k))B.push([o.code,[...o.locs].join(" | ")]);});
+    const wb=new ExcelJS.Workbook(),hd={bold:true,color:{argb:"FFFFFFFF"}},fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF1D6FE0"}};
+    const mk=(name,cols,rows)=>{const ws=wb.addWorksheet(name,{views:[{rightToLeft:true,state:"frozen",ySplit:1}]});ws.columns=cols.map(c=>({header:c[0],width:c[1]}));ws.getRow(1).eachCell(c=>{c.font=hd;c.fill=fill;c.alignment={horizontal:"center"};});rows.forEach(r=>ws.addRow(r));return ws;};
+    const sm=wb.addWorksheet("ملخص",{views:[{rightToLeft:true}]});sm.columns=[{width:48},{width:14}];
+    [["تقرير الفروقات بين الترتيب والجرد",""],["التاريخ",isoDate()],["أرقام في الترتيب",nBy.size],["أرقام في الجرد",jBy.size],["اتجردت ومش مرتّبة",A.length],["مرتّبة ومتجردتش",B.length],["مكانها في الجرد غير مكانها في الترتيب",C.length]].forEach((r,i)=>{const row=sm.addRow(r);if(!i){row.font={bold:true,size:16};}});
+    mk("اتجردت ومش مرتّبة",[["رقم القطعة",24],["الكمية في الجرد",16],["مكانها في الجرد",30]],A);
+    mk("مرتّبة ومتجردتش",[["رقم القطعة",24],["مكانها في الترتيب",40]],B);
+    mk("فرق المكان",[["رقم القطعة",24],["مكانها في الترتيب",34],["مكانها في الجرد",34],["الكمية",10]],C);
+    downloadBlob(await wb.xlsx.writeBuffer(),outName("toyota_variance","xlsx"),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    $("varOut").textContent="اتصدّر: "+A.length+" اتجردت ومش مرتّبة · "+B.length+" مرتّبة ومتجردتش · "+C.length+" فرق مكان";
+  }catch(e){alert("مشكلة في التقرير: "+(e&&e.message||e));}
+  busy(b,false);
+};
+
+/* تقرير الرفوف: كام رقم على كل رف (من غير كميات) */
+let srData=[];
+async function srLoad(){
+  const rows=await allRows("n"),by=new Map();
+  rows.forEach(r=>{const l=String(r.loc||"").toUpperCase();(by.get(l)||by.set(l,new Set()).get(l)).add(alnum(r.code));});
+  srData=[...by.entries()].map(([loc,s])=>({loc,n:s.size}));
+}
+function srShow(){
+  const low=Math.max(0,parseInt($("srLow").value,10)||0),high=Math.max(low+1,parseInt($("srHigh").value,10)||15),f=$("srFilter").value,so=$("srSort").value;
+  try{localStorage.setItem("toyota_sr",JSON.stringify({low,high}));}catch(e){}
+  let l=srData.map(x=>Object.assign({tag:x.n<=low?"low":x.n>=high?"high":"mid"},x));
+  const cnt={low:l.filter(x=>x.tag==="low").length,high:l.filter(x=>x.tag==="high").length};
+  if(f!=="all")l=l.filter(x=>x.tag===f);
+  l.sort(so==="loc"?(a,b)=>natural(a.loc,b.loc):so==="asc"?(a,b)=>a.n-b.n||natural(a.loc,b.loc):(a,b)=>b.n-a.n||natural(a.loc,b.loc));
+  const mx=Math.max(1,...srData.map(x=>x.n));
+  $("srOut").innerHTML='<div class="hint">'+srData.length+" رف · قليل (≤"+low+"): "+cnt.low+" · كتير (≥"+high+"): "+cnt.high+"</div>"+l.slice(0,300).map(x=>'<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><b style="min-width:92px;direction:ltr;text-align:left">'+esc(x.loc)+'</b><div style="flex:1;background:#eef1f5;border-radius:6px;overflow:hidden;height:20px"><div style="width:'+Math.max(4,x.n/mx*100)+'%;height:100%;background:'+(x.tag==="high"?"#e8710a":x.tag==="low"?"#1d6fe0":"#2e9e5b")+'"></div></div><span style="min-width:62px">'+x.n+" رقم "+(x.tag==="high"?"🟠":x.tag==="low"?"🔵":"")+"</span></div>").join("")+(l.length>300?'<div class="hint">... وفيه '+(l.length-300)+" رف تانيين، صدّر إكسيل تشوفهم كلهم</div>":"");
+  return l;
+}
+$("srGo").onclick=async()=>{const b=$("srGo");busy(b,true);try{await srLoad();if(!srData.length){$("srOut").textContent="مفيش رفوف مسجّلة لسه.";}else srShow();}catch(e){alert("مشكلة: "+(e&&e.message||e));}busy(b,false);};
+["srFilter","srSort"].forEach(id=>$(id).addEventListener("change",()=>{if(srData.length)srShow();}));
+$("srXlsx").onclick=async()=>{
+  const b=$("srXlsx");busy(b,true);
+  try{
+    if(!srData.length)await srLoad();if(!srData.length){alert("مفيش رفوف مسجّلة لسه.");busy(b,false);return;}
+    const l=srShow(),wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("تقرير الرفوف",{views:[{rightToLeft:true,state:"frozen",ySplit:1}]});
+    ws.columns=[{header:"الرف",width:16},{header:"عدد الأرقام",width:14},{header:"الحالة",width:14}];
+    ws.getRow(1).eachCell(c=>{c.font={bold:true,color:{argb:"FFFFFFFF"}};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF1D6FE0"}};c.alignment={horizontal:"center"};});
+    l.forEach(x=>ws.addRow([x.loc,x.n,x.tag==="high"?"كتير":x.tag==="low"?"قليل":"عادي"]));
+    downloadBlob(await wb.xlsx.writeBuffer(),outName("toyota_shelves","xlsx"),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }catch(e){alert("مشكلة في التصدير: "+(e&&e.message||e));}
+  busy(b,false);
+};
+try{const z=JSON.parse(localStorage.getItem("toyota_sr")||"{}");if(z.low!==undefined)$("srLow").value=z.low;if(z.high!==undefined)$("srHigh").value=z.high;}catch(e){}
 
 /* ============ تبويب الأرقام: ورقة أرقام + ملصقات باركود (طباعة / إكسيل) ============ */
 const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true};
