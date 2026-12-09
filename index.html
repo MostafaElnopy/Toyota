@@ -51,6 +51,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 .scl span{unicode-bidi:plaintext;white-space:nowrap;line-height:1.15}.scl i{position:absolute;top:2px;inset-inline-start:5px;font-style:normal;font-size:max(9px,.36em);font-weight:600;color:#6b7686}.snog .scl{border-color:transparent}
 .spn{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:#666}
 .slb{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;padding:6px 8px;overflow:hidden;border:1px dashed #666;margin-inline-end:-1px;margin-block-end:-1px;text-align:center}.slb.snb{border-color:transparent}
+.srpage{overflow:hidden}.srpage .slb{justify-content:center}
 .slhd{display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;border-bottom:3px solid #000;margin-bottom:6px;overflow:hidden}
 #sPrintArea{display:none}
 @media print{body>*:not(#sPrintArea){display:none!important}body>#sPrintArea{display:block!important;margin:0;padding:0}body{background:#fff!important;max-width:none!important;padding:0!important;margin:0!important}#sPrintArea .spage{margin:0;break-after:page;page-break-after:always}#sPrintArea .spage:last-child{break-after:auto;page-break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -59,7 +60,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 </style>
 </head>
 <body>
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v6.7</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v6.8</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -231,12 +232,31 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 
 <div id="pS" hidden>
   <div class="card">
-    <div class="row"><button class="b-blue sm" id="sModeS" type="button">📋 ورقة أرقام</button><button class="b-white sm" id="sModeL" type="button">🏷️ ملصقات باركود</button></div>
+    <div class="row"><button class="b-blue sm" id="sModeS" type="button">📋 ورقة أرقام</button><button class="b-white sm" id="sModeL" type="button">🏷️ باركود أرقام</button><button class="b-white sm" id="sModeR" type="button">🧱 ملصقات رفوف</button></div>
+    <div class="row" id="sOriRow" style="margin-top:6px"><div><label>الورقة (طولي / عرضي)</label><select id="sOri"><option value="p">طولي</option><option value="l">عرضي</option></select></div></div>
     <div style="margin-top:8px;border:2px solid #7c3aed;border-radius:12px;padding:8px;background:#faf7ff">
       <b style="color:#7c3aed">📥 هات الأرقام من الرف</b>
       <div class="row"><div><label>المصدر</label><select id="sSrc"><option value="n">📦 ترتيب الرفوف</option><option value="j">📋 الجرد</option></select></div>
       <div style="flex:2"><label>اختار الرف / المكان</label><select id="sLoc"></select></div></div>
       <div class="hint" id="sLocHint">اختار رف وهتتعبّى الأرقام وتظهر الملصقات جاهزة للطباعة</div>
+    </div>
+    <div id="sShelfCtl" hidden>
+      <label for="sRtext">أسماء الرفوف (كل رف في سطر) <small id="sRcnt"></small></label>
+      <textarea id="sRtext" rows="6" placeholder="A1-01-01&#10;A1-01-02&#10;أو اضغط: كل رفوف المصدر" style="width:100%;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:16px;font-family:inherit;direction:ltr"></textarea>
+      <div class="row" style="margin:4px 0"><button class="b-white sm" id="sRall" type="button">📥 كل رفوف المصدر</button><button class="b-white sm" id="sRclr" type="button">مسح الكل</button></div>
+      <label for="sRtarget">الطباعة على</label>
+      <select id="sRtarget"><option value="p">📄 ورقة A4 (كذا ملصق في الورقة)</option><option value="l">🏷️ طابعة ملصقات صغيرة (مقاس مخصص)</option></select>
+      <div id="sRpaper"><label for="sRgrid">الملصقات في الورقة</label>
+        <select id="sRgrid"><option value="1x1">1 (ضخم، رف واحد في الورقة)</option><option value="1x2">2 كبير</option><option value="2x2">4</option><option value="2x3">6</option><option value="2x4">8</option><option value="2x5">10</option><option value="3x8">24 (صغير)</option></select></div>
+      <div id="sRprn" hidden><label for="sRpre">مقاس الملصق</label>
+        <select id="sRpre"><option value="40,30">40 × 30 مم</option><option value="50,30">50 × 30 مم</option><option value="50,25">50 × 25 مم</option><option value="58,40">58 × 40 مم</option><option value="60,40">60 × 40 مم</option><option value="70,50">70 × 50 مم</option><option value="100,50">100 × 50 مم</option><option value="100,100">100 × 100 مم</option><option value="100,150">100 × 150 مم</option><option value="0">مقاس مخصص</option></select>
+        <div class="row"><div><label for="sRw">العرض (مم)</label><input id="sRw" type="number" inputmode="decimal" min="15" max="300" step="1"></div><div><label for="sRh">الارتفاع (مم)</label><input id="sRh" type="number" inputmode="decimal" min="10" max="300" step="1"></div></div>
+        <button class="b-white sm" id="sRswap" type="button" style="margin-top:4px">↔ بدّل العرض والارتفاع</button>
+        <div class="hint">في نافذة الطباعة اختار نفس المقاس، والهوامش: بدون. كل رف في ملصق لوحده.</div></div>
+      <label for="sRfont">حجم الخط</label>
+      <select id="sRfont"><option value="a">أكبر ما يمكن (تلقائي)</option><option value="l">كبير</option><option value="m">وسط</option><option value="s">صغير</option></select>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sRbc" style="width:auto;margin:0"> باركود تحت اسم الرف</label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sRborder" style="width:auto;margin:0"> خطوط القص (ورقة A4)</label>
     </div>
     <div id="sSheetCtl">
       <label for="sTitle">العنوان (كبير في أول الورقة)</label>
@@ -249,7 +269,6 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
         <div><label>حجم الخط</label><select id="sFs"><option value="0">تلقائي</option><option>14</option><option>18</option><option>22</option><option>28</option><option>36</option><option>48</option></select></div>
       </div>
       <div class="row">
-        <div><label>الورقة</label><select id="sOri"><option value="p">طولي</option><option value="l">عرضي</option></select></div>
         <div><label>الترتيب</label><select id="sDir"><option value="rtl">من اليمين</option><option value="ltr">من اليسار</option></select></div>
       </div>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sGrid" style="width:auto;margin:0"> خطوط الجدول</label>
@@ -292,7 +311,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
   <div class="row"><button class="b-green" id="syNow" type="button" hidden>🔄 زامن الآن</button><button class="b-white" id="syOff" type="button" hidden>فصل</button></div>
   <div class="hint">الجلسات (ترتيب/جرد) بتتزامن لوحدها بعد كل حفظ، وبتتدمج بين الأجهزة. الصور مش بتتزامن.</div>
 </div>
-<div class="foot">إصدار 6.7 - 9 ديسمبر 2026</div>
+<div class="foot">إصدار 6.8 - 9 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -1395,13 +1414,39 @@ window.addEventListener("online",()=>syncSoon(2000));
 syUiRefresh();if(SYNC)setTimeout(()=>syncNow(false),3000);
 
 /* ============ تبويب الأرقام: ورقة أرقام + ملصقات باركود (طباعة / إكسيل) ============ */
-const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false};
+const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true};
 try{Object.assign(SS,JSON.parse(localStorage.getItem("toyota_sheet_v1")||"{}"));}catch(e){}
 const sSave=()=>{try{localStorage.setItem("toyota_sheet_v1",JSON.stringify(SS));}catch(e){}};
 const SW=793,SH=1122,SPAD=40,SLPAD=30,SFONT='"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif';
 const sMc=document.createElement("canvas").getContext("2d");
 const sEm=s=>{sMc.font="700 100px "+SFONT;return sMc.measureText(s).width/100;};
-const sDims=()=>SS.ori==="l"?{W:SH,H:SW}:{W:SW,H:SH};
+const MMPX=96/25.4;
+const sDims=()=>(SS.mode==="shelf"&&SS.rtarget==="l")?{W:Math.round(SS.rw*MMPX),H:Math.round(SS.rh*MMPX)}:(SS.ori==="l"?{W:SH,H:SW}:{W:SW,H:SH});
+const sPageCss=()=>(SS.mode==="shelf"&&SS.rtarget==="l")?"@page{size:"+SS.rw+"mm "+SS.rh+"mm;margin:0}":"@page{size:A4 "+(SS.ori==="l"?"landscape":"portrait")+";margin:0}";
+/* ملصقات الرفوف: اسم الرف كبير + باركود */
+function sShelfInner(x,cw,ch){
+  const fac={a:1,l:.8,m:.62,s:.45}[SS.rfont]||1,bc=SS.rbc,em=Math.max(.5,sEm(x));
+  const fs=Math.floor(Math.max(8,Math.min((cw-6)/em*.96,ch*(bc?.5:.82))*fac)),bh=bc?Math.max(12,Math.round(ch*.34)):0;
+  return '<div class="sln" style="font-size:'+fs+'px">'+esc(x)+'</div>'+(bc?sBc(x,bh):"");
+}
+function sShelfBuild(){
+  const names=[...new Set(sSplit(SS.rt))],n=names.length,{W,H}=sDims();
+  if(SS.rtarget==="l"){
+    const pad=Math.max(5,Math.round(Math.min(W,H)*.06));
+    return{n,pages:names.map(x=>'<div class="spage srpage" dir="ltr" style="width:'+W+'px;height:'+H+'px;padding:'+pad+'px"><div class="slb snb" style="height:'+(H-pad*2)+'px;border:0">'+sShelfInner(x,W-pad*2-8,H-pad*2-6)+'</div></div>'),
+      info:n?n+" ملصق · "+SS.rw+"×"+SS.rh+" مم · كل رف في ملصق":"ضيف أسماء الرفوف"};
+  }
+  let [c,r]=SS.rgrid.split("x").map(Number);if(SS.ori==="l"){const t=c;c=r;r=t;}
+  const per=c*r,cw=(W-SLPAD*2)/c,ch=(H-SLPAD*2)/r,pages=[];
+  for(let i=0;i<Math.max(1,n);i+=per){
+    const pg=names.slice(i,i+per),cls="slb"+(SS.rborder?"":" snb");
+    let h='<div class="spage slpage" dir="ltr" style="width:'+W+'px;height:'+H+'px"><div class="slgr" style="grid-template-columns:repeat('+c+',1fr);grid-auto-rows:'+ch+'px">';
+    pg.forEach(x=>{h+='<div class="'+cls+'">'+sShelfInner(x,cw-16,ch-12)+'</div>';});
+    for(let k=per-pg.length;k>0&&pg.length;k--)h+='<div class="'+cls+'"></div>';
+    h+='</div>';if(!n)h+='<div class="sempty noprint">ضيف أسماء الرفوف وهتظهر الملصقات هنا</div>';pages.push(h+'</div>');
+  }
+  return{n,pages,info:n?n+" ملصق رف · "+pages.length+" ورقة · "+c+"×"+r+" في الورقة":"ضيف أسماء الرفوف"};
+}
 const sSplit=t=>t.split(/[\r\n\t;,،]+/).map(x=>x.trim()).filter(Boolean);
 function sTitleH(fs,cw){const m=$("sMeasure");m.style.width=cw+"px";m.innerHTML='<div class="sttl" style="font-size:'+fs+'px">'+esc(SS.title.trim())+'</div>';return m.firstChild.offsetHeight+22;}
 function sPickTitleFs(cw){let fs=80;while(fs>30){if(sTitleH(fs,cw)-22<=fs*1.2*2.2)break;fs-=4;}return fs;}
@@ -1470,17 +1515,21 @@ function sLabPageHTML(pg,idx,total,L){
   return h+'</div>';
 }
 function sBuild(){
+  if(SS.mode==="shelf")return sShelfBuild();
   if(SS.mode==="labels"){const L=sLabLayout(),t=L.pages.length;return{pages:L.pages.map((p,i)=>sLabPageHTML(p,i,t,L)),n:L.n,info:L.n?L.n+" ملصق · "+t+" ورقة · "+L.c+"×"+L.r+" في الورقة":"ورقة ملصقات فاضية"};}
   const L=sLayout(),t=L.pages.length;
   return{pages:L.pages.map((p,i)=>sPageHTML(p,i,t,L)),n:L.n,info:L.n?L.n+" عنصر · "+t+" ورقة · "+L.c+" أعمدة · خط "+Math.round(L.fs):"ورقة A4 فاضية"};
 }
 function sRender(){
   const B=sBuild(),{W,H}=sDims(),lab=SS.mode==="labels";
-  const w=Math.max(200,$("pS").clientWidth-26),sc=Math.min(1,w/W);
+  const w=Math.max(200,$("pS").clientWidth-26),sc=Math.min(W<420?3:1,w/W);
   $("sPages").innerHTML=B.pages.map(x=>'<div class="sbox" style="width:'+W*sc+'px;height:'+H*sc+'px"><div style="transform:scale('+sc+');transform-origin:0 0">'+x+'</div></div>').join("");
   $("sInfo").textContent=B.info;
-  $("sSheetCtl").hidden=lab;$("sLabCtl").hidden=!lab;
-  $("sModeS").className=lab?"b-white sm":"b-blue sm";$("sModeL").className=lab?"b-blue sm":"b-white sm";
+  const sh=SS.mode==="shelf";
+  $("sSheetCtl").hidden=lab||sh;$("sLabCtl").hidden=!lab;$("sShelfCtl").hidden=!sh;
+  $("sModeS").className=SS.mode==="sheet"?"b-blue sm":"b-white sm";$("sModeL").className=lab?"b-blue sm":"b-white sm";$("sModeR").className=sh?"b-blue sm":"b-white sm";
+  $("sRpaper").hidden=SS.rtarget==="l";$("sRprn").hidden=SS.rtarget!=="l";$("sOriRow").hidden=sh&&SS.rtarget==="l";
+  $("sXlsx").hidden=sh;$("sRcnt").textContent=sh&&B.n?"("+B.n+")":"";
   $("sCnt").textContent=!lab&&sSplit(SS.text).length?"("+sSplit(SS.text).length+")":"";
   $("sLcnt").textContent=lab&&B.n?"("+B.n+")":"";
 }
@@ -1488,19 +1537,30 @@ function sToUI(){
   $("sTitle").value=SS.title;$("sText").value=SS.text;$("sCols").value=String(SS.cols);$("sFs").value=String(SS.fs);
   $("sOri").value=SS.ori;$("sDir").value=SS.dir;$("sGrid").checked=SS.grid;$("sNum").checked=SS.num;$("sTbc").checked=SS.tbc;$("sLhead").checked=SS.lhead;$("sTitleL").value=SS.title;
   $("sLtext").value=SS.lt;$("sLgrid").value=SS.lgrid;$("sLnum").checked=SS.lnum;$("sLborder").checked=SS.lborder;
+  $("sRtext").value=SS.rt;$("sRtarget").value=SS.rtarget;$("sRgrid").value=SS.rgrid;$("sRw").value=SS.rw;$("sRh").value=SS.rh;$("sRfont").value=SS.rfont;$("sRbc").checked=SS.rbc;$("sRborder").checked=SS.rborder;
+  const pv=SS.rw+","+SS.rh;$("sRpre").value=[...$("sRpre").options].some(o=>o.value===pv)?pv:"0";
 }
 function sFromUI(src){
   SS.title=(src==="sTitleL")?$("sTitleL").value:$("sTitle").value;if(src==="sTitleL")$("sTitle").value=SS.title;else $("sTitleL").value=SS.title;SS.text=$("sText").value;SS.cols=+$("sCols").value;SS.fs=+$("sFs").value;
   SS.ori=$("sOri").value;SS.dir=$("sDir").value;SS.grid=$("sGrid").checked;SS.num=$("sNum").checked;SS.tbc=$("sTbc").checked;SS.lhead=$("sLhead").checked;
-  SS.lt=$("sLtext").value;SS.lgrid=$("sLgrid").value;SS.lnum=$("sLnum").checked;SS.lborder=$("sLborder").checked;sSave();
+  SS.lt=$("sLtext").value;SS.lgrid=$("sLgrid").value;SS.lnum=$("sLnum").checked;SS.lborder=$("sLborder").checked;
+  SS.rt=$("sRtext").value;SS.rtarget=$("sRtarget").value;SS.rgrid=$("sRgrid").value;SS.rfont=$("sRfont").value;SS.rbc=$("sRbc").checked;SS.rborder=$("sRborder").checked;
+  SS.rw=Math.min(300,Math.max(15,+$("sRw").value||50));SS.rh=Math.min(300,Math.max(10,+$("sRh").value||30));sSave();
 }
 let sTm=null;
-["sTitle","sTitleL","sText","sLtext","sCols","sFs","sOri","sDir","sGrid","sNum","sTbc","sLgrid","sLnum","sLborder","sLhead"].forEach(id=>{
-  const txt=id==="sTitle"||id==="sTitleL"||id==="sText"||id==="sLtext";
+["sTitle","sTitleL","sText","sLtext","sCols","sFs","sOri","sDir","sGrid","sNum","sTbc","sLgrid","sLnum","sLborder","sLhead","sRtext","sRtarget","sRgrid","sRw","sRh","sRfont","sRbc","sRborder"].forEach(id=>{
+  const txt=id==="sTitle"||id==="sTitleL"||id==="sText"||id==="sLtext"||id==="sRtext"||id==="sRw"||id==="sRh";
   $(id).addEventListener(txt?"input":"change",()=>{sFromUI(id);clearTimeout(sTm);sTm=setTimeout(sRender,txt?200:0);});
 });
+$("sRpre").onchange=()=>{const v=$("sRpre").value;if(v==="0")return;const [w,h]=v.split(",").map(Number);$("sRw").value=w;$("sRh").value=h;sFromUI();sRender();};
+$("sRw").addEventListener("input",()=>{const pv=$("sRw").value+","+$("sRh").value;$("sRpre").value=[...$("sRpre").options].some(o=>o.value===pv)?pv:"0";});
+$("sRh").addEventListener("input",()=>{const pv=$("sRw").value+","+$("sRh").value;$("sRpre").value=[...$("sRpre").options].some(o=>o.value===pv)?pv:"0";});
+$("sRswap").onclick=()=>{const w=$("sRw").value;$("sRw").value=$("sRh").value;$("sRh").value=w;sFromUI();sToUI();sRender();};
+$("sRclr").onclick=()=>{if(!SS.rt)return;if(confirm("تمسح كل الرفوف؟")){SS.rt="";sSave();sToUI();sRender();}};
+$("sRall").onclick=async()=>{const rows=await sGetRows(),locs=[...new Set(rows.map(r=>r.loc))].filter(Boolean).sort(natural);if(!locs.length){alert("المصدر ده فاضي. اختار جلسة محفوظة من القايمة اللي فوق.");return;}SS.rt=locs.join("\n");sSave();sToUI();sRender();};
 $("sModeS").onclick=()=>{SS.mode="sheet";sSave();sRender();};
 $("sModeL").onclick=()=>{SS.mode="labels";sSave();sRender();};
+$("sModeR").onclick=()=>{SS.mode="shelf";sSave();sToUI();sRender();};
 $("sClr").onclick=()=>{if(!SS.title&&!SS.text)return;if(confirm("تمسح العنوان والأرقام؟")){SS.title="";SS.text="";sSave();sToUI();sRender();}};
 $("sLclr").onclick=()=>{if(!SS.lt)return;if(confirm("تمسح كل الأرقام؟")){SS.lt="";sSave();sToUI();sRender();}};
 async function sOpen(){sToUI();sRender();await sFillSrc();await sFillLocs();}
@@ -1529,6 +1589,7 @@ async function sPick(){
   const v=$("sLoc").value;if(!v)return;
   const seen=new Set(),codes=[];
   (await sGetRows()).slice().reverse().forEach(r=>{if((v==="*"||r.loc===v)&&!seen.has(r.code)){seen.add(r.code);codes.push(r.code);}});
+  if(SS.mode==="shelf"){const cur=sSplit(SS.rt),add=v==="*"?[...new Set((await sGetRows()).map(r=>r.loc))].filter(Boolean).sort(natural):[v];SS.rt=[...new Set(cur.concat(add))].join("\n");sSave();sToUI();sRender();$("sLoc").value="";return;}
   if(!codes.length)return;
   SS.lt=codes.join("\n");SS.text=codes.join("\n");SS.title=v==="*"?"":v;SS.mode="labels";
   sSave();sToUI();sRender();
@@ -1541,7 +1602,7 @@ $("sPrint").onclick=()=>{
   const B=sBuild();if(!B.n){alert("اكتب الأرقام الأول");return;}
   let pa=$("sPrintArea");if(!pa){pa=document.createElement("div");pa.id="sPrintArea";document.body.appendChild(pa);}
   let st=$("sPageSize");if(!st){st=document.createElement("style");st.id="sPageSize";document.head.appendChild(st);}
-  st.textContent="@page{size:A4 "+(SS.ori==="l"?"landscape":"portrait")+";margin:0}";
+  st.textContent=sPageCss();
   pa.innerHTML=B.pages.join("");
   const done=()=>{pa.innerHTML="";window.removeEventListener("afterprint",done);};
   window.addEventListener("afterprint",done);
@@ -1589,6 +1650,7 @@ $("sXlsx").onclick=async()=>{
 function sCellText(v){if(v==null)return"";if(v instanceof Date)return v.toISOString().slice(0,10);if(typeof v==="object"){if(v.richText)return v.richText.map(r=>r.text).join("");if(v.result!=null)return String(v.result);if(v.text!=null)return String(v.text);return"";}return String(v);}
 function sApplyRows(rows){
   const clean=rows.map(r=>r.map(x=>String(x).trim()).filter(Boolean));
+  if(SS.mode==="shelf"){const all=[];clean.forEach(r=>all.push(...r));if(!all.length){alert("الملف فاضي");return;}SS.rt=all.join("\n");sSave();sToUI();sRender();return;}
   if(SS.mode==="labels"){
     let all=[];clean.forEach(r=>all.push(...r));
     if(all.length&&/^(code|location|loc|الكود|الرقم|المكان)$/i.test(all[0]))all=all.slice(1);
