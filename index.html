@@ -42,7 +42,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} th,td{border:1px solid
 .badge{background:#eaf2ff;color:#1d6fe0;padding:6px 10px;border-radius:20px;font-weight:bold;display:inline-block}
 .sessbar{display:flex;gap:6px;align-items:center;margin:8px 0}.sessbar select{flex:1;min-width:0;font-weight:bold;font-size:16px;padding:10px 6px;border:2px solid #1d6fe0;border-radius:10px;background:#fff}.ckb,.ck{width:22px;height:22px;margin:0;accent-color:#1d6fe0}.bulk{background:#fff7e0;border:2px solid #f0b429;border-radius:10px;padding:10px;margin:8px 0}.bulk input{padding:8px 4px;font-size:15px;text-align:center}.foot{font-size:11px;color:#999;text-align:center;margin:14px 0}
 body[data-t="s"] h1{background:#7c3aed}body[data-t="s"] .tabs button#tS.on{background:#7c3aed;border-color:#7c3aed;color:#fff}
-body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(script){display:none!important}
+body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){display:none!important}
 .sbox{margin:0 auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.3);background:#fff;overflow:hidden}
 .spage{background:#fff;padding:40px;position:relative;overflow:hidden;color:#000;font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif}.slpage{padding:30px}
 .sttl{font-weight:900;line-height:1.2;text-align:center;padding-bottom:14px;border-bottom:5px solid #000;margin-bottom:22px;word-break:break-word}
@@ -51,12 +51,15 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(script){display:none!importan
 .scl span{unicode-bidi:plaintext;white-space:nowrap;line-height:1.15}.scl i{position:absolute;top:2px;inset-inline-start:5px;font-style:normal;font-size:max(9px,.36em);font-weight:600;color:#6b7686}.snog .scl{border-color:transparent}
 .spn{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:#666}
 .slb{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;padding:6px 8px;overflow:hidden;border:1px dashed #666;margin-inline-end:-1px;margin-block-end:-1px;text-align:center}.slb.snb{border-color:transparent}
+.slhd{display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;border-bottom:3px solid #000;margin-bottom:6px;overflow:hidden}
+#sPrintArea{display:none}
+@media print{body>*:not(#sPrintArea){display:none!important}body>#sPrintArea{display:block!important;margin:0;padding:0}body{background:#fff!important;max-width:none!important;padding:0!important;margin:0!important}#sPrintArea .spage{margin:0;break-after:page;page-break-after:always}#sPrintArea .spage:last-child{break-after:auto;page-break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .sln{font-weight:900;line-height:1.1;white-space:nowrap;unicode-bidi:plaintext}.sempty{text-align:center;color:#8a94a3;font-size:18px;margin-top:80px}
 #pS textarea{resize:vertical}
 </style>
 </head>
 <body>
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v6.6</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v6.7</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -251,6 +254,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(script){display:none!importan
       </div>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sGrid" style="width:auto;margin:0"> خطوط الجدول</label>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sNum" style="width:auto;margin:0"> ترقيم العناصر</label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sTbc" style="width:auto;margin:0"> باركود تحت العنوان</label>
     </div>
     <div id="sLabCtl" hidden>
       <label for="sLtext">الأرقام <small id="sLcnt"></small></label>
@@ -261,6 +265,9 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(script){display:none!importan
       </div>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sLnum" style="width:auto;margin:0"> الرقم مكتوب كبير فوق الباركود</label>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sLborder" style="width:auto;margin:0"> خطوط القص</label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sLhead" style="width:auto;margin:0"> اسم الرف + باركوده في أول كل ورقة</label>
+      <label for="sTitleL">اسم الرف (بيظهر كبير فوق)</label>
+      <input id="sTitleL" autocomplete="off" placeholder="مثال: A2-03-01" style="font-weight:bold;direction:ltr">
     </div>
     <div class="row" style="margin-top:10px">
       <label class="b-white" for="sFile" style="text-align:center;padding:12px;border-radius:10px;font-weight:bold;cursor:pointer;color:#1d6fe0;border:1px solid #1d6fe0;background:#fff;font-size:15px">📥 استيراد إكسيل</label>
@@ -285,7 +292,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(script){display:none!importan
   <div class="row"><button class="b-green" id="syNow" type="button" hidden>🔄 زامن الآن</button><button class="b-white" id="syOff" type="button" hidden>فصل</button></div>
   <div class="hint">الجلسات (ترتيب/جرد) بتتزامن لوحدها بعد كل حفظ، وبتتدمج بين الأجهزة. الصور مش بتتزامن.</div>
 </div>
-<div class="foot">إصدار 6.6 - 9 ديسمبر 2026</div>
+<div class="foot">إصدار 6.7 - 9 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -1313,7 +1320,7 @@ function syUiRefresh(){
 }
 async function syncNow(manual){
   if(!SYNC||syncing||!db)return;
-  syncing=true;clearTimeout(syT);syStat("⏳ جاري المزامنة...");let up=0,down=0;
+  syncing=true;clearTimeout(syT);syStat("⏳ جاري المزامنة...");let up=0,down=0;const fails=[];
   try{
     await flushSave("n");await flushSave("j");await sq;
     /* حذف الجلسات اللي اتمسحت هنا */
@@ -1329,10 +1336,13 @@ async function syncNow(manual){
         if(l&&(l.ts||0)<=r.ts){await delSessPhotos(l);await dbDel("sessions",r.id);for(const k of["n","j"])if(curSess[k]===r.id){curSess[k]=null;saveCurSess();}down++;}
         continue;
       }
-      if(l&&l.ts===r.ts)continue;
+      if(l&&l.ts===r.ts){
+        if(!l.num&&!r.num&&r.title&&l.name!==r.title){l.name=r.title;await dbPut("sessions",l);}
+        continue;
+      }
       const rd=(await syCall({action:"get",id:r.id})).data||{},key=rowsKey(r.kind),rrows=rd[key]||[];
       if(!l){
-        const rec={id:r.id,kind:r.kind,num:r.num,title:r.title,created:r.created,ts:r.ts,count:r.count,days:r.days,data:rd};rec.name=sessTitle(rec);
+        const rec={id:r.id,kind:r.kind,num:r.num,title:r.num?r.title:"",created:r.created,ts:r.ts,count:r.count,days:r.days,data:rd};if(!r.num&&r.title)rec.name=r.title;else rec.name=sessTitle(rec);
         await dbPut("sessions",rec);down++;continue;
       }
       /* موجودة في الاتنين وبتختلف: دمج (اتحاد الصفوف) */
@@ -1342,7 +1352,7 @@ async function syncNow(manual){
       const needLocal=sigRows(merged)!==sigRows(lrows)||base.title!==l.title||base.num!==l.num,needRemote=sigRows(merged)!==sigRows(rrows)||base.title!==r.title;
       if(!needLocal&&!needRemote){continue;}
       const T=Date.now(),data=Object.assign({},remoteNewer?Object.assign({},l.data,rd):l.data);data[key]=merged;
-      const rec={id:l.id,kind:l.kind,num:base.num,title:base.title,created:base.created||l.created,ts:T,count:merged.length,days:daysOf(merged),data};rec.name=sessTitle(rec);
+      const rec={id:l.id,kind:l.kind,num:base.num,title:base.num?base.title:"",created:base.created||l.created,ts:T,count:merged.length,days:daysOf(merged),data};rec.name=base.num?sessTitle(rec):(l.name||base.title||"جلسة");
       await dbPut("sessions",rec);lm.set(rec.id,rec);
       if(curSess[l.kind]===l.id){
         if(l.kind==="j"){jrows=merged.slice();jSave();if(tab==="j")renderJ();}
@@ -1351,15 +1361,19 @@ async function syncNow(manual){
       }
       if(needLocal)down++;
       rm.set(rec.id,Object.assign({},r,{ts:T}));
-      await syCall({action:"put",rec:{id:rec.id,kind:rec.kind,num:rec.num,title:rec.title,created:rec.created,ts:T,count:rec.count,days:rec.days,data:rec.data}});up++;
+      await syCall({action:"put",rec:{id:rec.id,kind:rec.kind,num:rec.num,title:rec.num?rec.title:(rec.name||""),created:rec.created,ts:T,count:rec.count,days:rec.days,data:rec.data}});up++;
     }
     /* من الجهاز إلى السحابة: الجلسات اللي مش هناك */
     for(const l of lm.values()){
-      if(rm.has(l.id)||pendIds.has(l.id)||!l.data)continue;
-      await syCall({action:"put",rec:{id:l.id,kind:l.kind,num:l.num,title:l.title,created:l.created,ts:l.ts,count:l.count,days:l.days,data:l.data}});up++;
+      if(pendIds.has(l.id)||!l.data)continue;
+      const rr=rm.get(l.id);
+      if(rr&&!(!l.num&&l.name&&rr.title!==l.name&&rr.ts===l.ts))continue;   /* موجودة هناك: بس نصلّح الاسم لو ناقص */
+      try{await syCall({action:"put",rec:{id:l.id,kind:l.kind,num:l.num||0,title:l.num?(l.title||""):(l.name||""),created:l.created,ts:l.ts,count:l.count,days:l.days,data:l.data}});up++;}
+      catch(e){fails.push((l.name||l.id)+": "+(e&&e.message||e));}
     }
     syLast=Date.now();await renderSess();
-    syStat("✅ آخر مزامنة "+fullStamp(syLast).slice(11)+" · ↑"+up+" ↓"+down,"ok");
+    if(fails.length){syStat("⚠ "+fails.length+" جلسة ما اتبعتتش: "+fails[0]+" — اضغط زامن الآن تاني","warn");if(manual)alert("بعض الجلسات ما اتبعتتش:\n"+fails.join("\n"));}
+    else syStat("✅ آخر مزامنة "+fullStamp(syLast).slice(11)+" · ↑"+up+" ↓"+down,"ok");
   }catch(e){syStat("⚠ "+(e&&e.message||e)+(navigator.onLine===false?" (مفيش نت)":""),"warn");if(manual)alert("المزامنة مانجحتش: "+(e&&e.message||e));}
   syncing=false;
 }
@@ -1381,7 +1395,7 @@ window.addEventListener("online",()=>syncSoon(2000));
 syUiRefresh();if(SYNC)setTimeout(()=>syncNow(false),3000);
 
 /* ============ تبويب الأرقام: ورقة أرقام + ملصقات باركود (طباعة / إكسيل) ============ */
-const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true};
+const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false};
 try{Object.assign(SS,JSON.parse(localStorage.getItem("toyota_sheet_v1")||"{}"));}catch(e){}
 const sSave=()=>{try{localStorage.setItem("toyota_sheet_v1",JSON.stringify(SS));}catch(e){}};
 const SW=793,SH=1122,SPAD=40,SLPAD=30,SFONT='"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif';
@@ -1393,7 +1407,7 @@ function sTitleH(fs,cw){const m=$("sMeasure");m.style.width=cw+"px";m.innerHTML=
 function sPickTitleFs(cw){let fs=80;while(fs>30){if(sTitleH(fs,cw)-22<=fs*1.2*2.2)break;fs-=4;}return fs;}
 function sLayout(){
   const {W,H}=sDims(),cw=W-SPAD*2,ch=H-SPAD*2,it=sSplit(SS.text),n=it.length;
-  const hasT=!!SS.title.trim(),tfs=hasT?sPickTitleFs(cw):0,th=hasT?sTitleH(tfs,cw):0;
+  const hasT=!!SS.title.trim(),tfs=hasT?sPickTitleFs(cw):0,th=hasT?sTitleH(tfs,cw)+(SS.tbc?72:0):0;
   const first=ch-th,other=ch-42,em=Math.max(.5,it.reduce((m,x)=>Math.max(m,sEm(x)),0));
   const cands=SS.cols?[SS.cols]:[1,2,3,4,5,6,7,8],man=SS.fs;let best=null;
   for(const c of cands){
@@ -1412,7 +1426,7 @@ function sLayout(){
 function sPageHTML(pg,idx,total,L){
   const {W,H}=sDims(),t=SS.title.trim();
   let h='<div class="spage'+(SS.grid?'':' snog')+'" dir="'+SS.dir+'" style="width:'+W+'px;height:'+H+'px">';
-  if(idx===0){if(t)h+='<div class="sttl" style="font-size:'+L.tfs+'px">'+esc(t)+'</div>';}
+  if(idx===0){if(t)h+='<div class="sttl" style="font-size:'+L.tfs+'px">'+esc(t)+(SS.tbc?'<div style="margin-top:8px">'+sBc(t,56)+'</div>':'')+'</div>';}
   else h+='<div class="scont">'+esc(t)+' — '+(idx+1)+'/'+total+'</div>';
   h+='<div class="sgr" style="grid-template-columns:repeat('+L.c+',1fr);grid-auto-rows:'+L.rowH+'px;font-size:'+L.fs+'px">';
   pg.forEach((x,k)=>{h+='<div class="scl">'+(SS.num?'<i>'+(L.bases[idx]+k+1)+'</i>':'')+'<span>'+esc(x)+'</span></div>';});
@@ -1426,8 +1440,9 @@ function sLabLayout(){
   const {W,H}=sDims(),it=sSplit(SS.lt),n=it.length;
   let g=SS.lgrid;if(g==="0")g=n<=1?"1x1":n<=2?"1x2":n<=4?"2x2":n<=6?"2x3":n<=8?"2x4":n<=10?"2x5":"3x8";
   let [c,r]=g.split("x").map(Number);if(SS.ori==="l"){const t=c;c=r;r=t;}
+  const hh=(SS.lhead&&SS.title.trim())?(SS.ori==="l"?120:160):0;
   const per=c*r,pages=[];for(let i=0;i<n;i+=per)pages.push(it.slice(i,i+per));if(!pages.length)pages.push([]);
-  return{c,r,per,pages,n,cw:(W-SLPAD*2)/c,ch:(H-SLPAD*2)/r};
+  return{c,r,per,pages,n,hh,cw:(W-SLPAD*2)/c,ch:(H-SLPAD*2-hh)/r};
 }
 function sBc(text,hpx){
   try{
@@ -1440,7 +1455,9 @@ function sBc(text,hpx){
 }
 function sLabPageHTML(pg,idx,total,L){
   const {W,H}=sDims();
-  let h='<div class="spage slpage" dir="ltr" style="width:'+W+'px;height:'+H+'px"><div class="slgr" style="grid-template-columns:repeat('+L.c+',1fr);grid-auto-rows:'+L.ch+'px">';
+  const t=SS.title.trim();let hd="";
+  if(L.hh&&t){const tf=Math.floor(Math.max(24,Math.min(L.hh*.42,(W-80)*.9/Math.max(.5,sEm(t)),90)));hd='<div class="slhd" style="height:'+L.hh+'px"><div class="sln" style="font-size:'+tf+'px">'+esc(t)+'</div>'+sBc(t,Math.round(L.hh*.38))+'</div>';}
+  let h='<div class="spage slpage" dir="ltr" style="width:'+W+'px;height:'+H+'px">'+hd+'<div class="slgr" style="grid-template-columns:repeat('+L.c+',1fr);grid-auto-rows:'+L.ch+'px">';
   const cls="slb"+(SS.lborder?"":" snb"),barH=Math.round(L.ch*(SS.lnum?.44:.7));
   pg.forEach(x=>{
     const fs=Math.floor(Math.max(10,Math.min((L.cw-16)*.88/Math.max(.5,sEm(x)),L.ch*.3,80)));
@@ -1469,39 +1486,49 @@ function sRender(){
 }
 function sToUI(){
   $("sTitle").value=SS.title;$("sText").value=SS.text;$("sCols").value=String(SS.cols);$("sFs").value=String(SS.fs);
-  $("sOri").value=SS.ori;$("sDir").value=SS.dir;$("sGrid").checked=SS.grid;$("sNum").checked=SS.num;
+  $("sOri").value=SS.ori;$("sDir").value=SS.dir;$("sGrid").checked=SS.grid;$("sNum").checked=SS.num;$("sTbc").checked=SS.tbc;$("sLhead").checked=SS.lhead;$("sTitleL").value=SS.title;
   $("sLtext").value=SS.lt;$("sLgrid").value=SS.lgrid;$("sLnum").checked=SS.lnum;$("sLborder").checked=SS.lborder;
 }
-function sFromUI(){
-  SS.title=$("sTitle").value;SS.text=$("sText").value;SS.cols=+$("sCols").value;SS.fs=+$("sFs").value;
-  SS.ori=$("sOri").value;SS.dir=$("sDir").value;SS.grid=$("sGrid").checked;SS.num=$("sNum").checked;
+function sFromUI(src){
+  SS.title=(src==="sTitleL")?$("sTitleL").value:$("sTitle").value;if(src==="sTitleL")$("sTitle").value=SS.title;else $("sTitleL").value=SS.title;SS.text=$("sText").value;SS.cols=+$("sCols").value;SS.fs=+$("sFs").value;
+  SS.ori=$("sOri").value;SS.dir=$("sDir").value;SS.grid=$("sGrid").checked;SS.num=$("sNum").checked;SS.tbc=$("sTbc").checked;SS.lhead=$("sLhead").checked;
   SS.lt=$("sLtext").value;SS.lgrid=$("sLgrid").value;SS.lnum=$("sLnum").checked;SS.lborder=$("sLborder").checked;sSave();
 }
 let sTm=null;
-["sTitle","sText","sLtext","sCols","sFs","sOri","sDir","sGrid","sNum","sLgrid","sLnum","sLborder"].forEach(id=>{
-  const txt=id==="sTitle"||id==="sText"||id==="sLtext";
-  $(id).addEventListener(txt?"input":"change",()=>{sFromUI();clearTimeout(sTm);sTm=setTimeout(sRender,txt?200:0);});
+["sTitle","sTitleL","sText","sLtext","sCols","sFs","sOri","sDir","sGrid","sNum","sTbc","sLgrid","sLnum","sLborder","sLhead"].forEach(id=>{
+  const txt=id==="sTitle"||id==="sTitleL"||id==="sText"||id==="sLtext";
+  $(id).addEventListener(txt?"input":"change",()=>{sFromUI(id);clearTimeout(sTm);sTm=setTimeout(sRender,txt?200:0);});
 });
 $("sModeS").onclick=()=>{SS.mode="sheet";sSave();sRender();};
 $("sModeL").onclick=()=>{SS.mode="labels";sSave();sRender();};
 $("sClr").onclick=()=>{if(!SS.title&&!SS.text)return;if(confirm("تمسح العنوان والأرقام؟")){SS.title="";SS.text="";sSave();sToUI();sRender();}};
 $("sLclr").onclick=()=>{if(!SS.lt)return;if(confirm("تمسح كل الأرقام؟")){SS.lt="";sSave();sToUI();sRender();}};
-function sOpen(){sFillLocs();sToUI();sRender();}
+async function sOpen(){sToUI();sRender();await sFillSrc();await sFillLocs();}
 window.addEventListener("resize",()=>{if(tab==="s")sRender();});
-/* اختيار رف من قائمة: بيجيب كل الأرقام اللي جواه جاهزة للطباعة بالباركود */
-const sRows=()=>$("sSrc").value==="j"?jrows:items;
-function sFillLocs(){
-  const by={};sRows().forEach(r=>{(by[r.loc]||(by[r.loc]=new Set())).add(r.code);});
+/* اختيار رف من قائمة: بيجيب كل الأرقام اللي جواه جاهزة للطباعة بالباركود (من الشغل الحالي أو من أي جلسة محفوظة) */
+async function sGetRows(){
+  const v=$("sSrc").value;
+  if(v==="j")return jrows;if(v==="n")return items;
+  if(v.indexOf("s:")===0){const rec=await dbGet("sessions",v.slice(2));if(!rec||!rec.data)return[];return rec.kind==="j"?(rec.data.jrows||[]):(rec.data.items||[]);}
+  return[];
+}
+async function sFillSrc(){
+  const keep=$("sSrc").value||"n",l=(await sessAll()).sort((a,b)=>(a.kind>b.kind?1:a.kind<b.kind?-1:0)||(b.num||0)-(a.num||0)||b.ts-a.ts);
+  $("sSrc").innerHTML='<option value="n">📦 ترتيب الرفوف (الشغّال دلوقتي)</option><option value="j">📋 الجرد (الشغّال دلوقتي)</option>'+l.map(x=>'<option value="s:'+esc(x.id)+'">📁 '+esc(sessTitle(x))+' — '+x.count+'</option>').join("");
+  if([...$("sSrc").options].some(o=>o.value===keep))$("sSrc").value=keep;
+}
+async function sFillLocs(){
+  const rows=await sGetRows(),by={},all=new Set();
+  rows.forEach(r=>{(by[r.loc]||(by[r.loc]=new Set())).add(r.code);all.add(r.code);});
   const keep=$("sLoc").value,locs=Object.keys(by).sort(natural);
-  const all=new Set();sRows().forEach(r=>all.add(r.code));
   $("sLoc").innerHTML='<option value="">— اختار —</option>'+(locs.length?'<option value="*">كل الأرقام ('+all.size+')</option>':"")+locs.map(l=>'<option value="'+esc(l)+'">'+esc(l)+' ('+by[l].size+')</option>').join("");
   if(keep&&[...$("sLoc").options].some(o=>o.value===keep))$("sLoc").value=keep;
-  $("sLocHint").textContent=locs.length?"اختار رف وهتتعبّى الأرقام وتظهر الملصقات جاهزة للطباعة":"المصدر ده فاضي لسه";
+  $("sLocHint").textContent=locs.length?"اختار رف وهتتعبّى الأرقام وتظهر الملصقات جاهزة للطباعة":"المصدر ده فاضي. اختار جلسة محفوظة من القايمة اللي على اليمين";
 }
-function sPick(){
+async function sPick(){
   const v=$("sLoc").value;if(!v)return;
   const seen=new Set(),codes=[];
-  sRows().slice().reverse().forEach(r=>{if((v==="*"||r.loc===v)&&!seen.has(r.code)){seen.add(r.code);codes.push(r.code);}});
+  (await sGetRows()).slice().reverse().forEach(r=>{if((v==="*"||r.loc===v)&&!seen.has(r.code)){seen.add(r.code);codes.push(r.code);}});
   if(!codes.length)return;
   SS.lt=codes.join("\n");SS.text=codes.join("\n");SS.title=v==="*"?"":v;SS.mode="labels";
   sSave();sToUI();sRender();
@@ -1512,9 +1539,13 @@ $("sLoc").onchange=sPick;
 const sCss='@page{size:A4 '+'ORI'+';margin:0}*{box-sizing:border-box}body{margin:0;background:#ddd}.bar{padding:10px;text-align:center;background:#111;color:#fff;position:sticky;top:0;z-index:5}.bar button{padding:12px 22px;font-size:16px;font-weight:bold;border:0;border-radius:8px;background:#1d6fe0;color:#fff}.spage{background:#fff;padding:40px;position:relative;overflow:hidden;color:#000;margin:0 auto 12px;font-family:'+SFONT+';break-after:page}.slpage{padding:30px}.sttl{font-weight:900;line-height:1.2;text-align:center;padding-bottom:14px;border-bottom:5px solid #000;margin-bottom:22px;word-break:break-word}.scont{height:28px;margin-bottom:14px;font-weight:800;font-size:16px;border-bottom:2px solid #000;color:#333;overflow:hidden;white-space:nowrap}.sgr{display:grid}.scl{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;padding:0 8px;overflow:hidden;border:1.5px solid #000;margin-inline-end:-1.5px;margin-block-end:-1.5px}.scl span{unicode-bidi:plaintext;white-space:nowrap;line-height:1.15}.scl i{position:absolute;top:2px;inset-inline-start:5px;font-style:normal;font-size:max(9px,.36em);font-weight:600;color:#6b7686}.snog .scl{border-color:transparent}.spn{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:#666}.slgr{display:grid}.slb{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;padding:6px 8px;overflow:hidden;border:1px dashed #666;margin-inline-end:-1px;margin-block-end:-1px;text-align:center}.slb.snb{border-color:transparent}.sln{font-weight:900;line-height:1.1;white-space:nowrap;unicode-bidi:plaintext}.sempty{display:none}@media print{body{background:#fff}.bar{display:none}.spage{margin:0;break-after:page}.spage:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
 $("sPrint").onclick=()=>{
   const B=sBuild();if(!B.n){alert("اكتب الأرقام الأول");return;}
-  const html='<!DOCTYPE html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(SS.mode==="labels"?"Labels":(SS.title.trim()||"Sheet"))+'</title><style>'+sCss.replace("ORI",SS.ori==="l"?"landscape":"portrait")+'</style></head><body><div class="bar"><button onclick="window.print()">🖨️ طباعة / حفظ PDF</button> &nbsp; '+B.pages.length+' ورقة</div>'+B.pages.join("")+'</body></html>';
-  const blob=new Blob([html],{type:"text/html;charset=utf-8"}),w=window.open(URL.createObjectURL(blob),"_blank");
-  if(!w){downloadBlob(blob,outName("toyota_sheet","html"));alert("اتحمّل ملف - افتحه واضغط طباعة");}
+  let pa=$("sPrintArea");if(!pa){pa=document.createElement("div");pa.id="sPrintArea";document.body.appendChild(pa);}
+  let st=$("sPageSize");if(!st){st=document.createElement("style");st.id="sPageSize";document.head.appendChild(st);}
+  st.textContent="@page{size:A4 "+(SS.ori==="l"?"landscape":"portrait")+";margin:0}";
+  pa.innerHTML=B.pages.join("");
+  const done=()=>{pa.innerHTML="";window.removeEventListener("afterprint",done);};
+  window.addEventListener("afterprint",done);
+  setTimeout(()=>{try{window.print();}catch(e){alert("الطباعة مش متاحة في المتصفح ده");done();}},150);
 };
 /* إكسيل: تصدير */
 const sFname=ext=>outName(SS.mode==="labels"?"toyota_labels_sheet":"toyota_numbers",ext);
@@ -1528,10 +1559,13 @@ $("sXlsx").onclick=async()=>{
       const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Labels",{views:[{rightToLeft:SS.dir==="rtl"}],pageSetup:{paperSize:9,orientation:land?"landscape":"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true}});
       for(let i=1;i<=c;i++)ws.getColumn(i).width=34;
       const bd={top:{style:"thick"},bottom:{style:"thick"},left:{style:"thick"},right:{style:"thick"}},rows=Math.ceil(it.length/c);
-      for(let r=0;r<rows;r++){ws.getRow(r+1).height=100;for(let k=0;k<c;k++){
+      const tt=SS.title.trim(),off=(SS.lhead&&tt)?1:0;
+      if(off){if(c>1)ws.mergeCells(1,1,1,c);const tc=ws.getCell(1,1);tc.value=tt;tc.font={bold:true,size:36};tc.alignment={horizontal:"center",vertical:"top"};ws.getRow(1).height=110;
+        try{const cv=sBcCanvas(tt),id=wb.addImage({base64:cv.toDataURL("image/png"),extension:"png"});ws.addImage(id,{tl:{col:Math.max(0,(c-1)/2-.2+.05),row:.45},ext:{width:260,height:Math.round(260*cv.height/cv.width)}});}catch(e){}}
+      for(let r=0;r<rows;r++){ws.getRow(r+1+off).height=100;for(let k=0;k<c;k++){
         const v=it[r*c+k];if(v===undefined)continue;
-        const cell=ws.getCell(r+1,k+1);cell.value=v;cell.font={bold:true,size:20};cell.alignment={horizontal:"center",vertical:"top"};cell.border=bd;
-        try{const cv=sBcCanvas(v),id=wb.addImage({base64:cv.toDataURL("image/png"),extension:"png"});ws.addImage(id,{tl:{col:k+.05,row:r+.4},ext:{width:225,height:Math.round(225*cv.height/cv.width)}});}catch(e){}
+        const cell=ws.getCell(r+1+off,k+1);cell.value=v;cell.font={bold:true,size:20};cell.alignment={horizontal:"center",vertical:"top"};cell.border=bd;
+        try{const cv=sBcCanvas(v),id=wb.addImage({base64:cv.toDataURL("image/png"),extension:"png"});ws.addImage(id,{tl:{col:k+.05,row:r+off+.4},ext:{width:225,height:Math.round(225*cv.height/cv.width)}});}catch(e){}
       }}
       downloadBlob(await wb.xlsx.writeBuffer(),sFname("xlsx"),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     }else{
