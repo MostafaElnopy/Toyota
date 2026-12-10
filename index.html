@@ -51,6 +51,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 .scl span{unicode-bidi:plaintext;white-space:nowrap;line-height:1.15}.scl i{position:absolute;top:2px;inset-inline-start:5px;font-style:normal;font-size:max(9px,.36em);font-weight:600;color:#6b7686}.snog .scl{border-color:transparent}
 .spn{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:#666}
 .slb{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;padding:6px 8px;overflow:hidden;border:1px dashed #666;margin-inline-end:-1px;margin-block-end:-1px;text-align:center}.slb.snb{border-color:transparent}
+.xbox{margin-top:10px;border:2px dashed #7c3aed;border-radius:12px;padding:8px;background:#faf7ff}
 .chipx{color:#1d6fe0;font-weight:800;text-decoration:underline;cursor:pointer;direction:ltr;display:inline-block}
 #fqSug{border:1px solid #cfd4da;border-radius:10px;max-height:300px;overflow:auto;background:#fff;margin-top:4px}
 .sugx{display:flex;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #eef1f5;cursor:pointer}.sugx:active{background:#eaf2ff}.sugx span{color:#6b7686;font-size:13px}
@@ -63,7 +64,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 </style>
 </head>
 <body>
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v7.1</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v7.2</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -144,6 +145,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
   <div id="bulkJbox"></div>
   <div class="lscroll"><table><thead><tr><th><input type="checkbox" id="ckAllJ" class="ckb"></th><th>#</th><th>رقم القطعة</th><th>المكان</th><th>العدد</th><th></th></tr></thead><tbody id="jtb"></tbody></table></div>
   <button class="b-white" id="jMore" hidden style="width:100%;margin-top:8px"></button>
+  <div id="xJ" hidden class="xbox"></div>
   <button class="b-green" id="jXl" style="width:100%;margin-top:8px">📊 تصدير إكسيل الجرد (xlsx)</button>
   <div class="hint">الملف فيه 3 أوراق: كل البنود، وإجمالي كل مكان، وإجمالي كل قطعة.</div>
   <div class="row" style="margin-top:6px"><button class="b-white" id="jUndo">↩ حذف آخر واحد</button><button class="b-white" id="jNew" style="color:#dc2626">🆕 جرد جديد</button></div>
@@ -180,6 +182,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
   <div id="bulkNbox"></div>
   <div class="lscroll"><table><thead><tr><th><input type="checkbox" id="ckAllN" class="ckb"></th><th>#</th><th>رقم القطعة</th><th>المكان</th><th>صورة</th><th>✏️</th><th>🗑</th></tr></thead><tbody id="tbody"></tbody></table></div>
   <button class="b-white" id="more" hidden style="width:100%;margin-top:8px"></button>
+  <div id="xN" hidden class="xbox"></div>
 </div>
 
 <div class="card">
@@ -338,7 +341,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
   <div class="row"><button class="b-green" id="syNow" type="button" hidden>🔄 زامن الآن</button><button class="b-white" id="syOff" type="button" hidden>فصل</button></div>
   <div class="hint">الجلسات (ترتيب/جرد) بتتزامن لوحدها بعد كل حفظ، وبتتدمج بين الأجهزة. الصور مش بتتزامن.</div>
 </div>
-<div class="foot">إصدار 7.1 - 9 ديسمبر 2026</div>
+<div class="foot">إصدار 7.2 - 9 ديسمبر 2026</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -1076,6 +1079,7 @@ const toEn=s=>String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
 try{jrows=JSON.parse(localStorage.getItem("toyota_jard_v1")||"[]");}catch(e){}
 function jSave(){try{localStorage.setItem("toyota_jard_v1",JSON.stringify(jrows));return true;}catch(e){alert("التخزين ممتلئ! صدّر الجرد دلوقتي وابدأ جرد جديد.");return false;}}
 function setTab(t){
+  try{if(t==="n"||t==="j")setTimeout(()=>xSched(t),0);}catch(e){}
   try{if(tab!=="s")flushSave(tab);}catch(e){}
   tab=t;document.body.setAttribute("data-t",t);
   $("tN").className=t==="n"?"on":"";$("tJ").className=t==="j"?"on":"";$("tS").className=t==="s"?"on":"";
@@ -1656,6 +1660,79 @@ $("srXlsx").onclick=async()=>{
   busy(b,false);
 };
 try{const z=JSON.parse(localStorage.getItem("toyota_sr")||"{}");if(z.low!==undefined)$("srLow").value=z.low;if(z.high!==undefined)$("srHigh").value=z.high;}catch(e){}
+
+/* ============ بحث القايمة في كل الجلسات (من غير ما تفتح الجلسة) + تحديد الكل وتعديل جماعي عليها ============ */
+const xSel={n:new Map(),j:new Map()},xShown={n:60,j:60},xT={n:null,j:null},xAllRows={n:[],j:[]};
+function xSched(k){clearTimeout(xT[k]);xT[k]=setTimeout(()=>xRender(k).catch(()=>{}),250);}
+const xKey=(sid,id)=>sid+"|"+id;
+async function xRender(k){
+  const box=$(k==="n"?"xN":"xJ"),inp=$(k==="n"?"search":"jsearch"),q=(inp.value||"").trim().toUpperCase(),qd=alnum(q);
+  if(q.length<2){box.hidden=true;box.innerHTML="";xSel[k].clear();xAllRows[k]=[];return;}
+  const recs=(await sessAll()).filter(s=>s.kind===k&&s.id!==curSess[k]&&s.data).sort((a,b)=>b.ts-a.ts),rows=[];
+  for(const rec of recs){
+    const arr=(k==="j"?rec.data.jrows:rec.data.items)||[],sn=sessTitle(rec);
+    for(const r of arr)if(String(r.loc||"").toUpperCase().includes(q)||String(r.code||"").toUpperCase().includes(q)||(qd.length>2&&alnum(r.code).includes(qd)))rows.push({sid:rec.id,sn,r});
+  }
+  xAllRows[k]=rows;
+  const valid=new Set(rows.map(x=>xKey(x.sid,x.r.id)));[...xSel[k].keys()].forEach(x=>{if(!valid.has(x))xSel[k].delete(x);});
+  if(!rows.length){box.hidden=false;box.innerHTML='<div class="hint">مفيش نتايج في الجلسات التانية.</div>';return;}
+  const sh=rows.slice(0,xShown[k]),selN=xSel[k].size;
+  box.hidden=false;
+  box.innerHTML='<b>📁 نتايج من الجلسات التانية ('+rows.length+')</b>'
+   +'<div class="lscroll"><table><thead><tr><th><input type="checkbox" class="ckb" data-xall="'+k+'"'+(selN&&selN===rows.length?" checked":"")+'></th><th>رقم القطعة</th><th>المكان</th>'+(k==="j"?"<th>العدد</th>":"")+'<th>الجلسة</th></tr></thead><tbody>'
+   +sh.map(x=>'<tr><td><input type="checkbox" class="xck" data-k="'+k+'" data-sid="'+esc(x.sid)+'" data-id="'+esc(x.r.id)+'"'+(xSel[k].has(xKey(x.sid,x.r.id))?" checked":"")+'></td><td class="code" dir="ltr">'+esc(x.r.code)+'</td><td dir="ltr">'+esc(x.r.loc)+'</td>'+(k==="j"?"<td><b>"+esc(x.r.qty)+"</b></td>":"")+'<td><small>'+esc(x.sn)+'</small></td></tr>').join("")
+   +'</tbody></table></div>'
+   +(rows.length>sh.length?'<button class="b-white sm" data-xmore="'+k+'" type="button" style="width:100%;margin-top:6px">عرض المزيد ('+(rows.length-sh.length)+')</button>':"")
+   +(selN?'<div class="row" style="margin-top:8px"><button class="b-white sm" data-xop="loc" data-k="'+k+'" type="button">📍 غيّر المكان ('+selN+')</button><button class="b-blue sm" data-xop="move" data-k="'+k+'" type="button">📥 انقل للجلسة الحالية</button><button class="b-white sm" data-xop="del" data-k="'+k+'" type="button" style="color:#b91c1c">🗑 احذف</button></div>':'<div class="hint">علّم على القطع (أو العلامة اللي فوق لتحديد الكل) وتظهر أدوات التعديل.</div>');
+}
+async function xApply(k,op,arg){
+  const by=new Map();xSel[k].forEach(v=>{(by.get(v.sid)||by.set(v.sid,[]).get(v.sid)).push(v.id);});
+  const key=k==="j"?"jrows":"items";let n=0;
+  for(const [sid,ids] of by){
+    const rec=await dbGet("sessions",sid);if(!rec||!rec.data)continue;
+    const set=new Set(ids),arr=rec.data[key]||[];
+    if(op==="loc"){arr.forEach(r=>{if(set.has(r.id)){r.loc=arg;r.ts=Date.now();n++;}});}
+    else{
+      const gone=arr.filter(r=>set.has(r.id));
+      if(op==="move"){
+        for(const r of gone){
+          const nr=Object.assign({},r,{id:uid(),ts:Date.now()});
+          if(k==="n"){const x=await dbGet("sphotos",sid+":"+r.id);if(x&&x.data&&r.ph){await putPhoto(nr.id,x.data);nr.ph=1;}else nr.ph=0;nr.th=r.th||"";items.unshift(nr);await dbPut("items",nr);}
+          else jrows.unshift(nr);
+          n++;
+        }
+      }else n+=gone.length;
+      if(k==="n")for(const r of gone)await dbDel("sphotos",sid+":"+r.id);
+      noteDel(k,gone.map(r=>r.id));
+      rec.data[key]=arr.filter(r=>!set.has(r.id));
+    }
+    const rows=rec.data[key]||[];rec.count=rows.length;rec.days=daysOf(rows);rec.ts=Date.now();
+    await dbPut("sessions",rec);
+  }
+  if(op==="move"){if(k==="j")jSave();k==="n"?render():renderJ();}
+  xSel[k].clear();histDirty();syncSoon(3000);await xRender(k);return n;
+}
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.classList&&t.classList.contains("xck")){const k=t.dataset.k,key=xKey(t.dataset.sid,t.dataset.id);if(t.checked)xSel[k].set(key,{sid:t.dataset.sid,id:t.dataset.id});else xSel[k].delete(key);xRender(k);}
+  else if(t.dataset&&t.dataset.xall){const k=t.dataset.xall;xSel[k].clear();if(t.checked)xAllRows[k].forEach(x=>xSel[k].set(xKey(x.sid,x.r.id),{sid:x.sid,id:x.r.id}));xRender(k);}
+});
+document.addEventListener("click",async e=>{
+  const mo=e.target.closest("[data-xmore]");if(mo){const k=mo.dataset.xmore;xShown[k]+=60;xRender(k);return;}
+  const b=e.target.closest("[data-xop]");if(!b)return;
+  const k=b.dataset.k,op=b.dataset.xop,c=xSel[k].size;if(!c)return;
+  try{
+    if(op==="loc"){
+      let v=prompt("المكان الجديد لـ "+c+" "+(k==="j"?"بند":"قطعة")+(k==="n"?" (مثال: A1-02-03)":""),"");if(v===null)return;v=v.trim();if(!v)return;
+      if(k==="n"){const L=parseLoc(v);if(!L){alert("المكان غلط. اكتب زي: A1-02-03");return;}v=L.z+L.sn+"-"+pad(L.sh)+"-"+pad(L.ps);}
+      else v=v.toUpperCase();
+      const n=await xApply(k,"loc",v);msg("📍 اتغيّر مكان "+n+" إلى "+v,"ok");
+    }else if(op==="move"){if(!confirm("تنقل "+c+" للجلسة الحالية؟ هيتشالوا من الجلسات القديمة."))return;const n=await xApply(k,"move");msg("📥 اتنقل "+n+" للجلسة الحالية","ok");}
+    else if(op==="del"){if(!confirm("تحذف "+c+" من الجلسات القديمة نهائيًا؟"))return;const n=await xApply(k,"del");msg("🗑 اتحذف "+n,"ok");}
+  }catch(err){alert("مشكلة: "+(err&&err.message||err));}
+});
+$("search").addEventListener("input",()=>{xShown.n=60;xSched("n");});
+$("jsearch").addEventListener("input",()=>{xShown.j=60;xSched("j");});
 
 /* ============ تبويب الأرقام: ورقة أرقام + ملصقات باركود (طباعة / إكسيل) ============ */
 const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,src:["n"],rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true};
