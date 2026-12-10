@@ -116,7 +116,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 })();
 </script>
 
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v8.1</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v8.3</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -186,6 +186,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <datalist id="jlocs"></datalist>
   <label>رقم القطعة (امسحه بالكاميرا أو اكتبه)</label>
   <input id="jcode" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="81551-0K261" style="font-weight:bold" dir="ltr">
+  <div class="hint" id="jcodeHint"></div>
   <label>العدد</label>
   <input id="jqty" class="big-in" type="text" inputmode="numeric" autocomplete="off" placeholder="اكتب العدد">
   <button class="b-green" id="jAdd" style="width:100%">➕ إضافة للجرد</button>
@@ -391,6 +392,12 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
     <button class="b-blue sm" id="pgGo" type="button">📈 اعرض التقدّم</button>
     <div id="pgOut" style="margin-top:6px"></div>
   </div>
+  <div style="margin-top:10px;border-top:1px solid #e3e7ec;padding-top:8px">
+    <b>📅 تقرير اليوم</b>
+    <div class="hint">ملخص شغل يوم معيّن: كام قطعة اترتّبت واتجردت وعلى كام رف.</div>
+    <div class="row"><input type="date" id="drDate" style="flex:1"><button class="b-blue sm" id="drGo" type="button">📅 اعرض</button></div>
+    <div id="drOut" style="margin-top:6px"></div>
+  </div>
   <div class="only-n" style="margin-top:10px;border-top:1px solid #e3e7ec;padding-top:8px">
     <b>📦 عدد الأرقام على كل رف</b>
     <div class="hint">من غير كميات: ده عدد أرقام القطع على الرف، مش ممتلئ أو فاضي. القطع الكبيرة رقم أو اتنين بتملّي الرف، والصغيرة ممكن 20+. فظبط الحدود حسب نوع رفوفك.</div>
@@ -411,7 +418,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <div class="row"><button class="b-green" id="syNow" type="button" hidden>🔄 زامن الآن</button><button class="b-white" id="syOff" type="button" hidden>فصل</button></div>
   <div class="hint">الجلسات (ترتيب/جرد) بتتزامن لوحدها بعد كل حفظ، وبتتدمج بين الأجهزة. الصور مش بتتزامن.</div>
 </div>
-<div class="foot">إصدار 8.1 - 10 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
+<div class="foot">إصدار 8.3 - 10 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -487,6 +494,7 @@ function check(){
   const f=$("code").value,n=alnum(f).length,h=$("codeHint");
   if(!n){h.textContent="اكتب الرقم (أرقام وحروف)، والشرطة هتتحط لوحدها بعد كل 5";h.className="hint";}
   else if(n===10||n===12){h.textContent="✅ رقم كامل "+n+" خانة - "+f;h.className="hint ok";}
+  else if(n>12){h.textContent="⚠️ الرقم فيه "+n+" خانة (أكتر من 12) - غالبًا في حرف زيادة، راجعه";h.className="hint warn";}
   else{h.textContent="⚠️ الرقم ناقص - لازم 10 أو 12 خانة (كتبت "+n+")";h.className="hint warn";}
 }
 $("code").addEventListener("input",()=>{fromBad=false;$("code").value=fmt($("code").value);check();});
@@ -562,9 +570,9 @@ function eLocRegister(L){ /* لو المكان الجديد برا الحدود 
 function endEdit(){$("editLoc").hidden=true;if(editId&&prevLoc)$("loc").value=prevLoc;editId=null;$("addBtn").textContent="➕ إضافة + تسجيل";$("addBtn").style.background="";$("cancelEdit").hidden=true;}
 $("addBtn").onclick=async()=>{
   const code=fmt($("code").value),n=alnum(code).length;
-  if(n!==10&&n!==12){alert("الرقم لازم 10 أو 12 خانة (أرقام وحروف)");return;}
+  if(n!==10&&n!==12&&!(n>12)){alert("الرقم فيه "+n+" خانة. لازم 10 أو 12 (أرقام وحروف)");return;}
   const loc=$("loc").value||curLoc(),ed=!!editId;
-  if(await commit(code,loc,false)){scanBeep();msg((ed?"تم حفظ التعديل: ":"✅ اتسجل: ")+code+" في "+loc+(ed?"":" - جاهز للي بعده"),"ok");}
+  if(await commit(code,loc,false)){scanBeep();if(n>12){msg("⚠️ اتسجل "+code+" في "+loc+" بس فيه "+n+" خانة (أكتر من 12) - راجعه وعدّله من القايمة","warn");}else msg((ed?"تم حفظ التعديل: ":"✅ اتسجل: ")+code+" في "+loc+(ed?"":" - جاهز للي بعده"),"ok");}
 };
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("code").blur();$("addBtn").click();}});
 $("cancelEdit").onclick=()=>{endEdit();$("code").value="";check();clearPhoto();};
@@ -577,7 +585,7 @@ function render(){
   const pos=new Map(items.map((r,i)=>[r.id,i]));
   const list=items.filter(r=>!q||r.loc.toUpperCase().includes(q)||r.code.includes(q)||(qd.length>2&&alnum(r.code).includes(qd)));
   $("count").textContent=items.length;
-  $("tbody").innerHTML=list.slice(0,shown).map(r=>'<tr><td><input type="checkbox" class="ck" data-id="'+esc(r.id)+'"'+(selN.has(r.id)?" checked":"")+'></td><td>'+(items.length-pos.get(r.id))+'</td><td class="code" dir="ltr">'+esc(r.code)+'</td><td dir="ltr">'+esc(r.loc)+'</td><td>'+(r.th?'<img src="'+esc(r.th)+'" data-a="p" data-id="'+esc(r.id)+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px">':"-")+'</td><td><button data-a="e" data-id="'+esc(r.id)+'" style="background:#dbeafe;color:#1d4ed8;padding:6px 10px">✏️</button></td><td><button data-a="d" data-id="'+esc(r.id)+'" style="background:#fee;color:#dc2626;padding:6px 10px">🗑</button></td></tr>').join("");
+  $("tbody").innerHTML=list.slice(0,shown).map(r=>'<tr><td><input type="checkbox" class="ck" data-id="'+esc(r.id)+'"'+(selN.has(r.id)?" checked":"")+'></td><td>'+(items.length-pos.get(r.id))+'</td><td class="code" dir="ltr">'+esc(r.code)+(alnum(r.code).length>12?'<br><small style="color:#dc2626;font-weight:bold">⚠️ '+alnum(r.code).length+' خانة - راجعه</small>':"")+'</td><td dir="ltr">'+esc(r.loc)+'</td><td>'+(r.th?'<img src="'+esc(r.th)+'" data-a="p" data-id="'+esc(r.id)+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px">':"-")+'</td><td><button data-a="e" data-id="'+esc(r.id)+'" style="background:#dbeafe;color:#1d4ed8;padding:6px 10px">✏️</button></td><td><button data-a="d" data-id="'+esc(r.id)+'" style="background:#fee;color:#dc2626;padding:6px 10px">🗑</button></td></tr>').join("");
   $("more").hidden=list.length<=shown;$("more").textContent="عرض المزيد ("+(list.length-shown)+")";updateLocBar();updBulk("n");try{schedSave();}catch(e){}
 }
 $("more").onclick=()=>{shown+=30;render();};
@@ -773,7 +781,7 @@ function onScan(raw,weak){
 /* لو في شك (أكتر من رقم محتمل، أو قراءة فيها زيادة عن قراءة تانية) مانسجّلش لوحدنا: الرقم بينزل في خانة التعديل وانت تراجعه */
 function doubt(raw,cands){
   beep(200,.25,"square");try{navigator.vibrate&&navigator.vibrate([80,60,80]);}catch(e){}
-  const sorted=cands.slice().sort((a,b)=>b.length-a.length),guess=fmt(sorted[0],12),names=sorted.map(x=>fmt(x,12)).join("  /  ");
+  const sorted=cands.slice().sort((a,b)=>b.length-a.length),guess=fmt(sorted[0],20),names=sorted.map(x=>fmt(x,20)).join("  /  ");
   if(tab==="j"){if(!$("jcode").value.trim()||jEdit){$("jcode").value=guess;}}
   else{const box=$("code");if(document.activeElement!==box&&(!box.value||fromBad)){box.value=guess;fromBad=true;check();autoSnap();}}
   msg("🤔 في شك: القراءة طلعت "+names+" - راجع الرقم في الخانة وعدّل عليه "+(tab==="j"?"ثم اكتب العدد":"وادوس إضافة"),"warn");
@@ -1194,14 +1202,19 @@ function renderJ(){
   const q=($("jsearch").value||"").trim().toUpperCase(),qd=alnum(q);
   const list=jrows.filter(r=>!q||r.loc.toUpperCase().includes(q)||(qd.length>2&&alnum(r.code).includes(qd)));
   $("jCount").textContent=jrows.length;$("jSum").textContent=jrows.reduce((s,r)=>s+r.qty,0);
-  $("jtb").innerHTML=list.slice(0,jshown).map((r,i)=>'<tr><td><input type="checkbox" class="ck" data-id="'+esc(r.id)+'"'+(selJ.has(r.id)?" checked":"")+'></td><td>'+(jrows.length-jrows.indexOf(r))+'</td><td class="code" dir="ltr">'+esc(r.code)+'</td><td dir="ltr">'+esc(r.loc)+'</td><td><b>'+esc(r.qty)+'</b></td><td><button data-a="e" data-id="'+esc(r.id)+'" style="background:#dbeafe;color:#1d4ed8;padding:6px 10px">✏️</button> <button data-a="d" data-id="'+esc(r.id)+'" style="background:#fee;color:#dc2626;padding:6px 10px">🗑</button></td></tr>').join("");
+  $("jtb").innerHTML=list.slice(0,jshown).map((r,i)=>'<tr><td><input type="checkbox" class="ck" data-id="'+esc(r.id)+'"'+(selJ.has(r.id)?" checked":"")+'></td><td>'+(jrows.length-jrows.indexOf(r))+'</td><td class="code" dir="ltr">'+esc(r.code)+(alnum(r.code).length>12?'<br><small style="color:#dc2626;font-weight:bold">⚠️ '+alnum(r.code).length+' خانة - راجعه</small>':"")+'</td><td dir="ltr">'+esc(r.loc)+'</td><td><b>'+esc(r.qty)+'</b></td><td><button data-a="e" data-id="'+esc(r.id)+'" style="background:#dbeafe;color:#1d4ed8;padding:6px 10px">✏️</button> <button data-a="d" data-id="'+esc(r.id)+'" style="background:#fee;color:#dc2626;padding:6px 10px">🗑</button></td></tr>').join("");
   $("jMore").hidden=list.length<=jshown;$("jMore").textContent="عرض المزيد ("+(list.length-jshown)+")";
   $("jlocs").innerHTML=[...new Set(jrows.map(r=>r.loc))].slice(0,60).map(l=>"<option value=\""+esc(l)+"\">").join("");
   updateLocBar();updBulk("j");try{schedSave();}catch(e){}
 }
 $("jMore").onclick=()=>{jshown+=30;renderJ();};
 $("jsearch").addEventListener("input",()=>{jshown=10;renderJ();});
-$("jcode").addEventListener("input",()=>{$("jcode").value=fmt($("jcode").value);});
+function jCheck(){const f=$("jcode").value,n=alnum(f).length,h=$("jcodeHint");
+  if(!n){h.textContent="";h.className="hint";}
+  else if(n===10||n===12){h.textContent="✅ رقم كامل "+n+" خانة";h.className="hint ok";}
+  else if(n>12){h.textContent="⚠️ الرقم فيه "+n+" خانة (أكتر من 12) - غالبًا في حرف زيادة، راجعه";h.className="hint warn";}
+  else{h.textContent="⚠️ الرقم ناقص - لازم 10 أو 12 خانة (كتبت "+n+")";h.className="hint warn";}}
+$("jcode").addEventListener("input",()=>{$("jcode").value=fmt($("jcode").value);jCheck();});
 $("jloc").addEventListener("input",()=>{try{localStorage.setItem("toyota_jloc",$("jloc").value);}catch(e){}updateLocBar();});
 $("jloc").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("jcode").focus();}});
 $("jcode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("jqty").focus();}});
@@ -1213,7 +1226,7 @@ function jEndEdit(){
 $("jCancel").onclick=()=>{jEndEdit();renderJ();};
 $("jAdd").onclick=()=>{
   const code=fmt($("jcode").value),n=alnum(code).length,q=toEn($("jqty").value.trim());
-  if(n!==10&&n!==12){alert("الرقم لازم 10 أو 12 خانة (أرقام وحروف)");$("jcode").focus();return;}
+  if(n!==10&&n!==12&&!(n>12)){alert("الرقم فيه "+n+" خانة. لازم 10 أو 12 (أرقام وحروف)");$("jcode").focus();return;}
   if(q===""||isNaN(q)||Number(q)<0){msg("اكتب العدد","warn");$("jqty").focus();return;}
   if(jEdit){
     const r=jrows.find(x=>x.id===jEdit.id),nl=($("jloc").value||"").trim()||jEdit.prev;
@@ -1226,11 +1239,11 @@ $("jAdd").onclick=()=>{
   else jrows.unshift({id:uid(),ts:Date.now(),code,loc,qty:Number(q),date:isoDate(),time:isoTime()});
   if(!jSave())return;
   $("jcode").value="";$("jqty").value="";if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-  autoBackupBump();renderJ();scanBeep();msg("✅ جرد: "+code+" × "+q+" في "+loc+" - وجّه على اللي بعده","ok");
+  autoBackupBump();renderJ();scanBeep();msg((n>12?"⚠️ "+n+" خانة (أكتر من 12) - راجعه · ":"")+"✅ جرد: "+code+" × "+q+" في "+loc+" - وجّه على اللي بعده","ok");
   (async()=>{try{
     const w=items.filter(r=>alnum(r.code)===alnum(code)).map(r=>({loc:r.loc,from:"الترتيب الحالي"})).concat(await histLookup(code));
-    if(w.length)msg("✅ جرد: "+code+" × "+q+" في "+loc+" · 📦 مرتّبة على: "+whereTxt(w),"ok");
-    else msg("✅ جرد: "+code+" × "+q+" في "+loc+" · ⚠️ مش لاقيها في الترتيب","warn");
+    if(w.length)msg((n>12?"⚠️ "+n+" خانة (أكتر من 12) - راجعه · ":"")+"✅ جرد: "+code+" × "+q+" في "+loc+" · 📦 مرتّبة على: "+whereTxt(w),"ok");
+    else msg((n>12?"⚠️ "+n+" خانة (أكتر من 12) - راجعه · ":"")+"✅ جرد: "+code+" × "+q+" في "+loc+" · ⚠️ مش لاقيها في الترتيب","warn");
   }catch(e){}})();
 };
 $("jtb").addEventListener("click",e=>{
@@ -1758,6 +1771,21 @@ async function pgShow(){
    (rest.length?'<button class="b-white sm" id="pgCopy" type="button">📋 انسخ الرفوف الباقية</button>':'');
   const cp=$("pgCopy");if(cp)cp.onclick=async()=>{const t=rest.join("\n");try{await navigator.clipboard.writeText(t);msg("اتنسخ "+rest.length+" رف","ok");}catch(e){prompt("انسخ:",t);}};
 }
+async function drShow(){
+  const d=$("drDate").value||isoDate(),nR=(await allRows("n")).filter(r=>r.date===d),jR=(await allRows("j")).filter(r=>r.date===d);
+  const sh=a=>new Set(a.map(r=>String(r.loc||"").trim().toUpperCase()).filter(Boolean));
+  const nS=sh(nR),jS=sh(jR),both=[...nS].filter(x=>jS.has(x)),qty=jR.reduce((s,r)=>s+(Number(r.qty)||0),0);
+  const parts=new Set(jR.map(r=>alnum(r.code))).size;
+  const lines=["📅 تقرير يوم "+d,"",
+    "📦 الترتيب: "+nR.length+" رقم على "+nS.size+" رف",
+    "📋 الجرد: "+jR.length+" بند ("+parts+" قطعة مختلفة) · مجموع الكميات "+qty+" على "+jS.size+" رف",
+    "✅ رفوف اترتّبت واتجردت في اليوم ده: "+both.length];
+  if(!nR.length&&!jR.length)lines.push("","مفيش شغل متسجّل في اليوم ده.");
+  $("drOut").innerHTML='<pre style="white-space:pre-wrap;background:#f4f6f8;border-radius:8px;padding:10px;margin:0;font-family:inherit;font-size:15px;line-height:1.8">'+esc(lines.join("\n"))+'</pre><button class="b-white sm" id="drCopy" type="button" style="margin-top:6px">📋 انسخ التقرير</button>';
+  $("drCopy").onclick=async()=>{const t=lines.join("\n");try{await navigator.clipboard.writeText(t);msg("اتنسخ التقرير","ok");}catch(e){prompt("انسخ:",t);}};
+}
+$("drDate").value=isoDate();
+$("drGo").onclick=async()=>{const b=$("drGo");busy(b,true);try{await drShow();}catch(e){alert("مشكلة: "+(e&&e.message||e));}busy(b,false);};
 $("pgGo").onclick=async()=>{const b=$("pgGo");busy(b,true);try{await pgShow();}catch(e){alert("مشكلة: "+(e&&e.message||e));}busy(b,false);};
 $("srGo").onclick=async()=>{const b=$("srGo");busy(b,true);try{await srLoad();if(!srData.length){$("srOut").textContent="مفيش رفوف مسجّلة لسه.";}else srShow();}catch(e){alert("مشكلة: "+(e&&e.message||e));}busy(b,false);};
 ["srFilter","srSort"].forEach(id=>$(id).addEventListener("change",()=>{if(srData.length)srShow();}));
