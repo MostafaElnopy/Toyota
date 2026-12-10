@@ -64,7 +64,59 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 </style>
 </head>
 <body>
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v7.2</small></h1>
+<script>
+/* ===== قفل الدخول (اسم مستخدم + كلمة سر من الشيت). مابيلمسش أي بيانات على الجهاز ===== */
+(function(){
+var AK="toyota_auth",DAYS=30,A=null;
+function g(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function sv(){try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}}
+A=g(AK);var sy=g("toyota_sync");
+window.toyAuthTok=function(){return A&&A.token||""};
+window.toyLogout=function(){try{localStorage.removeItem(AK)}catch(e){}location.reload()};
+function valid(){return A&&A.token&&A.okAt&&Date.now()-A.okAt<DAYS*864e5}
+function post(url,o){return fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function url0(){return (A&&A.url)||(sy&&sy.url)||""}
+function show(){
+  var d=document.createElement("div");d.id="toyGate";
+  d.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#111;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;font-family:Tahoma,Arial,sans-serif";
+  var u=url0(),inp="width:100%;box-sizing:border-box;padding:12px;font-size:16px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px";
+  d.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px;width:100%;max-width:360px;box-sizing:border-box"><div style="text-align:center;font-size:22px;font-weight:900;margin-bottom:4px">🔒 مستودع تويوتا</div><div style="text-align:center;color:#666;font-size:13px;margin-bottom:14px">سجّل دخول للمتابعة</div>'+
+  (u?'':'<input id="tgU" placeholder="رابط السيرفر (ينتهي بـ /exec)" dir="ltr" style="'+inp+'">')+
+  '<input id="tgN" placeholder="اسم المستخدم" autocomplete="username" autocapitalize="off" dir="ltr" style="'+inp+'">'+
+  '<input id="tgP" type="password" placeholder="كلمة السر" autocomplete="current-password" dir="ltr" style="'+inp+'">'+
+  '<div id="tgE" style="color:#c8102e;font-size:13px;min-height:18px;margin-bottom:6px"></div>'+
+  '<button id="tgB" style="width:100%;padding:13px;font-size:16px;font-weight:bold;border:0;border-radius:10px;background:#c8102e;color:#fff">دخول</button></div>';
+  document.body.appendChild(d);
+  var N=document.getElementById("tgN"),P=document.getElementById("tgP"),B=document.getElementById("tgB"),E=document.getElementById("tgE");
+  function go(){
+    var url=url0()||(document.getElementById("tgU")||{}).value||"";url=url.trim();
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(url)){E.textContent="رابط السيرفر غير صحيح";return}
+    if(!N.value.trim()||!P.value){E.textContent="اكتب الاسم وكلمة السر";return}
+    B.disabled=true;E.textContent="";B.textContent="جاري الدخول...";
+    post(url,{action:"login",user:N.value.trim(),pass:P.value}).then(function(r){
+      if(r&&r.ok){A={url:url,token:r.token,name:r.name,okAt:Date.now(),chk:Date.now()};sv();
+        if(!sy){try{localStorage.setItem("toyota_sync",JSON.stringify({url:url,key:""}))}catch(e){}}
+        location.reload();
+      }else{E.textContent=(r&&r.reason)||"فشل الدخول";B.disabled=false;B.textContent="دخول"}
+    }).catch(function(){E.textContent="مش قادر اتصل بالسيرفر - اتأكد من النت";B.disabled=false;B.textContent="دخول"});
+  }
+  B.onclick=go;P.onkeydown=function(e){if(e.key==="Enter")go()};N.onkeydown=function(e){if(e.key==="Enter")P.focus()};
+  setTimeout(function(){N.focus()},100);
+}
+function lock(){if(!document.getElementById("toyGate"))show()}
+function recheck(){
+  if(!valid()||!navigator.onLine||!url0())return;
+  if(Date.now()-(A.chk||0)<12*36e5)return;
+  post(url0(),{action:"check",token:A.token}).then(function(r){
+    if(r&&r.ok){A.chk=Date.now();A.okAt=Date.now();sv()}
+    else if(r&&r.reason==="relogin"){A=null;try{localStorage.removeItem(AK)}catch(e){}lock()}
+  }).catch(function(){});
+}
+if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online",function(){setTimeout(recheck,1500)})}
+})();
+</script>
+
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v8.0</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -239,7 +291,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 
 <div id="pS" hidden>
   <div class="card">
-    <div class="row"><button class="b-blue sm" id="sModeS" type="button">📋 ورقة أرقام</button><button class="b-white sm" id="sModeL" type="button">🏷️ باركود أرقام</button><button class="b-white sm" id="sModeR" type="button">🧱 ملصقات رفوف</button></div>
+    <div class="row"><button class="b-blue sm" id="sModeS" type="button">📋 ورقة أرقام</button><button class="b-white sm" id="sModeL" type="button">🏷️ باركود أرقام</button><button class="b-white sm" id="sModeR" type="button">🧱 ملصقات رفوف</button><button class="b-white sm" id="sModeB" type="button">📄 ورقة كبيرة (طبلية)</button></div>
     <div class="row" id="sOriRow" style="margin-top:6px"><div><label>الورقة (طولي / عرضي)</label><select id="sOri"><option value="p">طولي</option><option value="l">عرضي</option></select></div></div>
     <div style="margin-top:8px;border:2px solid #7c3aed;border-radius:12px;padding:8px;background:#faf7ff">
       <b style="color:#7c3aed">📥 هات الأرقام من الرف</b>
@@ -284,6 +336,17 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sNum" style="width:auto;margin:0"> ترقيم العناصر</label>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sTbc" style="width:auto;margin:0"> باركود تحت العنوان</label>
     </div>
+    <div id="sBigCtl" hidden>
+      <label for="sBtext">الأرقام والوصف <small id="sBcnt"></small></label>
+      <textarea id="sBtext" rows="7" placeholder="كل ورقة في سطر: الرقم | الوصف&#10;مثال:&#10;04152-YZZA1 | زيت محرك 5W-30 - كرتونة 12 علبة&#10;أو رقم في سطر والوصف في اللي بعده، وسطر فاضي بين كل ورقة" style="width:100%;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:16px;font-family:inherit;direction:ltr"></textarea>
+      <div class="hint">الرقم بيطلع ضخم فوق، والوصف تحته بخط كبير. بتقبل أي رقم أو نص (حتى الناقص) وبتتطبع زي ما كتبته.</div>
+      <div class="row"><div><label for="sBper">في الورقة</label><select id="sBper"><option value="1">1 - ورقة A4 كاملة</option><option value="2">2 - نص ورقة لكل واحد</option></select></div></div>
+      <label style="display:flex;gap:10px;align-items:center;font-size:17px;font-weight:bold;margin:10px 0"><input type="checkbox" id="sBbc" style="width:24px;height:24px;margin:0"> ☑️ حط الباركود تحت الرقم</label>
+      <label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="sBfr" style="width:22px;height:22px;margin:0"> 🔲 إطار حوالين الورقة</label>
+      <div class="row"><div><label for="sBcp">عدد النسخ من كل ورقة</label><input id="sBcp" type="number" inputmode="numeric" min="1" max="50" value="1"></div></div>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sBfix" style="width:auto;margin:0"> تنسيق أرقام تويوتا تلقائي (حروف كبيرة وشرطة بعد كل 5)</label>
+      <button class="b-white sm" id="sBclr" type="button" style="margin:4px 0">مسح الكل</button>
+    </div>
     <div id="sLabCtl" hidden>
       <label for="sLtext">الأرقام <small id="sLcnt"></small></label>
       <textarea id="sLtext" rows="7" placeholder="ألصق عمود الأرقام هنا، كل رقم في سطر" style="width:100%;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:16px;font-family:inherit"></textarea>
@@ -321,6 +384,12 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
   <b>📊 تقارير</b>
   <button class="b-white" id="varBtn" type="button" style="width:100%;margin-top:6px">📥 تقرير الفروقات بين الترتيب والجرد (إكسيل)</button>
   <div class="hint" id="varOut">اتجردت ومش مرتّبة · مرتّبة ومتجردتش · فرق المكان</div>
+  <div style="margin-top:10px;border-top:1px solid #e3e7ec;padding-top:8px">
+    <b>📈 تقدّم الجرد</b>
+    <div class="hint">بيقارن الرفوف اللي رتّبتها (كل جلسات الترتيب) بالرفوف اللي جردتها (كل جلسات الجرد): كام رف خلّص وإيه الباقي.</div>
+    <button class="b-blue sm" id="pgGo" type="button">📈 اعرض التقدّم</button>
+    <div id="pgOut" style="margin-top:6px"></div>
+  </div>
   <div class="only-n" style="margin-top:10px;border-top:1px solid #e3e7ec;padding-top:8px">
     <b>📦 عدد الأرقام على كل رف</b>
     <div class="hint">من غير كميات: ده عدد أرقام القطع على الرف، مش ممتلئ أو فاضي. القطع الكبيرة رقم أو اتنين بتملّي الرف، والصغيرة ممكن 20+. فظبط الحدود حسب نوع رفوفك.</div>
@@ -341,7 +410,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
   <div class="row"><button class="b-green" id="syNow" type="button" hidden>🔄 زامن الآن</button><button class="b-white" id="syOff" type="button" hidden>فصل</button></div>
   <div class="hint">الجلسات (ترتيب/جرد) بتتزامن لوحدها بعد كل حفظ، وبتتدمج بين الأجهزة. الصور مش بتتزامن.</div>
 </div>
-<div class="foot">إصدار 7.2 - 9 ديسمبر 2026</div>
+<div class="foot">إصدار 8.0 - 10 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -1022,11 +1091,35 @@ async function importList(list){
   }
   items.sort((a,b)=>b.ts-a.ts);
 }
+const BK_LS=["toyota_rowdels","toyota_sheet_v1","toyota_sr","toyota_sy_del"];
+async function bkExtra(withPh){
+  const ex={sessions:await sessAll(),sphotos:[],ls:{}};
+  if(withPh){const sp=(await dbAll("sphotos"))||[];ex.sphotos=sp;}
+  BK_LS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)ex.ls[k]=v;}catch(e){}});
+  return ex;
+}
+async function bkRestoreExtra(data){
+  let ns=0,np=0;
+  if(Array.isArray(data.sessions)){
+    const cur=new Map(((await sessAll())||[]).map(r=>[r.id,r]));
+    for(const r of data.sessions){if(!r||!r.id)continue;const o=cur.get(r.id);if(!o||(r.ts||0)>(o.ts||0)){await dbPut("sessions",r);ns++;}}
+  }
+  if(Array.isArray(data.sphotos)){for(const x of data.sphotos){if(!x||!x.id)continue;const o=await dbGet("sphotos",x.id);if(!o){await dbPut("sphotos",x);np++;}}}
+  if(data.ls&&typeof data.ls==="object"){
+    try{if(typeof data.ls.toyota_rowdels==="string"){const a=JSON.parse(localStorage.getItem("toyota_rowdels")||"{}"),b=JSON.parse(data.ls.toyota_rowdels),o={};
+      ["n","j"].forEach(k=>{o[k]=[...new Set([...(a[k]||[]),...(b[k]||[])])];});localStorage.setItem("toyota_rowdels",JSON.stringify(o));}}catch(e){}
+    try{if(typeof data.ls.toyota_sy_del==="string"){const a=JSON.parse(localStorage.getItem("toyota_sy_del")||"[]"),b=JSON.parse(data.ls.toyota_sy_del);
+      if(Array.isArray(a)&&Array.isArray(b)){const m=new Map();a.concat(b).forEach(x=>m.set(JSON.stringify(x),x));localStorage.setItem("toyota_sy_del",JSON.stringify([...m.values()]));}}}catch(e){}
+    for(const k of ["toyota_sheet_v1","toyota_sr"]){if(typeof data.ls[k]==="string"&&!localStorage.getItem(k)){try{localStorage.setItem(k,data.ls[k]);}catch(e){}}}
+  }
+  return {ns,np};
+}
 async function doBackup(withPh,b){
   busy(b,true);
   try{
     const arr=[];for(const r of items){const o={id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time};o.photo=withPh&&r.ph?await getPhoto(r.id):"";arr.push(o);}
-    downloadBlob(JSON.stringify({v:2,app:"toyota",exportedAt:new Date().toISOString(),items:arr,jard:jrows,zones,stands,shelfMax,posMax}),outName(withPh?"toyota_backup":"toyota_backup_lite","json"),"application/json");
+    const ex=await bkExtra(withPh);
+    downloadBlob(JSON.stringify({v:3,app:"toyota",exportedAt:new Date().toISOString(),items:arr,jard:jrows,zones,stands,shelfMax,posMax,sessions:ex.sessions,sphotos:ex.sphotos,ls:ex.ls}),outName(withPh?"toyota_backup":"toyota_backup_lite","json"),"application/json");
   }catch(e){alert("فشلت النسخة الاحتياطية: "+e.message);}
   busy(b,false);
 }
@@ -1049,7 +1142,8 @@ async function autoBackupBump(){
   AB.n=0;AB.last=Date.now();
   try{
     const arr=items.map(r=>({id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time,photo:""}));
-    downloadBlob(JSON.stringify({v:2,app:"toyota",auto:true,exportedAt:new Date().toISOString(),items:arr,jard:jrows,zones,stands,shelfMax,posMax}),outName("toyota_auto_backup","json"),"application/json");
+    const ex=await bkExtra(false);
+    downloadBlob(JSON.stringify({v:3,app:"toyota",auto:true,exportedAt:new Date().toISOString(),items:arr,jard:jrows,zones,stands,shelfMax,posMax,sessions:ex.sessions,ls:ex.ls}),outName("toyota_auto_backup","json"),"application/json");
     msg("💾 اتحفظت نسخة احتياطية تلقائية (بدون صور)","ok");
   }catch(e){}
 }
@@ -1061,12 +1155,15 @@ $("restoreFile").addEventListener("change",e=>{
   rd.onload=async()=>{
     let data;try{data=JSON.parse(rd.result);}catch(err){alert("الملف ده مش ملف نسخة احتياطية سليم.");e.target.value="";return;}
     if(!data||!Array.isArray(data.items)){alert("الملف ده مش ملف نسخة احتياطية سليم.");e.target.value="";return;}
-    if(!confirm("هيستبدل كل البيانات الحالية بـ "+data.items.length+" قطعة من الملف. متأكد؟")){e.target.value="";return;}
+    const nS=Array.isArray(data.sessions)?data.sessions.length:0;
+    if(!confirm("القطع الحالية (اللي في الشغل الجاري) هتتبدل بـ "+data.items.length+" قطعة من الملف."+(nS?"\nالجلسات المرقّمة ("+nS+" في الملف) بتتدمج مع اللي عندك ومش بتتمسح: بتتحدّث بس لو اللي في الملف أحدث.":"")+"\nمتأكد؟")){e.target.value="";return;}
     msg("جاري الاسترجاع...");
     await importList(data.items);
     if(Array.isArray(data.jard)){jrows=data.jard;jSave();}
     zones=data.zones&&data.zones.length?data.zones:["A"];stands=data.stands||{A:1};shelfMax=data.shelfMax||10;posMax=data.posMax||10;saveCfg();
-    refreshZone();render();renderJ();msg("تم الاسترجاع: "+items.length+" قطعة","ok");alert("تم الاسترجاع: "+items.length+" قطعة.");e.target.value="";
+    const rx=await bkRestoreExtra(data);
+    refreshZone();render();renderJ();try{if(typeof renderSess==="function")renderSess();}catch(x){}
+    const tx="تم الاسترجاع: "+items.length+" قطعة"+(rx.ns?" + "+rx.ns+" جلسة":"")+(rx.np?" + "+rx.np+" صورة":"");msg(tx,"ok");alert(tx);e.target.value="";if(rx.ns||rx.np)location.reload();
   };
   rd.onerror=()=>{alert("مقدرتش أقرأ الملف.");e.target.value="";};
   rd.readAsText(file);
@@ -1432,7 +1529,7 @@ const syDelSave=a=>{try{localStorage.setItem("toyota_sy_del",JSON.stringify(a));
 function syStat(t,c){const e=$("syStat");if(e){e.textContent=t;e.className="hint"+(c?" "+c:"");}}
 async function syCall(o,cfg){
   cfg=cfg||SYNC;
-  const r=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({key:cfg.key},o))});
+  const r=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({key:cfg.key,token:(window.toyAuthTok?window.toyAuthTok():"")},o))});
   const j=await r.json();if(!j||!j.ok)throw new Error(j&&j.reason||"فشل الاتصال");return j;
 }
 const sigRows=a=>(a||[]).map(r=>r.id+":"+(r.ts||0)+":"+(r.qty===undefined?"":r.qty)+":"+r.loc+":"+r.code).sort().join("|");
@@ -1507,7 +1604,7 @@ function syncSoon(ms){if(!SYNC)return;clearTimeout(syT);syT=setTimeout(()=>syncN
 $("syLink").onclick=async()=>{
   const url=$("syUrl").value.trim(),key=$("syKey").value.trim();
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(url)){alert("الرابط لازم يبقى رابط الـ Web app وينتهي بـ /exec");return;}
-  if(!key){alert("اكتب المفتاح");return;}
+  if(!key&&!(window.toyAuthTok&&toyAuthTok())){alert("اكتب المفتاح");return;}
   const b=$("syLink");busy(b,true);
   try{await syCall({action:"list"},{url,key});SYNC={url,key};try{localStorage.setItem("toyota_sync",JSON.stringify(SYNC));}catch(e){}syUiRefresh();await syncNow(true);}
   catch(e){alert("مقدرتش أتصل: "+(e&&e.message||e)+"\nتأكد من الرابط والمفتاح، وإن النشر (Who has access) = Anyone.");}
@@ -1645,6 +1742,22 @@ function srShow(){
   $("srOut").innerHTML='<div class="hint">'+srData.length+" رف · قليل (≤"+low+"): "+cnt.low+" · كتير (≥"+high+"): "+cnt.high+"</div>"+l.slice(0,300).map(x=>'<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><a class="chipx" data-shelf="'+esc(x.loc)+'" style="min-width:92px;text-align:left">'+esc(x.loc)+'</a><div style="flex:1;background:#eef1f5;border-radius:6px;overflow:hidden;height:20px"><div style="width:'+Math.max(4,x.n/mx*100)+'%;height:100%;background:'+(x.tag==="high"?"#e8710a":x.tag==="low"?"#1d6fe0":"#2e9e5b")+'"></div></div><span style="min-width:62px">'+x.n+" رقم "+(x.tag==="high"?"🟠":x.tag==="low"?"🔵":"")+"</span></div>").join("")+(l.length>300?'<div class="hint">... وفيه '+(l.length-300)+" رف تانيين، صدّر إكسيل تشوفهم كلهم</div>":"");
   return l;
 }
+async function pgShow(){
+  const nR=await allRows("n"),jR=await allRows("j"),N=new Set(),J=new Set();
+  const nk=r=>String(r.loc||"").trim().toUpperCase();
+  nR.forEach(r=>{const l=nk(r);if(l)N.add(l);});jR.forEach(r=>{const l=nk(r);if(l)J.add(l);});
+  if(!N.size){$("pgOut").innerHTML='<div class="hint">مفيش رفوف مرتّبة لسه.</div>';return;}
+  const done=[...N].filter(l=>J.has(l)),rest=[...N].filter(l=>!J.has(l)).sort(natural),extra=[...J].filter(l=>!N.has(l)).sort(natural);
+  const pc=Math.round(done.length*100/N.size);
+  const chips=a=>a.slice(0,200).map(l=>'<a class="chipx" data-shelf="'+esc(l)+'">'+esc(l)+'</a>').join(" ");
+  $("pgOut").innerHTML='<div style="background:#e8edf3;border-radius:8px;height:18px;overflow:hidden"><div style="width:'+pc+'%;height:100%;background:#16a34a;color:#fff;font-size:12px;text-align:center;line-height:18px;min-width:34px">'+pc+'%</div></div>'+
+   '<div class="hint">اتجرد <b>'+done.length+'</b> من <b>'+N.size+'</b> رف · فاضل <b>'+rest.length+'</b></div>'+
+   (rest.length?'<div style="margin:6px 0"><b>لسه ما اتجردش ('+rest.length+')</b><div style="line-height:2.2">'+chips(rest)+(rest.length>200?" ...":"")+'</div></div>':'<div class="hint" style="color:#16a34a">✅ كل الرفوف المرتّبة اتجردت</div>')+
+   (extra.length?'<div style="margin:6px 0"><b>اتجرد وما اترتّبش ('+extra.length+')</b><div style="line-height:2.2">'+chips(extra)+(extra.length>200?" ...":"")+'</div></div>':'')+
+   (rest.length?'<button class="b-white sm" id="pgCopy" type="button">📋 انسخ الرفوف الباقية</button>':'');
+  const cp=$("pgCopy");if(cp)cp.onclick=async()=>{const t=rest.join("\n");try{await navigator.clipboard.writeText(t);msg("اتنسخ "+rest.length+" رف","ok");}catch(e){prompt("انسخ:",t);}};
+}
+$("pgGo").onclick=async()=>{const b=$("pgGo");busy(b,true);try{await pgShow();}catch(e){alert("مشكلة: "+(e&&e.message||e));}busy(b,false);};
 $("srGo").onclick=async()=>{const b=$("srGo");busy(b,true);try{await srLoad();if(!srData.length){$("srOut").textContent="مفيش رفوف مسجّلة لسه.";}else srShow();}catch(e){alert("مشكلة: "+(e&&e.message||e));}busy(b,false);};
 ["srFilter","srSort"].forEach(id=>$(id).addEventListener("change",()=>{if(srData.length)srShow();}));
 $("srXlsx").onclick=async()=>{
@@ -1735,7 +1848,7 @@ $("search").addEventListener("input",()=>{xShown.n=60;xSched("n");});
 $("jsearch").addEventListener("input",()=>{xShown.j=60;xSched("j");});
 
 /* ============ تبويب الأرقام: ورقة أرقام + ملصقات باركود (طباعة / إكسيل) ============ */
-const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,src:["n"],rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true};
+const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,src:["n"],rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true,bt:"",bper:"1",bbc:true,bsz:"m",bfix:false,bfr:false,bcp:1};
 try{Object.assign(SS,JSON.parse(localStorage.getItem("toyota_sheet_v1")||"{}"));}catch(e){}
 const sSave=()=>{try{localStorage.setItem("toyota_sheet_v1",JSON.stringify(SS));}catch(e){}};
 const SW=793,SH=1122,SPAD=40,SLPAD=30,SFONT='"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif';
@@ -1835,29 +1948,71 @@ function sLabPageHTML(pg,idx,total,L){
   if(total>1)h+='<div class="spn" style="bottom:8px">'+(idx+1)+' / '+total+'</div>';
   return h+'</div>';
 }
+const sBigItems=()=>{
+  const t=SS.bt.replace(/\r/g,"").trim();if(!t)return[];
+  const blocks=/\n\s*\n/.test(t)?t.split(/\n\s*\n/):t.split("\n");
+  return blocks.map(b=>{
+    const ls=b.split("\n").map(x=>x.trim()).filter(Boolean);if(!ls.length)return null;
+    let num,desc;
+    const m=ls[0].match(/^(.*?)\s*[|\t]\s*(.*)$/);
+    if(m){num=m[1];desc=[m[2]].concat(ls.slice(1)).join(" ");}else{num=ls[0];desc=ls.slice(1).join(" ");}
+    return{num:num.trim(),desc:desc.trim()};
+  }).filter(x=>x&&(x.num||x.desc)).flatMap(x=>Array.from({length:Math.max(1,Math.min(50,+SS.bcp||1))},()=>x));
+};
+function sBigFit(txt,w,maxH,maxFs,minFs){
+  const m=$("sMeasure");m.style.width=w+"px";
+  for(let fs=maxFs;fs>=minFs;fs-=4){m.innerHTML='<div style="font-size:'+fs+'px;line-height:1.25;font-weight:800;text-align:center;word-break:break-word;font-family:'+SFONT+'">'+esc(txt)+'</div>';if(m.firstChild.offsetHeight<=maxH)return fs;}
+  return minFs;
+}
+function sBigPage(items,W,H,per){
+  const pad=Math.round(Math.min(W,H)*.03),cw=W-pad*2-(SS.bfr?24:0),sh=(H-pad*2)/per;
+  let h='<div class="spage" dir="ltr" style="width:'+W+'px;height:'+H+'px;padding:'+pad+'px">';
+  items.forEach((x,i)=>{
+    const inner=sh-(SS.bfr?24:0),gap=Math.round(inner*.025),hasD=!!x.desc;
+    const bc=x.num&&SS.bbc&&/^[\x20-\x7E]+$/.test(x.num);
+    const bcH=bc?Math.round(inner*(hasD?.17:.3)):0;
+    const nMax=inner*(hasD?.27:.55),nfs=x.num?Math.floor(Math.max(24,Math.min(cw*.97/Math.max(.5,sEm(x.num)),nMax/1.1))):0,nH=Math.round(nfs*1.1);
+    const dH=Math.max(40,inner-nH-bcH-gap*(hasD?3:2)-(per>1?6:0));
+    const dfs=hasD?sBigFit(x.desc,cw,dH,per===1?420:240,18):0;
+    h+='<div style="height:'+sh+'px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:'+gap+'px;text-align:center;overflow:hidden;'+(SS.bfr?'border:10px solid #000;border-radius:18px;padding:6px;':'')+(per>1&&i<per-1&&!SS.bfr?'border-bottom:2px dashed #999;':'')+'">'+
+      (x.num?'<div class="sln" style="font-size:'+nfs+'px;line-height:1.1;flex:none">'+esc(x.num)+'</div>':'')+
+      (bcH?'<div style="width:100%;flex:none">'+sBc(x.num,bcH)+'</div>':'')+
+      (hasD?'<div style="flex:1;width:100%;display:flex;align-items:center;justify-content:center"><div style="font-size:'+dfs+'px;line-height:1.25;font-weight:800;word-break:break-word;width:100%">'+esc(x.desc)+'</div></div>':'')+'</div>';
+  });
+  return h+'</div>';
+}
+function sBigBuild(){
+  const it=sSplit_big(),n=it.length,{W,H}=sDims(),per=+SS.bper||1,pages=[];
+  for(let i=0;i<Math.max(1,n);i+=per)pages.push(sBigPage(it.slice(i,i+per),W,H,per));
+  if(!n)pages[0]=pages[0].replace(/<\/div>$/,'<div class="sempty noprint">اكتب الرقم والوصف وهتظهر الورقة هنا</div></div>');
+  return{n,pages,info:n?n+" ورقة كبيرة · "+pages.length+" صفحة A4":"اكتب الرقم والوصف"};
+}
+const sSplit_big=()=>sBigItems();
 function sBuild(){
+  if(SS.mode==="big")return sBigBuild();
   if(SS.mode==="shelf")return sShelfBuild();
   if(SS.mode==="labels"){const L=sLabLayout(),t=L.pages.length;return{pages:L.pages.map((p,i)=>sLabPageHTML(p,i,t,L)),n:L.n,info:L.n?L.n+" ملصق · "+t+" ورقة · "+L.c+"×"+L.r+" في الورقة":"ورقة ملصقات فاضية"};}
   const L=sLayout(),t=L.pages.length;
   return{pages:L.pages.map((p,i)=>sPageHTML(p,i,t,L)),n:L.n,info:L.n?L.n+" عنصر · "+t+" ورقة · "+L.c+" أعمدة · خط "+Math.round(L.fs):"ورقة A4 فاضية"};
 }
 function sRender(){
-  const B=sBuild(),{W,H}=sDims(),lab=SS.mode==="labels";
+  const B=sBuild(),{W,H}=sDims(),lab=SS.mode==="labels",big=SS.mode==="big";
   const w=Math.max(200,$("pS").clientWidth-26),sc=Math.min(W<420?3:1,w/W);
   $("sPages").innerHTML=B.pages.map(x=>'<div class="sbox" style="width:'+W*sc+'px;height:'+H*sc+'px"><div style="transform:scale('+sc+');transform-origin:0 0">'+x+'</div></div>').join("");
   $("sInfo").textContent=B.info;
   const sh=SS.mode==="shelf";
-  $("sSheetCtl").hidden=lab||sh;$("sLabCtl").hidden=!lab;$("sShelfCtl").hidden=!sh;
+  $("sSheetCtl").hidden=lab||sh||big;$("sLabCtl").hidden=!lab;$("sShelfCtl").hidden=!sh;$("sBigCtl").hidden=!big;$("sBcnt").textContent=big&&B.n?"("+B.n+")":"";$("sModeB").className=big?"b-blue sm":"b-white sm";
   $("sModeS").className=SS.mode==="sheet"?"b-blue sm":"b-white sm";$("sModeL").className=lab?"b-blue sm":"b-white sm";$("sModeR").className=sh?"b-blue sm":"b-white sm";
   $("sRpaper").hidden=SS.rtarget==="l";$("sRprn").hidden=SS.rtarget!=="l";$("sOriRow").hidden=sh&&SS.rtarget==="l";
-  $("sXlsx").hidden=sh;$("sRcnt").textContent=sh&&B.n?"("+B.n+")":"";
-  $("sCnt").textContent=!lab&&sSplit(SS.text).length?"("+sSplit(SS.text).length+")":"";
+  $("sXlsx").hidden=sh||big;$("sRcnt").textContent=sh&&B.n?"("+B.n+")":"";
+  $("sCnt").textContent=!lab&&!big&&sSplit(SS.text).length?"("+sSplit(SS.text).length+")":"";
   $("sLcnt").textContent=lab&&B.n?"("+B.n+")":"";
 }
 function sToUI(){
   $("sTitle").value=SS.title;$("sText").value=SS.text;$("sCols").value=String(SS.cols);$("sFs").value=String(SS.fs);
   $("sOri").value=SS.ori;$("sDir").value=SS.dir;$("sGrid").checked=SS.grid;$("sNum").checked=SS.num;$("sTbc").checked=SS.tbc;$("sLhead").checked=SS.lhead;$("sTitleL").value=SS.title;
   $("sLtext").value=SS.lt;$("sLgrid").value=SS.lgrid;$("sLnum").checked=SS.lnum;$("sLborder").checked=SS.lborder;
+  $("sBtext").value=SS.bt;$("sBper").value=SS.bper;$("sBbc").checked=SS.bbc!==false;$("sBfix").checked=!!SS.bfix;$("sBfr").checked=!!SS.bfr;$("sBcp").value=SS.bcp||1;
   $("sRtext").value=SS.rt;$("sRtarget").value=SS.rtarget;$("sRgrid").value=SS.rgrid;$("sRw").value=SS.rw;$("sRh").value=SS.rh;$("sRfont").value=SS.rfont;$("sRbc").checked=SS.rbc;$("sRborder").checked=SS.rborder;
   const pv=SS.rw+","+SS.rh;$("sRpre").value=[...$("sRpre").options].some(o=>o.value===pv)?pv:"0";
 }
@@ -1865,12 +2020,13 @@ function sFromUI(src){
   SS.title=(src==="sTitleL")?$("sTitleL").value:$("sTitle").value;if(src==="sTitleL")$("sTitle").value=SS.title;else $("sTitleL").value=SS.title;SS.text=$("sText").value;SS.cols=+$("sCols").value;SS.fs=+$("sFs").value;
   SS.ori=$("sOri").value;SS.dir=$("sDir").value;SS.grid=$("sGrid").checked;SS.num=$("sNum").checked;SS.tbc=$("sTbc").checked;SS.lhead=$("sLhead").checked;
   SS.lt=$("sLtext").value;SS.lgrid=$("sLgrid").value;SS.lnum=$("sLnum").checked;SS.lborder=$("sLborder").checked;
+  SS.bt=$("sBtext").value;SS.bper=$("sBper").value;SS.bbc=$("sBbc").checked;SS.bfix=$("sBfix").checked;SS.bfr=$("sBfr").checked;SS.bcp=Math.max(1,Math.min(50,+$("sBcp").value||1));
   SS.rt=$("sRtext").value;SS.rtarget=$("sRtarget").value;SS.rgrid=$("sRgrid").value;SS.rfont=$("sRfont").value;SS.rbc=$("sRbc").checked;SS.rborder=$("sRborder").checked;
   SS.rw=Math.min(300,Math.max(15,+$("sRw").value||50));SS.rh=Math.min(300,Math.max(10,+$("sRh").value||30));sSave();
 }
 let sTm=null;
-["sTitle","sTitleL","sText","sLtext","sCols","sFs","sOri","sDir","sGrid","sNum","sTbc","sLgrid","sLnum","sLborder","sLhead","sRtext","sRtarget","sRgrid","sRw","sRh","sRfont","sRbc","sRborder"].forEach(id=>{
-  const txt=id==="sTitle"||id==="sTitleL"||id==="sText"||id==="sLtext"||id==="sRtext"||id==="sRw"||id==="sRh";
+["sBtext","sBper","sBbc","sBfix","sBfr","sBcp","sTitle","sTitleL","sText","sLtext","sCols","sFs","sOri","sDir","sGrid","sNum","sTbc","sLgrid","sLnum","sLborder","sLhead","sRtext","sRtarget","sRgrid","sRw","sRh","sRfont","sRbc","sRborder"].forEach(id=>{
+  const txt=id==="sBtext"||id==="sTitle"||id==="sTitleL"||id==="sText"||id==="sLtext"||id==="sRtext"||id==="sRw"||id==="sRh";
   $(id).addEventListener(txt?"input":"change",()=>{sFromUI(id);clearTimeout(sTm);sTm=setTimeout(sRender,txt?200:0);});
 });
 $("sRpre").onchange=()=>{const v=$("sRpre").value;if(v==="0")return;const [w,h]=v.split(",").map(Number);$("sRw").value=w;$("sRh").value=h;sFromUI();sRender();};
@@ -1881,6 +2037,16 @@ $("sRclr").onclick=()=>{if(!SS.rt)return;if(confirm("تمسح كل الرفوف�
 $("sRall").onclick=async()=>{const rows=await sGetRows(),locs=[...new Set(rows.map(r=>r.loc))].filter(Boolean).sort(natural);if(!locs.length){alert("المصدر ده فاضي. اختار جلسة محفوظة من القايمة اللي فوق.");return;}SS.rt=locs.join("\n");sSave();sToUI();sRender();};
 $("sModeS").onclick=()=>{SS.mode="sheet";sSave();sRender();};
 $("sModeL").onclick=()=>{SS.mode="labels";sSave();sRender();};
+$("sModeB").onclick=()=>{SS.mode="big";sSave();sToUI();sRender();};
+$("sBclr").onclick=()=>{if(!SS.bt)return;if(confirm("تمسح كل الأرقام والوصف؟")){SS.bt="";sSave();sToUI();sRender();}};
+/* أرقام قطع تويوتا (10 أو 12 خانة): حروف كبيرة وشرطة بعد كل 5 تلقائي لما تخرج من الخانة. أي نص تاني بيفضل زي ما هو */
+const sFixPart=s=>{const d=alnum(s);return /^[A-Za-z0-9-]{10,15}$/.test(s.trim())&&(d.length===10||d.length===12)?fmt(d,12):s;};
+const sFixLines=(id,field,big)=>$(id).addEventListener("blur",()=>{
+  if(big&&!SS.bfix)return;
+  const v=$(id).value.split("\n").map(l=>{if(big){const m=l.match(/^(\s*)([^|\t]*?)(\s*[|\t].*)?$/);return m?m[1]+sFixPart(m[2].trim())+(m[3]||""):l;}return sFixPart(l.trim());}).join("\n");
+  if(v!==$(id).value){$(id).value=v;sFromUI(id);sRender();}
+});
+sFixLines("sText","text");sFixLines("sLtext","lt");sFixLines("sBtext","bt",true);
 $("sModeR").onclick=()=>{SS.mode="shelf";sSave();sToUI();sRender();};
 $("sClr").onclick=()=>{if(!SS.title&&!SS.text)return;if(confirm("تمسح العنوان والأرقام؟")){SS.title="";SS.text="";sSave();sToUI();sRender();}};
 $("sLclr").onclick=()=>{if(!SS.lt)return;if(confirm("تمسح كل الأرقام؟")){SS.lt="";sSave();sToUI();sRender();}};
@@ -1929,6 +2095,7 @@ async function sPick(){
   const seen=new Set(),codes=[];
   (await sGetRows()).slice().reverse().forEach(r=>{if((v==="*"||r.loc===v)&&!seen.has(r.code)){seen.add(r.code);codes.push(r.code);}});
   if(SS.mode==="shelf"){const cur=sSplit(SS.rt),add=v==="*"?[...new Set((await sGetRows()).map(r=>r.loc))].filter(Boolean).sort(natural):[v];SS.rt=[...new Set(cur.concat(add))].join("\n");sSave();sToUI();sRender();$("sLoc").value="";return;}
+  if(SS.mode==="big"){if(!codes.length)return;SS.bt=(SS.bt?SS.bt.replace(/\s+$/,"")+"\n":"")+codes.join("\n");sSave();sToUI();sRender();$("sLoc").value="";return;}
   if(!codes.length)return;
   SS.lt=codes.join("\n");SS.text=codes.join("\n");SS.title=v==="*"?"":v;SS.mode="labels";
   sSave();sToUI();sRender();
@@ -1989,6 +2156,7 @@ function sCellText(v){if(v==null)return"";if(v instanceof Date)return v.toISOStr
 function sApplyRows(rows){
   const clean=rows.map(r=>r.map(x=>String(x).trim()).filter(Boolean));
   if(SS.mode==="shelf"){const all=[];clean.forEach(r=>all.push(...r));if(!all.length){alert("الملف فاضي");return;}SS.rt=all.join("\n");sSave();sToUI();sRender();return;}
+  if(SS.mode==="big"){const L=clean.filter(r=>r.length).map(r=>r.length>1?r[0]+" | "+r.slice(1).join(" "):r[0]);if(!L.length){alert("الملف فاضي");return;}SS.bt=L.join("\n");sSave();sToUI();sRender();return;}
   if(SS.mode==="labels"){
     let all=[];clean.forEach(r=>all.push(...r));
     if(all.length&&/^(code|location|loc|الكود|الرقم|المكان)$/i.test(all[0]))all=all.slice(1);
