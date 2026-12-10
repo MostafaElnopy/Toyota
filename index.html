@@ -58,7 +58,7 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 .srpage{overflow:hidden}.srpage .slb{justify-content:center}
 .slhd{display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;border-bottom:3px solid #000;margin-bottom:6px;overflow:hidden}
 #sPrintArea{display:none}
-@media print{body>*:not(#sPrintArea){display:none!important}body>#sPrintArea{display:block!important;margin:0;padding:0}body{background:#fff!important;max-width:none!important;padding:0!important;margin:0!important}#sPrintArea .spage{margin:0;break-after:page;page-break-after:always}#sPrintArea .spage:last-child{break-after:auto;page-break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{body>*:not(#sPrintArea):not(#sBigM){display:none!important}body>#sPrintArea{display:block!important;margin:0;padding:0}body{background:#fff!important;max-width:none!important;padding:0!important;margin:0!important}#sPrintArea .spage{margin:0;break-after:page;page-break-after:always}#sPrintArea .spage:last-child{break-after:auto;page-break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .sln{font-weight:900;line-height:1.1;white-space:nowrap;unicode-bidi:plaintext}.sempty{text-align:center;color:#8a94a3;font-size:18px;margin-top:80px}
 #pS textarea{resize:vertical}
 </style>
@@ -116,7 +116,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 })();
 </script>
 
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v8.4</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v8.5</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -344,6 +344,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
       <div class="row"><div><label for="sBper">في الورقة</label><select id="sBper"><option value="1">1 - ورقة A4 كاملة</option><option value="2">2 - نص ورقة لكل واحد</option></select></div></div>
       <label style="display:flex;gap:10px;align-items:center;font-size:17px;font-weight:bold;margin:10px 0"><input type="checkbox" id="sBbc" style="width:24px;height:24px;margin:0"> ☑️ حط الباركود تحت الرقم</label>
       <label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="sBper1" style="width:22px;height:22px;margin:0"> كل سطر = ورقة لوحده</label>
+      <label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="sBnum" style="width:22px;height:22px;margin:0"> 🔢 ترقيم النسخ (1/4) في الركن</label>
       <label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="sBfr" style="width:22px;height:22px;margin:0"> 🔲 إطار حوالين الورقة</label>
       <div class="row"><div><label for="sBcp">عدد النسخ من كل ورقة</label><input id="sBcp" type="number" inputmode="numeric" min="1" max="50" value="1"></div></div>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sBfix" style="width:auto;margin:0"> تنسيق أرقام تويوتا تلقائي (حروف كبيرة وشرطة بعد كل 5)</label>
@@ -418,7 +419,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <div class="row"><button class="b-green" id="syNow" type="button" hidden>🔄 زامن الآن</button><button class="b-white" id="syOff" type="button" hidden>فصل</button></div>
   <div class="hint">الجلسات (ترتيب/جرد) بتتزامن لوحدها بعد كل حفظ، وبتتدمج بين الأجهزة. الصور مش بتتزامن.</div>
 </div>
-<div class="foot">إصدار 8.4 - 10 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
+<div class="foot">إصدار 8.5 - 10 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -1879,7 +1880,7 @@ $("search").addEventListener("input",()=>{xShown.n=60;xSched("n");});
 $("jsearch").addEventListener("input",()=>{xShown.j=60;xSched("j");});
 
 /* ============ تبويب الأرقام: ورقة أرقام + ملصقات باركود (طباعة / إكسيل) ============ */
-const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,src:["n"],rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true,bt:"",bper:"1",bbc:true,bsz:"m",bfix:false,bfr:false,bcp:1,bper1:false};
+const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,src:["n"],rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true,bt:"",bper:"1",bbc:true,bsz:"m",bfix:false,bfr:false,bcp:1,bper1:false,bnum:false};
 try{Object.assign(SS,JSON.parse(localStorage.getItem("toyota_sheet_v1")||"{}"));}catch(e){}
 const sSave=()=>{try{localStorage.setItem("toyota_sheet_v1",JSON.stringify(SS));}catch(e){}};
 const SW=793,SH=1122,SPAD=40,SLPAD=30,SFONT='"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif';
@@ -1992,21 +1993,27 @@ const sBigItems=()=>{
     if(!cur){cur={num:l,desc:[]};if(SS.bper1)push();}else cur.desc.push(l);
   });
   push();
-  return out.flatMap(x=>Array.from({length:Math.max(1,Math.min(50,+SS.bcp||1))},()=>x));
+  const cp=Math.max(1,Math.min(50,+SS.bcp||1));return out.flatMap(x=>Array.from({length:cp},(_,i)=>Object.assign({},x,{ci:i+1,cn:cp})));
 };
+function sBigM(){let m=document.getElementById("sBigM");if(!m){m=document.createElement("div");m.id="sBigM";m.style.cssText="position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none;direction:rtl";document.body.appendChild(m);}m.hidden=false;m.removeAttribute("hidden");m.style.setProperty("display","block","important");return m;}
+const sBigFam=()=>SFONT.replace(/"/g,"'");
 function sBigFitW(txt,w,maxFs){
-  const m=$("sMeasure");m.style.width="auto";
-  for(let fs=Math.floor(maxFs);fs>=14;fs-=2){m.innerHTML='<span style="display:inline-block;white-space:nowrap;font-weight:900;font-size:'+fs+'px;line-height:1.1;font-family:'+SFONT.replace(/"/g,"'")+'">'+esc(txt)+'</span>';if(m.firstChild.getBoundingClientRect().width<=w)return fs;}
+  const m=sBigM();m.style.width="auto";
+  for(let fs=Math.floor(maxFs);fs>=14;fs-=2){m.innerHTML='<span style="display:inline-block;white-space:nowrap;font-weight:900;font-size:'+fs+'px;line-height:1.1;font-family:'+sBigFam()+'">'+esc(txt)+'</span>';const ww=m.firstChild.getBoundingClientRect().width;if(ww>0&&ww<=w)return fs;}
   return 14;
 }
+/* بيصغّر الخط لحد ما الوصف كله يدخل في المساحة، ومن غير ما أي كلمة تتقطع نص نص */
 function sBigFit(txt,w,maxH,maxFs,minFs){
-  const m=$("sMeasure");m.style.width=w+"px";
-  for(let fs=maxFs;fs>=minFs;fs-=4){m.innerHTML='<div style="font-size:'+fs+'px;line-height:1.25;font-weight:800;text-align:center;word-break:break-word;white-space:pre-line;font-family:'+SFONT.replace(/"/g,"'")+'">'+esc(txt)+'</div>';if(m.firstChild.offsetHeight<=maxH)return fs;}
+  const m=sBigM();m.style.width=w+"px";
+  for(let fs=Math.floor(maxFs);fs>=minFs;fs=Math.floor(fs*.94)-1){
+    m.innerHTML='<div style="width:'+w+'px;font-size:'+fs+'px;line-height:1.25;font-weight:800;text-align:center;overflow-wrap:normal;word-break:normal;white-space:pre-line;font-family:'+sBigFam()+'">'+esc(txt)+'</div>';
+    const e=m.firstChild;if(e.scrollHeight<=maxH&&e.scrollWidth<=w+1)return fs;
+  }
   return minFs;
 }
 function sBigPage(items,W,H,per){
   const pad=Math.round(Math.min(W,H)*.03),cw=W-pad*2-(SS.bfr?24:0),sh=(H-pad*2)/per;
-  let h='<div class="spage" dir="ltr" style="width:'+W+'px;height:'+H+'px;padding:'+pad+'px">';
+  let h='<div class="spage" dir="ltr" style="width:'+W+'px;height:'+H+'px;padding:'+pad+'px;position:relative">';
   items.forEach((x,i)=>{
     const inner=sh-(SS.bfr?24:0),gap=Math.round(inner*.025),hasD=!!x.desc;
     const bc=x.num&&SS.bbc&&/^[\x20-\x7E]+$/.test(x.num);
@@ -2014,10 +2021,11 @@ function sBigPage(items,W,H,per){
     const nMax=inner*(hasD?.27:.55),nfs=x.num?sBigFitW(x.num,cw*.97,nMax/1.1):0,nH=Math.round(nfs*1.1);
     const dH=Math.max(40,inner-nH-bcH-gap*(hasD?3:2)-(per>1?6:0));
     const dfs=hasD?sBigFit(x.desc,cw,dH,per===1?420:240,18):0;
-    h+='<div style="height:'+sh+'px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:'+gap+'px;text-align:center;overflow:hidden;'+(SS.bfr?'border:10px solid #000;border-radius:18px;padding:6px;':'')+(per>1&&i<per-1&&!SS.bfr?'border-bottom:2px dashed #999;':'')+'">'+
+    h+='<div style="height:'+sh+'px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:'+gap+'px;text-align:center;overflow:hidden;position:relative;'+(SS.bfr?'border:10px solid #000;border-radius:18px;padding:6px;':'')+(per>1&&i<per-1&&!SS.bfr?'border-bottom:2px dashed #999;':'')+'">'+
       (x.num?'<div class="sln" style="font-size:'+nfs+'px;line-height:1.1;flex:none">'+esc(x.num)+'</div>':'')+
       (bcH?'<div style="width:100%;flex:none">'+sBc(x.num,bcH)+'</div>':'')+
-      (hasD?'<div style="flex:1;width:100%;display:flex;align-items:center;justify-content:center"><div style="font-size:'+dfs+'px;line-height:1.25;font-weight:800;word-break:break-word;white-space:pre-line;width:100%">'+esc(x.desc)+'</div></div>':'')+'</div>';
+      (SS.bnum&&x.cn>1?'<div style="position:absolute;top:8px;left:12px;font-size:'+Math.round(inner*.03)+'px;font-weight:bold;color:#444">'+x.ci+'/'+x.cn+'</div>':'')+
+      (hasD?'<div style="flex:1;width:100%;display:flex;align-items:center;justify-content:center"><div style="font-size:'+dfs+'px;line-height:1.25;font-weight:800;overflow-wrap:normal;word-break:normal;white-space:pre-line;width:100%">'+esc(x.desc)+'</div></div>':'')+'</div>';
   });
   return h+'</div>';
 }
@@ -2052,7 +2060,7 @@ function sToUI(){
   $("sTitle").value=SS.title;$("sText").value=SS.text;$("sCols").value=String(SS.cols);$("sFs").value=String(SS.fs);
   $("sOri").value=SS.ori;$("sDir").value=SS.dir;$("sGrid").checked=SS.grid;$("sNum").checked=SS.num;$("sTbc").checked=SS.tbc;$("sLhead").checked=SS.lhead;$("sTitleL").value=SS.title;
   $("sLtext").value=SS.lt;$("sLgrid").value=SS.lgrid;$("sLnum").checked=SS.lnum;$("sLborder").checked=SS.lborder;
-  $("sBtext").value=SS.bt;$("sBper").value=SS.bper;$("sBbc").checked=SS.bbc!==false;$("sBfix").checked=!!SS.bfix;$("sBfr").checked=!!SS.bfr;$("sBper1").checked=!!SS.bper1;$("sBcp").value=SS.bcp||1;
+  $("sBtext").value=SS.bt;$("sBper").value=SS.bper;$("sBbc").checked=SS.bbc!==false;$("sBfix").checked=!!SS.bfix;$("sBfr").checked=!!SS.bfr;$("sBper1").checked=!!SS.bper1;$("sBnum").checked=!!SS.bnum;$("sBcp").value=SS.bcp||1;
   $("sRtext").value=SS.rt;$("sRtarget").value=SS.rtarget;$("sRgrid").value=SS.rgrid;$("sRw").value=SS.rw;$("sRh").value=SS.rh;$("sRfont").value=SS.rfont;$("sRbc").checked=SS.rbc;$("sRborder").checked=SS.rborder;
   const pv=SS.rw+","+SS.rh;$("sRpre").value=[...$("sRpre").options].some(o=>o.value===pv)?pv:"0";
 }
@@ -2060,12 +2068,12 @@ function sFromUI(src){
   SS.title=(src==="sTitleL")?$("sTitleL").value:$("sTitle").value;if(src==="sTitleL")$("sTitle").value=SS.title;else $("sTitleL").value=SS.title;SS.text=$("sText").value;SS.cols=+$("sCols").value;SS.fs=+$("sFs").value;
   SS.ori=$("sOri").value;SS.dir=$("sDir").value;SS.grid=$("sGrid").checked;SS.num=$("sNum").checked;SS.tbc=$("sTbc").checked;SS.lhead=$("sLhead").checked;
   SS.lt=$("sLtext").value;SS.lgrid=$("sLgrid").value;SS.lnum=$("sLnum").checked;SS.lborder=$("sLborder").checked;
-  SS.bt=$("sBtext").value;SS.bper=$("sBper").value;SS.bbc=$("sBbc").checked;SS.bfix=$("sBfix").checked;SS.bfr=$("sBfr").checked;SS.bper1=$("sBper1").checked;SS.bcp=Math.max(1,Math.min(50,+$("sBcp").value||1));
+  SS.bt=$("sBtext").value;SS.bper=$("sBper").value;SS.bbc=$("sBbc").checked;SS.bfix=$("sBfix").checked;SS.bfr=$("sBfr").checked;SS.bper1=$("sBper1").checked;SS.bnum=$("sBnum").checked;SS.bcp=Math.max(1,Math.min(50,+$("sBcp").value||1));
   SS.rt=$("sRtext").value;SS.rtarget=$("sRtarget").value;SS.rgrid=$("sRgrid").value;SS.rfont=$("sRfont").value;SS.rbc=$("sRbc").checked;SS.rborder=$("sRborder").checked;
   SS.rw=Math.min(300,Math.max(15,+$("sRw").value||50));SS.rh=Math.min(300,Math.max(10,+$("sRh").value||30));sSave();
 }
 let sTm=null;
-["sBtext","sBper","sBbc","sBfix","sBfr","sBper1","sBcp","sTitle","sTitleL","sText","sLtext","sCols","sFs","sOri","sDir","sGrid","sNum","sTbc","sLgrid","sLnum","sLborder","sLhead","sRtext","sRtarget","sRgrid","sRw","sRh","sRfont","sRbc","sRborder"].forEach(id=>{
+["sBtext","sBper","sBbc","sBfix","sBfr","sBper1","sBnum","sBcp","sTitle","sTitleL","sText","sLtext","sCols","sFs","sOri","sDir","sGrid","sNum","sTbc","sLgrid","sLnum","sLborder","sLhead","sRtext","sRtarget","sRgrid","sRw","sRh","sRfont","sRbc","sRborder"].forEach(id=>{
   const txt=id==="sBtext"||id==="sTitle"||id==="sTitleL"||id==="sText"||id==="sLtext"||id==="sRtext"||id==="sRw"||id==="sRh";
   $(id).addEventListener(txt?"input":"change",()=>{sFromUI(id);clearTimeout(sTm);sTm=setTimeout(sRender,txt?200:0);});
 });
@@ -2077,6 +2085,7 @@ $("sRclr").onclick=()=>{if(!SS.rt)return;if(confirm("تمسح كل الرفوف�
 $("sRall").onclick=async()=>{const rows=await sGetRows(),locs=[...new Set(rows.map(r=>r.loc))].filter(Boolean).sort(natural);if(!locs.length){alert("المصدر ده فاضي. اختار جلسة محفوظة من القايمة اللي فوق.");return;}SS.rt=locs.join("\n");sSave();sToUI();sRender();};
 $("sModeS").onclick=()=>{SS.mode="sheet";sSave();sRender();};
 $("sModeL").onclick=()=>{SS.mode="labels";sSave();sRender();};
+try{document.fonts&&document.fonts.ready.then(()=>{if(SS.mode==="big"&&typeof sRender==="function")sRender();});}catch(e){}
 $("sModeB").onclick=()=>{SS.mode="big";sSave();sToUI();sRender();};
 $("sBclr").onclick=()=>{if(!SS.bt)return;if(confirm("تمسح كل الأرقام والوصف؟")){SS.bt="";sSave();sToUI();sRender();}};
 /* أرقام قطع تويوتا (10 أو 12 خانة): حروف كبيرة وشرطة بعد كل 5 تلقائي لما تخرج من الخانة. أي نص تاني بيفضل زي ما هو */
