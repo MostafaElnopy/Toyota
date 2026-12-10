@@ -116,7 +116,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 })();
 </script>
 
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v8.0</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v8.1</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -338,10 +338,11 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
     </div>
     <div id="sBigCtl" hidden>
       <label for="sBtext">الأرقام والوصف <small id="sBcnt"></small></label>
-      <textarea id="sBtext" rows="7" placeholder="كل ورقة في سطر: الرقم | الوصف&#10;مثال:&#10;04152-YZZA1 | زيت محرك 5W-30 - كرتونة 12 علبة&#10;أو رقم في سطر والوصف في اللي بعده، وسطر فاضي بين كل ورقة" style="width:100%;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:16px;font-family:inherit;direction:ltr"></textarea>
-      <div class="hint">الرقم بيطلع ضخم فوق، والوصف تحته بخط كبير. بتقبل أي رقم أو نص (حتى الناقص) وبتتطبع زي ما كتبته.</div>
+      <textarea id="sBtext" rows="7" placeholder="السطر الأول = الرقم، وأي سطور بعده بتفضل في نفس الورقة&#10;مثال:&#10;04465-60340&#10;طقم فحمات أمامي&#10;تويوتا كامري&#10;&#10;(سطر فاضي = ورقة جديدة)&#10;أو اكتب: الرقم | الوصف" style="width:100%;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:16px;font-family:inherit;direction:ltr"></textarea>
+      <div class="hint">السطر الأول رقم والباقي وصف في نفس الورقة. <b>سطر فاضي</b> أو <b>الرقم | الوصف</b> يبدأ ورقة جديدة، أو علّم «كل سطر = ورقة». بتقبل أي رقم أو نص (حتى الناقص) وبتتطبع زي ما كتبته.</div>
       <div class="row"><div><label for="sBper">في الورقة</label><select id="sBper"><option value="1">1 - ورقة A4 كاملة</option><option value="2">2 - نص ورقة لكل واحد</option></select></div></div>
       <label style="display:flex;gap:10px;align-items:center;font-size:17px;font-weight:bold;margin:10px 0"><input type="checkbox" id="sBbc" style="width:24px;height:24px;margin:0"> ☑️ حط الباركود تحت الرقم</label>
+      <label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="sBper1" style="width:22px;height:22px;margin:0"> كل سطر = ورقة لوحده</label>
       <label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="sBfr" style="width:22px;height:22px;margin:0"> 🔲 إطار حوالين الورقة</label>
       <div class="row"><div><label for="sBcp">عدد النسخ من كل ورقة</label><input id="sBcp" type="number" inputmode="numeric" min="1" max="50" value="1"></div></div>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sBfix" style="width:auto;margin:0"> تنسيق أرقام تويوتا تلقائي (حروف كبيرة وشرطة بعد كل 5)</label>
@@ -410,7 +411,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <div class="row"><button class="b-green" id="syNow" type="button" hidden>🔄 زامن الآن</button><button class="b-white" id="syOff" type="button" hidden>فصل</button></div>
   <div class="hint">الجلسات (ترتيب/جرد) بتتزامن لوحدها بعد كل حفظ، وبتتدمج بين الأجهزة. الصور مش بتتزامن.</div>
 </div>
-<div class="foot">إصدار 8.0 - 10 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
+<div class="foot">إصدار 8.1 - 10 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -1848,7 +1849,7 @@ $("search").addEventListener("input",()=>{xShown.n=60;xSched("n");});
 $("jsearch").addEventListener("input",()=>{xShown.j=60;xSched("j");});
 
 /* ============ تبويب الأرقام: ورقة أرقام + ملصقات باركود (طباعة / إكسيل) ============ */
-const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,src:["n"],rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true,bt:"",bper:"1",bbc:true,bsz:"m",bfix:false,bfr:false,bcp:1};
+const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,src:["n"],rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true,bt:"",bper:"1",bbc:true,bsz:"m",bfix:false,bfr:false,bcp:1,bper1:false};
 try{Object.assign(SS,JSON.parse(localStorage.getItem("toyota_sheet_v1")||"{}"));}catch(e){}
 const sSave=()=>{try{localStorage.setItem("toyota_sheet_v1",JSON.stringify(SS));}catch(e){}};
 const SW=793,SH=1122,SPAD=40,SLPAD=30,SFONT='"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif';
@@ -1949,19 +1950,28 @@ function sLabPageHTML(pg,idx,total,L){
   return h+'</div>';
 }
 const sBigItems=()=>{
-  const t=SS.bt.replace(/\r/g,"").trim();if(!t)return[];
-  const blocks=/\n\s*\n/.test(t)?t.split(/\n\s*\n/):t.split("\n");
-  return blocks.map(b=>{
-    const ls=b.split("\n").map(x=>x.trim()).filter(Boolean);if(!ls.length)return null;
-    let num,desc;
-    const m=ls[0].match(/^(.*?)\s*[|\t]\s*(.*)$/);
-    if(m){num=m[1];desc=[m[2]].concat(ls.slice(1)).join(" ");}else{num=ls[0];desc=ls.slice(1).join(" ");}
-    return{num:num.trim(),desc:desc.trim()};
-  }).filter(x=>x&&(x.num||x.desc)).flatMap(x=>Array.from({length:Math.max(1,Math.min(50,+SS.bcp||1))},()=>x));
+  const t=SS.bt.replace(/\r/g,"");if(!t.trim())return[];
+  const out=[];let cur=null;
+  const push=()=>{if(cur&&(cur.num||cur.desc.length)){out.push({num:cur.num.trim(),desc:cur.desc.join("\n").trim()});}cur=null;};
+  t.split("\n").forEach(raw=>{
+    const l=raw.trim();
+    if(!l){if(!SS.bper1)push();return;}
+    if(SS.bper1){push();}
+    const m=l.match(/^(.*?)\s*[|\t]\s*(.*)$/);
+    if(m){push();cur={num:m[1],desc:m[2]?[m[2]]:[]};if(SS.bper1){push();}return;}
+    if(!cur){cur={num:l,desc:[]};if(SS.bper1)push();}else cur.desc.push(l);
+  });
+  push();
+  return out.flatMap(x=>Array.from({length:Math.max(1,Math.min(50,+SS.bcp||1))},()=>x));
 };
+function sBigFitW(txt,w,maxFs){
+  const m=$("sMeasure");m.style.width="auto";
+  for(let fs=Math.floor(maxFs);fs>=14;fs-=2){m.innerHTML='<span style="display:inline-block;white-space:nowrap;font-weight:900;font-size:'+fs+'px;line-height:1.1;font-family:'+SFONT.replace(/"/g,"'")+'">'+esc(txt)+'</span>';if(m.firstChild.getBoundingClientRect().width<=w)return fs;}
+  return 14;
+}
 function sBigFit(txt,w,maxH,maxFs,minFs){
   const m=$("sMeasure");m.style.width=w+"px";
-  for(let fs=maxFs;fs>=minFs;fs-=4){m.innerHTML='<div style="font-size:'+fs+'px;line-height:1.25;font-weight:800;text-align:center;word-break:break-word;font-family:'+SFONT+'">'+esc(txt)+'</div>';if(m.firstChild.offsetHeight<=maxH)return fs;}
+  for(let fs=maxFs;fs>=minFs;fs-=4){m.innerHTML='<div style="font-size:'+fs+'px;line-height:1.25;font-weight:800;text-align:center;word-break:break-word;white-space:pre-line;font-family:'+SFONT.replace(/"/g,"'")+'">'+esc(txt)+'</div>';if(m.firstChild.offsetHeight<=maxH)return fs;}
   return minFs;
 }
 function sBigPage(items,W,H,per){
@@ -1971,13 +1981,13 @@ function sBigPage(items,W,H,per){
     const inner=sh-(SS.bfr?24:0),gap=Math.round(inner*.025),hasD=!!x.desc;
     const bc=x.num&&SS.bbc&&/^[\x20-\x7E]+$/.test(x.num);
     const bcH=bc?Math.round(inner*(hasD?.17:.3)):0;
-    const nMax=inner*(hasD?.27:.55),nfs=x.num?Math.floor(Math.max(24,Math.min(cw*.97/Math.max(.5,sEm(x.num)),nMax/1.1))):0,nH=Math.round(nfs*1.1);
+    const nMax=inner*(hasD?.27:.55),nfs=x.num?sBigFitW(x.num,cw*.97,nMax/1.1):0,nH=Math.round(nfs*1.1);
     const dH=Math.max(40,inner-nH-bcH-gap*(hasD?3:2)-(per>1?6:0));
     const dfs=hasD?sBigFit(x.desc,cw,dH,per===1?420:240,18):0;
     h+='<div style="height:'+sh+'px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:'+gap+'px;text-align:center;overflow:hidden;'+(SS.bfr?'border:10px solid #000;border-radius:18px;padding:6px;':'')+(per>1&&i<per-1&&!SS.bfr?'border-bottom:2px dashed #999;':'')+'">'+
       (x.num?'<div class="sln" style="font-size:'+nfs+'px;line-height:1.1;flex:none">'+esc(x.num)+'</div>':'')+
       (bcH?'<div style="width:100%;flex:none">'+sBc(x.num,bcH)+'</div>':'')+
-      (hasD?'<div style="flex:1;width:100%;display:flex;align-items:center;justify-content:center"><div style="font-size:'+dfs+'px;line-height:1.25;font-weight:800;word-break:break-word;width:100%">'+esc(x.desc)+'</div></div>':'')+'</div>';
+      (hasD?'<div style="flex:1;width:100%;display:flex;align-items:center;justify-content:center"><div style="font-size:'+dfs+'px;line-height:1.25;font-weight:800;word-break:break-word;white-space:pre-line;width:100%">'+esc(x.desc)+'</div></div>':'')+'</div>';
   });
   return h+'</div>';
 }
@@ -2012,7 +2022,7 @@ function sToUI(){
   $("sTitle").value=SS.title;$("sText").value=SS.text;$("sCols").value=String(SS.cols);$("sFs").value=String(SS.fs);
   $("sOri").value=SS.ori;$("sDir").value=SS.dir;$("sGrid").checked=SS.grid;$("sNum").checked=SS.num;$("sTbc").checked=SS.tbc;$("sLhead").checked=SS.lhead;$("sTitleL").value=SS.title;
   $("sLtext").value=SS.lt;$("sLgrid").value=SS.lgrid;$("sLnum").checked=SS.lnum;$("sLborder").checked=SS.lborder;
-  $("sBtext").value=SS.bt;$("sBper").value=SS.bper;$("sBbc").checked=SS.bbc!==false;$("sBfix").checked=!!SS.bfix;$("sBfr").checked=!!SS.bfr;$("sBcp").value=SS.bcp||1;
+  $("sBtext").value=SS.bt;$("sBper").value=SS.bper;$("sBbc").checked=SS.bbc!==false;$("sBfix").checked=!!SS.bfix;$("sBfr").checked=!!SS.bfr;$("sBper1").checked=!!SS.bper1;$("sBcp").value=SS.bcp||1;
   $("sRtext").value=SS.rt;$("sRtarget").value=SS.rtarget;$("sRgrid").value=SS.rgrid;$("sRw").value=SS.rw;$("sRh").value=SS.rh;$("sRfont").value=SS.rfont;$("sRbc").checked=SS.rbc;$("sRborder").checked=SS.rborder;
   const pv=SS.rw+","+SS.rh;$("sRpre").value=[...$("sRpre").options].some(o=>o.value===pv)?pv:"0";
 }
@@ -2020,12 +2030,12 @@ function sFromUI(src){
   SS.title=(src==="sTitleL")?$("sTitleL").value:$("sTitle").value;if(src==="sTitleL")$("sTitle").value=SS.title;else $("sTitleL").value=SS.title;SS.text=$("sText").value;SS.cols=+$("sCols").value;SS.fs=+$("sFs").value;
   SS.ori=$("sOri").value;SS.dir=$("sDir").value;SS.grid=$("sGrid").checked;SS.num=$("sNum").checked;SS.tbc=$("sTbc").checked;SS.lhead=$("sLhead").checked;
   SS.lt=$("sLtext").value;SS.lgrid=$("sLgrid").value;SS.lnum=$("sLnum").checked;SS.lborder=$("sLborder").checked;
-  SS.bt=$("sBtext").value;SS.bper=$("sBper").value;SS.bbc=$("sBbc").checked;SS.bfix=$("sBfix").checked;SS.bfr=$("sBfr").checked;SS.bcp=Math.max(1,Math.min(50,+$("sBcp").value||1));
+  SS.bt=$("sBtext").value;SS.bper=$("sBper").value;SS.bbc=$("sBbc").checked;SS.bfix=$("sBfix").checked;SS.bfr=$("sBfr").checked;SS.bper1=$("sBper1").checked;SS.bcp=Math.max(1,Math.min(50,+$("sBcp").value||1));
   SS.rt=$("sRtext").value;SS.rtarget=$("sRtarget").value;SS.rgrid=$("sRgrid").value;SS.rfont=$("sRfont").value;SS.rbc=$("sRbc").checked;SS.rborder=$("sRborder").checked;
   SS.rw=Math.min(300,Math.max(15,+$("sRw").value||50));SS.rh=Math.min(300,Math.max(10,+$("sRh").value||30));sSave();
 }
 let sTm=null;
-["sBtext","sBper","sBbc","sBfix","sBfr","sBcp","sTitle","sTitleL","sText","sLtext","sCols","sFs","sOri","sDir","sGrid","sNum","sTbc","sLgrid","sLnum","sLborder","sLhead","sRtext","sRtarget","sRgrid","sRw","sRh","sRfont","sRbc","sRborder"].forEach(id=>{
+["sBtext","sBper","sBbc","sBfix","sBfr","sBper1","sBcp","sTitle","sTitleL","sText","sLtext","sCols","sFs","sOri","sDir","sGrid","sNum","sTbc","sLgrid","sLnum","sLborder","sLhead","sRtext","sRtarget","sRgrid","sRw","sRh","sRfont","sRbc","sRborder"].forEach(id=>{
   const txt=id==="sBtext"||id==="sTitle"||id==="sTitleL"||id==="sText"||id==="sLtext"||id==="sRtext"||id==="sRw"||id==="sRh";
   $(id).addEventListener(txt?"input":"change",()=>{sFromUI(id);clearTimeout(sTm);sTm=setTimeout(sRender,txt?200:0);});
 });
@@ -2102,7 +2112,7 @@ async function sPick(){
 }
 $("sLoc").onchange=sPick;
 /* طباعة / حفظ PDF */
-const sCss='@page{size:A4 '+'ORI'+';margin:0}*{box-sizing:border-box}body{margin:0;background:#ddd}.bar{padding:10px;text-align:center;background:#111;color:#fff;position:sticky;top:0;z-index:5}.bar button{padding:12px 22px;font-size:16px;font-weight:bold;border:0;border-radius:8px;background:#1d6fe0;color:#fff}.spage{background:#fff;padding:40px;position:relative;overflow:hidden;color:#000;margin:0 auto 12px;font-family:'+SFONT+';break-after:page}.slpage{padding:30px}.sttl{font-weight:900;line-height:1.2;text-align:center;padding-bottom:14px;border-bottom:5px solid #000;margin-bottom:22px;word-break:break-word}.scont{height:28px;margin-bottom:14px;font-weight:800;font-size:16px;border-bottom:2px solid #000;color:#333;overflow:hidden;white-space:nowrap}.sgr{display:grid}.scl{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;padding:0 8px;overflow:hidden;border:1.5px solid #000;margin-inline-end:-1.5px;margin-block-end:-1.5px}.scl span{unicode-bidi:plaintext;white-space:nowrap;line-height:1.15}.scl i{position:absolute;top:2px;inset-inline-start:5px;font-style:normal;font-size:max(9px,.36em);font-weight:600;color:#6b7686}.snog .scl{border-color:transparent}.spn{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:#666}.slgr{display:grid}.slb{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;padding:6px 8px;overflow:hidden;border:1px dashed #666;margin-inline-end:-1px;margin-block-end:-1px;text-align:center}.slb.snb{border-color:transparent}.sln{font-weight:900;line-height:1.1;white-space:nowrap;unicode-bidi:plaintext}.sempty{display:none}@media print{body{background:#fff}.bar{display:none}.spage{margin:0;break-after:page}.spage:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+const sCss='@page{size:A4 '+'ORI'+';margin:0}*{box-sizing:border-box}body{margin:0;background:#ddd}.bar{padding:10px;text-align:center;background:#111;color:#fff;position:sticky;top:0;z-index:5}.bar button{padding:12px 22px;font-size:16px;font-weight:bold;border:0;border-radius:8px;background:#1d6fe0;color:#fff}.spage{background:#fff;padding:40px;position:relative;overflow:hidden;color:#000;margin:0 auto 12px;font-family:'+SFONT.replace(/"/g,"'")+';break-after:page}.slpage{padding:30px}.sttl{font-weight:900;line-height:1.2;text-align:center;padding-bottom:14px;border-bottom:5px solid #000;margin-bottom:22px;word-break:break-word}.scont{height:28px;margin-bottom:14px;font-weight:800;font-size:16px;border-bottom:2px solid #000;color:#333;overflow:hidden;white-space:nowrap}.sgr{display:grid}.scl{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;padding:0 8px;overflow:hidden;border:1.5px solid #000;margin-inline-end:-1.5px;margin-block-end:-1.5px}.scl span{unicode-bidi:plaintext;white-space:nowrap;line-height:1.15}.scl i{position:absolute;top:2px;inset-inline-start:5px;font-style:normal;font-size:max(9px,.36em);font-weight:600;color:#6b7686}.snog .scl{border-color:transparent}.spn{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:#666}.slgr{display:grid}.slb{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;padding:6px 8px;overflow:hidden;border:1px dashed #666;margin-inline-end:-1px;margin-block-end:-1px;text-align:center}.slb.snb{border-color:transparent}.sln{font-weight:900;line-height:1.1;white-space:nowrap;unicode-bidi:plaintext}.sempty{display:none}@media print{body{background:#fff}.bar{display:none}.spage{margin:0;break-after:page}.spage:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
 $("sPrint").onclick=()=>{
   const B=sBuild();if(!B.n){alert("اكتب الأرقام الأول");return;}
   let pa=$("sPrintArea");if(!pa){pa=document.createElement("div");pa.id="sPrintArea";document.body.appendChild(pa);}
