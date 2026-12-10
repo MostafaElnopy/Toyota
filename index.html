@@ -116,7 +116,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 })();
 </script>
 
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v8.3</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v8.4</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -418,7 +418,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <div class="row"><button class="b-green" id="syNow" type="button" hidden>🔄 زامن الآن</button><button class="b-white" id="syOff" type="button" hidden>فصل</button></div>
   <div class="hint">الجلسات (ترتيب/جرد) بتتزامن لوحدها بعد كل حفظ، وبتتدمج بين الأجهزة. الصور مش بتتزامن.</div>
 </div>
-<div class="foot">إصدار 8.3 - 10 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
+<div class="foot">إصدار 8.4 - 10 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -1242,8 +1242,10 @@ $("jAdd").onclick=()=>{
   autoBackupBump();renderJ();scanBeep();msg((n>12?"⚠️ "+n+" خانة (أكتر من 12) - راجعه · ":"")+"✅ جرد: "+code+" × "+q+" في "+loc+" - وجّه على اللي بعده","ok");
   (async()=>{try{
     const w=items.filter(r=>alnum(r.code)===alnum(code)).map(r=>({loc:r.loc,from:"الترتيب الحالي"})).concat(await histLookup(code));
-    if(w.length)msg((n>12?"⚠️ "+n+" خانة (أكتر من 12) - راجعه · ":"")+"✅ جرد: "+code+" × "+q+" في "+loc+" · 📦 مرتّبة على: "+whereTxt(w),"ok");
-    else msg((n>12?"⚠️ "+n+" خانة (أكتر من 12) - راجعه · ":"")+"✅ جرد: "+code+" × "+q+" في "+loc+" · ⚠️ مش لاقيها في الترتيب","warn");
+    const oth=[...new Set((await allRows("j")).filter(r=>alnum(r.code)===alnum(code)&&String(r.loc||"").trim().toUpperCase()!==String(loc).trim().toUpperCase()).map(r=>r.loc))],ot=oth.length?" · 🔁 اتجردت كمان في: "+oth.slice(0,3).join("، ")+(oth.length>3?" ...":""):"";
+    const pre=(n>12?"⚠️ "+n+" خانة (أكتر من 12) - راجعه · ":"")+"✅ جرد: "+code+" × "+q+" في "+loc;
+    if(w.length)msg(pre+" · 📦 مرتّبة على: "+whereTxt(w)+ot,oth.length?"warn":"ok");
+    else msg(pre+" · ⚠️ مش لاقيها في الترتيب"+ot,"warn");
   }catch(e){}})();
 };
 $("jtb").addEventListener("click",e=>{
@@ -2236,6 +2238,35 @@ $("sFile").addEventListener("change",async e=>{
   $("jloc").value=jlocSaved!==null?jlocSaved:$("loc").value;try{localStorage.setItem("toyota_jloc",$("jloc").value);}catch(e){}
   let t0="n";try{t0=new URLSearchParams(location.search).get("tab")||localStorage.getItem("toyota_tab")||"n";}catch(e){}
   setTab(t0==="j"?"j":"n");
+})();
+</script>
+<script>
+/* ===== شريط التحديث + مؤشر النت ===== */
+(function(){
+  var sw="serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1");
+  function mk(id,css){var d=document.createElement("div");d.id=id;d.style.cssText=css;document.body.appendChild(d);return d}
+  function bar(){
+    if(document.getElementById("updBar"))return;
+    var d=mk("updBar","position:fixed;left:8px;right:8px;bottom:8px;z-index:2147482000;background:#16a34a;color:#fff;border-radius:12px;padding:12px;font:bold 15px Tahoma,Arial,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;direction:rtl;box-shadow:0 4px 14px rgba(0,0,0,.3)");
+    d.innerHTML='<span>🔄 في تحديث جديد جاهز</span><button style="background:#fff;color:#16a34a;border:0;border-radius:8px;padding:8px 14px;font:bold 14px Tahoma,Arial,sans-serif">تحديث الآن</button>';
+    d.querySelector("button").onclick=function(){location.reload()};
+  }
+  if(sw){
+    var had=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange",function(){if(had)bar();had=true});
+    window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(reg){
+      var up=function(){try{reg.update().catch(function(){})}catch(e){}};
+      setInterval(up,30*60*1000);document.addEventListener("visibilitychange",function(){if(!document.hidden)up()});
+    }).catch(function(){})});
+  }
+  var pill=null,t=null;
+  function net(){
+    if(!pill)pill=mk("netPill","position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:2147482000;border-radius:20px;padding:5px 14px;font:bold 13px Tahoma,Arial,sans-serif;direction:rtl;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)");
+    clearTimeout(t);
+    if(navigator.onLine===false){pill.style.display="block";pill.style.background="#dc2626";pill.style.color="#fff";pill.textContent="🔴 بدون نت - الشغل بيتحفظ على الجهاز"}
+    else if(pill.style.display==="block"){pill.style.background="#16a34a";pill.textContent="🟢 رجع النت";t=setTimeout(function(){pill.style.display="none"},2500)}
+  }
+  window.addEventListener("online",net);window.addEventListener("offline",net);if(navigator.onLine===false)net();
 })();
 </script>
 </body>
