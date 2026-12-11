@@ -65,11 +65,21 @@ body[data-t="s"]>*:not(h1):not(.tabs):not(#pS):not(#sPrintArea):not(script){disp
 body.dark{background:#111827;color:#e5e7eb}body.dark .card{background:#1f2937;border-color:#374151}body.dark label,body.dark .hint{color:#9ca3af}body.dark select,body.dark input,body.dark textarea{background:#111827;color:#e5e7eb;border-color:#4b5563}body.dark table,body.dark td,body.dark th{color:#e5e7eb;border-color:#374151}body.dark tr:nth-child(even){background:#1b2433}body.dark .b-white{background:#1f2937}
 .spage,.spage *{color-scheme:light}body.dark .spage{background:#fff;color:#000}
 body[data-t="m"] h1{background:#0f766e}body[data-t="m"] .tabs button#tM.on{background:#0f766e;border-color:#0f766e;color:#fff}
-body[data-t="m"]>*:not(h1):not(.tabs):not(#pM):not(#remBar):not(#undoBar):not(#netPill):not(#updBar):not(script){display:none!important}
+body[data-t="m"]>*:not(h1):not(.tabs):not(#pM):not(#remBar):not(#undoBar):not(#netPill):not(#updBar):not(#toTop):not(script){display:none!important}
 #mSub button{flex:1}#mSub button.on{background:#0f766e;color:#fff;border-color:#0f766e}
 body[data-t="x"] h1{background:#15803d}body[data-t="x"] .tabs button#tX.on{background:#15803d;border-color:#15803d;color:#fff}
-body[data-t="x"]>*:not(h1):not(.tabs):not(#pX):not(#undoBar):not(#netPill):not(#updBar):not(script){display:none!important}
+body[data-t="x"]>*:not(h1):not(.tabs):not(#pX):not(#undoBar):not(#netPill):not(#updBar):not(#toTop):not(script){display:none!important}
 .tabs button{min-width:0;font-size:12.5px;padding:10px 2px}#xSub{flex-wrap:wrap}#xSub button{flex:1 1 30%}#xSub button.on{background:#15803d;color:#fff;border-color:#15803d}
+body[data-t="p"] h1{background:#b45309}body[data-t="p"] .tabs button#tP.on{background:#b45309;border-color:#b45309;color:#fff}
+body[data-t="p"]>*:not(h1):not(.tabs):not(#pP):not(#undoBar):not(#netPill):not(#updBar):not(#toTop):not(script){display:none!important}
+body[data-t="f"] h1{background:#0369a1}body[data-t="f"] .tabs button#tF.on{background:#0369a1;border-color:#0369a1;color:#fff}
+body[data-t="f"]>*:not(h1):not(.tabs):not(#pF):not(#undoBar):not(#netPill):not(#updBar):not(#toTop):not(script){display:none!important}
+body[data-t="o"] h1{background:#6d28d9}body[data-t="o"] .tabs button#tO.on{background:#6d28d9;border-color:#6d28d9;color:#fff}
+body[data-t="o"]>*:not(h1):not(.tabs):not(#pO):not(#undoBar):not(#netPill):not(#updBar):not(#toTop):not(script){display:none!important}
+#oSub{flex-wrap:wrap}#oSub button{flex:1 1 30%}#oSub button.on{background:#6d28d9;color:#fff;border-color:#6d28d9}
+.tabs button[hidden]{display:none!important}.xScroll{max-height:58vh;overflow-y:auto;overscroll-behavior:contain;border:1px solid #e5e7eb;border-radius:10px;padding:0 8px;scrollbar-width:auto}.xScroll::-webkit-scrollbar{width:12px}.xScroll::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:8px;border:2px solid #fff}.xScroll::-webkit-scrollbar-track{background:#f1f5f9}
+#pO textarea,#pF input[type=text],#pF input:not([type]){width:100%;box-sizing:border-box}.dirBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.dirBar .hint{flex-basis:100%;margin:2px 0 0}
+.tabs:not(#xSub):not(#mSub):not(#oSub){flex-wrap:wrap}.tabs:not(#xSub):not(#mSub):not(#oSub) button{flex:1 1 22%}
 </style>
 </head>
 <body>
@@ -81,6 +91,7 @@ function g(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){re
 function sv(){try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}}
 A=g(AK);var sy=g("toyota_sync");
 window.toyAuthTok=function(){return A&&A.token||""};
+window.toyPerm={tabs:function(){return A&&A.tabs||""},admin:function(){return !!(A&&A.admin)},ok:function(k){var t=A&&A.tabs||"";return !t||t.indexOf(k)>=0||!!(A&&A.admin)}};
 window.toyLogout=function(){try{localStorage.removeItem(AK)}catch(e){}location.reload()};
 function valid(){return A&&A.token&&A.okAt&&Date.now()-A.okAt<DAYS*864e5}
 function post(url,o){return fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json()})}
@@ -103,7 +114,7 @@ function show(){
     if(!N.value.trim()||!P.value){E.textContent="اكتب الاسم وكلمة السر";return}
     B.disabled=true;E.textContent="";B.textContent="جاري الدخول...";
     post(url,{action:"login",user:N.value.trim(),pass:P.value}).then(function(r){
-      if(r&&r.ok){A={url:url,token:r.token,name:r.name,okAt:Date.now(),chk:Date.now()};sv();
+      if(r&&r.ok){A={url:url,token:r.token,name:r.name,okAt:Date.now(),chk:Date.now(),tabs:r.tabs||"",admin:!!r.admin};sv();
         if(!sy){try{localStorage.setItem("toyota_sync",JSON.stringify({url:url,key:""}))}catch(e){}}
         location.reload();
       }else{E.textContent=(r&&r.reason)||"فشل الدخول";B.disabled=false;B.textContent="دخول"}
@@ -115,9 +126,9 @@ function show(){
 function lock(){if(!document.getElementById("toyGate"))show()}
 function recheck(){
   if(!valid()||!navigator.onLine||!url0())return;
-  if(Date.now()-(A.chk||0)<12*36e5)return;
+  if(Date.now()-(A.chk||0)<36e5&&A.admin!==undefined)return;
   post(url0(),{action:"check",token:A.token}).then(function(r){
-    if(r&&r.ok){A.chk=Date.now();A.okAt=Date.now();sv()}
+    if(r&&r.ok){var old=(A.tabs||"")+"|"+!!A.admin;A.chk=Date.now();A.okAt=Date.now();A.tabs=r.tabs||"";A.admin=!!r.admin;sv();if(old!==(A.tabs||"")+"|"+!!A.admin&&window.applyPerm)window.applyPerm()}
     else if(r&&r.reason==="relogin"){A=null;try{localStorage.removeItem(AK)}catch(e){}lock()}
   }).catch(function(){});
 }
@@ -125,8 +136,8 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 })();
 </script>
 
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v9.1</small></h1>
-<div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button><button id="tM">🧰 أدواتي</button><button id="tX">📊 إكسيل</button></div>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v9.3</small></h1>
+<div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button><button id="tM">🧰 أدواتي</button><button id="tX">📊 إكسيل</button><button id="tP">💰 أسعار</button><button id="tF">📤 نقل</button><button id="tO">🛠 أدوات</button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
 <div class="locbar"><button class="b-white sm" id="lbPrev">◀ السابق</button><div style="flex:1;text-align:center"><div class="big" id="lbLoc">A1-01-01</div><div class="hint" id="lbCnt"></div></div><button class="b-green sm" id="lbNext">التالي ▶</button></div>
@@ -299,9 +310,92 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <button class="b-white" id="clearBtn" style="width:100%;margin-top:6px">🗑️ مسح كل القطع</button>
 </div>
 
+<div id="pP" hidden>
+  <div class="card"><b>💰 داتا أسعار تويوتا (من الفواتير)</b>
+    <div id="pStat" class="hint">بحمّل الداتا...</div>
+    <div class="hint">حط فواتير الشركة زي ما هي (xls / xlsx) — بياخد الرقم وبيحط الشرطة، والسعر قبل الخصم، والخصم، وبيحفظهم. ممكن تضيف فواتير جديدة في أي وقت والسعر الأحدث بيكسب.</div>
+    <input type="file" id="pInv" multiple>
+    <div id="pInvOut"></div>
+  </div>
+  <div class="card"><b>🔍 بحث في الداتا</b>
+    <input id="pQ" placeholder="رقم القطعة أو جزء منه أو الاسم">
+    <div id="pRes"></div>
+  </div>
+  <div class="card"><b>🏷 عرض جديد</b>
+    <div class="hint">اكتب اسم العرض وحط قايمة القطع. لو معاك السعر بعد الخصم أو نسبة الخصم بس، بيطلّعلك السعر قبل الخصم من الداتا ويحسب الباقي ويحفظ العرض.</div>
+    <label>اسم العرض (سيبه فاضي وهيتسمّى تلقائي: «عرض شهر 12 رقم 1» ثم 2 …)</label><input id="pOffName" placeholder="عرض شهر 12 رقم 1">
+    <label>اللي معاك في القايمة</label><select id="pOffType"><option value="after">السعر بعد الخصم</option><option value="disc">نسبة الخصم %</option></select>
+    <label>الصق القايمة (كل سطر: رقم القطعة ثم القيمة)</label>
+    <textarea id="pOffTxt" rows="5" placeholder="04465-60340 45&#10;90915-YZZD4 20" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:16px;font-family:inherit"></textarea>
+    <label>أو ملف إكسيل (عمود رقم القطعة وعمود القيمة)</label><input type="file" id="pOffFile">
+    <button class="b-blue" id="pOffGo" type="button" style="width:100%;margin-top:8px">🏷 احسب واحفظ العرض</button>
+    <div id="pOffOut"></div>
+    <label>العروض المحفوظة</label><div id="pOffList"></div>
+  </div>
+  <div class="card"><b>📤 تصدير ونسخة احتياطية</b>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="b-white sm" id="pExX" type="button">⬇ كل الداتا Excel</button><button class="b-white sm" id="pExD" type="button">⬇ DBF</button><button class="b-white sm" id="pBk" type="button">💾 نسخة احتياطية</button></div>
+    <label>استرجاع نسخة احتياطية</label><input type="file" id="pRs" accept=".json">
+    <button class="b-white sm" id="pClr" type="button" style="margin-top:8px;color:#dc2626">🗑 مسح الداتا كلها</button>
+    <div id="pOut"></div></div>
+</div>
+<div id="pF" hidden>
+  <div class="card"><b>📤 نقل ملفات بين الأجهزة</b>
+    <div class="hint">ارفع أي ملف (برامج، zip، صور، مستندات — أي حجم) وافتحه من أي جهاز تاني بنفس المستخدم وحمّله بدل الفلاشة. كل مستخدم يشوف ملفاته بس. الملفات بتتخزن في Google Drive بتاعك.</div>
+    <input type="file" id="fFiles" multiple>
+    <button class="b-blue" id="fUp" type="button" style="width:100%;margin-top:6px">⬆ ارفع الملفات</button>
+    <div id="fProg"></div></div>
+  <div class="card"><b>📂 مكان التحميل</b>
+    <div class="dirBar"><button class="b-white sm dirPick" type="button">📂 <span class="dirName">التحميلات (الافتراضي)</span></button> <button class="b-white sm dirClr" type="button" hidden>✖ إلغاء</button><div class="hint dirNote"></div></div></div>
+  <div class="card"><div style="display:flex;gap:6px;align-items:center"><b style="flex:1">🗂 ملفاتي <span id="fCnt" class="hint"></span></b><button id="fRef" class="b-white sm" type="button">🔄 تحديث</button></div>
+    <input id="fQ" placeholder="🔍 بحث بالاسم" style="margin-top:6px">
+    <div id="fList" class="xScroll" style="margin-top:6px"></div></div>
+</div>
+<div id="pO" hidden>
+  <div class="tabs" id="oSub" style="margin-top:0;flex-wrap:wrap"><button id="obO" class="on">📷 نص من صورة</button><button id="obV">🎤 صوت لنص</button><button id="obS">📜 سكربتات</button><button id="obU" hidden>👥 مستخدمين</button></div>
+  <div class="hint" id="oMsg" style="text-align:center"></div>
+  <div id="ovO">
+    <div class="card"><b>📷 استخراج نص وأرقام من الصورة / الكاميرا</b>
+      <div class="hint">صوّر الورقة أو الكود أو اختار صورة، وهيطلعلك النص تنسخه. الأول مرة بيحمّل محرك القراءة (~12MB) وبعدها شغال حتى من غير نت.</div>
+      <label>اللغة</label><select id="oLang"><option value="eng">إنجليزي + أرقام (أكواد القطع)</option><option value="ara">عربي</option><option value="ara+eng">عربي + إنجليزي</option></select>
+      <label>نوع الصورة</label><select id="oMode"><option value="auto">نص عادي</option><option value="line">سطر واحد</option><option value="code">أكواد وأرقام بس (A-Z 0-9 -)</option></select>
+      <div style="display:flex;gap:6px;margin-top:8px"><label class="b-blue" style="flex:1;text-align:center;padding:10px;border-radius:10px;cursor:pointer;margin:0">📸 كاميرا / صورة<input type="file" id="oImg" accept="image/*" capture="environment" hidden></label><label class="b-white" style="flex:1;text-align:center;padding:10px;border-radius:10px;cursor:pointer;margin:0;border:1px solid #ccc">🖼 من المعرض<input type="file" id="oImg2" accept="image/*" hidden></label></div>
+      <button class="b-green" id="oLive" type="button" style="width:100%;margin-top:6px">🎥 كاميرا مباشرة</button>
+      <div id="oCamBox" hidden style="position:relative;margin-top:8px"><video id="oVid" playsinline muted style="width:100%;border-radius:10px;background:#000"></video><div style="position:absolute;left:5%;right:5%;top:30%;height:40%;border:3px dashed #fbbf24;border-radius:8px;pointer-events:none"></div>
+        <label style="display:flex;gap:6px;margin-top:4px"><input type="checkbox" id="oCrop" checked style="width:auto"> اقرأ اللي جوه المربع بس</label>
+        <div style="display:flex;gap:6px"><button class="b-blue" id="oSnap" type="button" style="flex:1">📸 التقط واقرأ</button><button class="b-white" id="oCamOff" type="button">✖ اقفل</button></div></div>
+      <canvas id="oCv" hidden></canvas><img id="oPrev" style="max-width:100%;border-radius:10px;margin-top:8px" hidden>
+      <div class="hint" id="oProg"></div>
+      <textarea id="oTxt" rows="7" placeholder="النص هيظهر هنا وتقدر تعدّله" style="margin-top:6px"></textarea>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="b-blue sm" id="oCopy" type="button">📋 نسخ</button><button class="b-white sm" id="oCodes" type="button">🔧 طلّع أكواد القطع (بشرطة)</button><button class="b-white sm" id="oClr" type="button">🗑 مسح</button></div></div>
+  </div>
+  <div id="ovV" hidden>
+    <div class="card"><b>🎤 تحويل الصوت إلى نص</b>
+      <div class="hint">اتكلم وهو يكتب. بيشتغل متواصل ومبيقفلش لوحده. محتاج كروم/إيدج/سفاري وإذن الميكروفون.</div>
+      <label>اللغة</label><select id="vLang"><option value="ar-SA">عربي (سعودي)</option><option value="ar-EG">عربي (مصري)</option><option value="en-US">English</option></select>
+      <div style="display:flex;gap:6px;margin-top:8px"><button class="b-green" id="vGo" type="button" style="flex:1">🎙 ابدأ</button><button class="b-white" id="vStop" type="button" style="flex:1" disabled>⏹ وقف</button></div>
+      <div class="hint" id="vSt"></div>
+      <textarea id="vTxt" rows="9" placeholder="الكلام هيتكتب هنا" style="margin-top:6px"></textarea>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="b-blue sm" id="vCopy" type="button">📋 نسخ</button><button class="b-white sm" id="vSave" type="button">💾 حفظ TXT</button><button class="b-white sm" id="vClr" type="button">🗑 مسح</button></div></div>
+  </div>
+  <div id="ovS" hidden>
+    <div class="card"><b>📜 سكربتات Tampermonkey</b>
+      <div class="hint">ثبّت إضافة Tampermonkey في المتصفح (كروم/إيدج/فايرفوكس، ومتصفح كيوي أو فايرفوكس على الموبايل)، وبعدين دوس «تثبيت» وهتظهر شاشة التثبيت. أي تحديث بينزل هنا بيوصل لك تلقائي.</div>
+      <div id="oScr"></div></div>
+  </div>
+  <div id="ovU" hidden>
+    <div class="card"><b>👥 المستخدمين والصلاحيات</b>
+      <div class="hint">كل مستخدم بيدخل باسمه وكلمة سره ويشوف التبويبات اللي تختارها له بس. كلمات السر بتتكتب في شيت users عندك ومش بتظهر هنا.</div>
+      <div id="uList"></div></div>
+    <div class="card"><b>➕ مستخدم جديد</b>
+      <label>اسم الدخول (إنجليزي)</label><input id="uNew" dir="ltr" autocapitalize="off"><label>الاسم اللي يظهر</label><input id="uNm"><label>كلمة السر</label><input id="uPw" dir="ltr" autocomplete="new-password">
+      <label>يشوف إيه؟</label><div id="uTabs"></div>
+      <button class="b-green" id="uAdd" type="button" style="width:100%;margin-top:8px">➕ أضف</button></div>
+  </div>
+</div>
 <div id="pX" hidden>
-  <div class="tabs" id="xSub" style="margin-top:0;flex-wrap:wrap"><button id="xbC" class="on">🧹 تنظيف</button><button id="xbS">✂️ تقسيم بالخصم</button><button id="xbG">🔗 تجميع</button><button id="xbP">⚖️ مقارنة</button><button id="xbD">🔄 تحويل صيغة</button><button id="xbL">📁 قائمة ملفات</button></div>
+  <div class="tabs" id="xSub" style="margin-top:0;flex-wrap:wrap"><button id="xbC" class="on">🧹 تنظيف</button><button id="xbS">✂️ تقسيم بالخصم</button><button id="xbG">🔗 تجميع</button><button id="xbP">⚖️ مقارنة</button><button id="xbD">🔄 تحويل صيغة</button><button id="xbL">📁 قائمة ملفات</button><button id="xbR">📅 تقرير</button><button id="xbK">📦 مقارنة جرد</button></div>
   <div class="hint" id="xMsg" style="text-align:center"></div>
+  <div class="dirBar" style="margin:4px 0 8px"><button class="b-white sm dirPick" type="button">📂 مكان الحفظ: <span class="dirName">التحميلات (الافتراضي)</span></button> <button class="b-white sm dirClr" type="button" hidden>✖</button><div class="hint dirNote"></div></div>
 
   <div id="xvC">
     <div class="card"><b>🧹 تنظيف ملفات بالماستر</b>
@@ -319,6 +413,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
       <input type="file" id="xaFiles" multiple>
       <div class="hint">تقدر تختار أكتر من ملف مرة واحدة، أو تضيف على الملفات اللي قبلها بكل اختيار جديد.</div><div id="xaList"></div>
       <label style="display:flex;align-items:center;gap:8px;color:#111"><input type="checkbox" id="xaMerge" style="width:auto;margin:0"> ادمج كل الفواتير كمان في ملف واحد (ALL_INVOICES)</label>
+      <label style="display:flex;align-items:center;gap:8px;color:#111"><input type="checkbox" id="xaCmp" style="width:auto;margin:0"> قارن الأسعار بداتا الأسعار (تبويب 💰) وعلّم المختلف</label>
       <label>صيغة الناتج</label><select id="xaFmt"><option value="xlsx">Excel (xlsx)</option><option value="csv">CSV</option><option value="dbf">DBF (للبرنامج المحاسبي)</option></select>
       <button class="b-white sm" id="xaClr" type="button" style="margin-top:6px">🗑 مسح الملفات</button>
       <div id="xaOut"></div></div>
@@ -335,6 +430,9 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
         <label>الأعمدة في كل ملف</label><select id="xsInvMode"><option value="four">الأربعة: FITEMNO / FQTY / FPRICE / FDISC (شرطة + تنسيق)</option><option value="all">كل الأعمدة من غير عمود الفاتورة</option></select>
         <div class="hint">بيطلّع كمان «الفواتير.xlsx» و«الفواتير.txt» فيهم أرقام الفواتير.</div></div>
       <label style="display:flex;align-items:center;gap:8px;color:#111"><input type="checkbox" id="xsRec" style="width:auto;margin:0"> طبّق وصفة التنظيف الحالية (من تبويب تنظيف) الأول</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="xsSerial" checked style="width:auto"> أضف عمود م (تسلسل) وعمود pn (بشرطة) وارتب بالرقم من الصغير للكبير</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="xsCnt" checked style="width:auto"> اكتب عدد الأصناف في اسم الملف</label>
+      <label>اسم الملفات (اختياري — يتحط قبل الخصم)</label><input id="xsName" placeholder="مثلاً: عرض ديسمبر">
       <label>الناتج</label><select id="xsMode"><option value="files">كل خصم في ملف لوحده</option><option value="sheets">ملف واحد وكل خصم شيت</option></select>
       <div id="xsPrev"></div>
       <button class="b-blue" id="xsGo" type="button" style="width:100%;margin-top:6px">✂️ قسّم</button>
@@ -368,11 +466,29 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
     <div class="card"><b>📁 قائمة الملفات → إكسيل</b>
       <label>اختار الملفات (أو فولدر كامل على الكمبيوتر)</label>
       <input type="file" id="xlFiles" multiple>
-      <label>أو فولدر كامل (كروم على الكمبيوتر)</label><input type="file" id="xlDir" webkitdirectory multiple>
-      <label>النوع</label><select id="xlKind"><option value="all">كل الملفات</option><option value="pdf">PDF فقط</option><option value="excel">Excel فقط</option></select>
+      <label>أو فولدر كامل بكل اللي جواه من فولدرات فرعية (كروم/إيدج على الكمبيوتر)</label><input type="file" id="xlDir" webkitdirectory multiple><div class="hint">تقدر تختار أكتر من فولدر ورا بعض والقايمة بتتجمع. للدرايف كله (D:) استخدم برنامج البايثون.</div>
+      <label>النوع</label><select id="xlKind"><option value="all">كل الملفات (أي نوع)</option><option value="pdf">PDF</option><option value="excel">Excel / CSV / DBF</option><option value="word">Word / نصوص</option><option value="img">صور</option><option value="zip">مضغوطات</option><option value="media">صوت وفيديو</option><option value="exe">برامج وسكربتات</option></select>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="xlNames" style="width:auto"> أسماء الملفات بس (من غير حجم وتاريخ)</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="xlExt" checked style="width:auto"> اكتب الامتداد مع الاسم</label>
       <div id="xlInfo" class="hint"></div>
-      <button class="b-blue" id="xlGo" type="button" style="width:100%;margin-top:6px">📤 استخراج لإكسيل</button>
+      <div style="display:flex;gap:6px;margin-top:6px"><button class="b-blue" id="xlGo" type="button" style="flex:1">📤 استخراج لإكسيل + TXT</button><button class="b-white" id="xlClr" type="button">🗑 مسح</button></div>
       <div id="xlOut"></div></div>
+  </div>
+
+  <div id="xvR" hidden>
+    <div class="card"><b>📅 تقرير فواتير الشركة</b>
+      <div class="hint">اختار فواتير الشركة (زي ما هي) وبيطلع ملخص: عدد الفواتير والإجمالي قبل وبعد الخصم ومتوسط الخصم.</div>
+      <input type="file" id="xrFiles" multiple>
+      <button class="b-blue" id="xrGo" type="button" style="width:100%;margin-top:6px">📅 اعمل التقرير</button>
+      <div id="xrSum" style="line-height:1.9;margin-top:8px"></div><div id="xrOut"></div></div>
+  </div>
+
+  <div id="xvK" hidden>
+    <div class="card"><b>📦 مقارنة الجرد بملف مخزون</b>
+      <div class="hint">اختار ملف المخزون (إكسيل فيه رقم القطعة والكمية) وبيتقارن بالجرد اللي في التطبيق (كل الجرد: الحالي والجلسات المحفوظة).</div>
+      <input type="file" id="xkFile"><label>رقم صف العناوين</label><input type="number" id="xkHdr" min="1" value="1" inputmode="numeric">
+      <label>عمود رقم القطعة</label><select id="xkCode"></select><label>عمود الكمية</label><select id="xkQty"></select>
+      <button class="b-blue" id="xkGo" type="button" style="width:100%;margin-top:6px">📦 قارن</button>
+      <div id="xkSum" style="line-height:1.9;margin-top:8px"></div><div id="xkOut"></div></div>
   </div>
 
   <div id="xvD" hidden>
@@ -573,7 +689,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <div class="row"><button class="b-green" id="syNow" type="button" hidden>🔄 زامن الآن</button><button class="b-white" id="syOff" type="button" hidden>فصل</button></div>
   <div class="hint">الجلسات (ترتيب/جرد) بتتزامن لوحدها بعد كل حفظ، وبتتدمج بين الأجهزة. الصور مش بتتزامن.</div>
 </div>
-<div class="foot">إصدار 9.1 - 11 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
+<div class="foot">إصدار 9.3 - 11 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -1342,11 +1458,15 @@ const toEn=s=>String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
 try{jrows=JSON.parse(localStorage.getItem("toyota_jard_v1")||"[]");}catch(e){}
 function jSave(){try{localStorage.setItem("toyota_jard_v1",JSON.stringify(jrows));return true;}catch(e){alert("التخزين ممتلئ! صدّر الجرد دلوقتي وابدأ جرد جديد.");return false;}}
 function setTab(t){
+  try{if(window.toyPerm&&!toyPerm.ok(t)){const f=["n","j","s","m","x","p","f","o"].find(k=>toyPerm.ok(k));if(f&&f!==t)t=f;}}catch(e){}
   try{if(t==="n"||t==="j")setTimeout(()=>xSched(t),0);}catch(e){}
   try{if(tab!=="s")flushSave(tab);}catch(e){}
   tab=t;document.body.setAttribute("data-t",t);
   $("tN").className=t==="n"?"on":"";$("tJ").className=t==="j"?"on":"";$("tS").className=t==="s"?"on":"";$("tM").className=t==="m"?"on":"";
-  $("tX").className=t==="x"?"on":"";$("pS").hidden=t!=="s";$("pM").hidden=t!=="m";$("pX").hidden=t!=="x";
+  $("tX").className=t==="x"?"on":"";$("tP").className=t==="p"?"on":"";$("pP").hidden=t!=="p";$("pF").hidden=t!=="f";$("pO").hidden=t!=="o";$("tF").className=t==="f"?"on":"";$("tO").className=t==="o"?"on":"";$("pS").hidden=t!=="s";$("pM").hidden=t!=="m";$("pX").hidden=t!=="x";
+  if(t==="f"){$("ttl").firstChild.textContent="📤 نقل ملفات ";document.title="نقل ملفات";try{localStorage.setItem("toyota_tab","n");}catch(e){}try{window.__fx.open();}catch(e){console.error(e);}window.scrollTo(0,0);return;}
+  if(t==="o"){$("ttl").firstChild.textContent="🛠 أدوات ";document.title="أدوات";try{localStorage.setItem("toyota_tab","n");}catch(e){}try{window.__ot.open();}catch(e){console.error(e);}window.scrollTo(0,0);return;}
+  if(t==="p"){$("ttl").firstChild.textContent="💰 داتا الأسعار ";document.title="أسعار";try{localStorage.setItem("toyota_tab","n");}catch(e){}try{window.__px.open();}catch(e){console.error(e);}window.scrollTo(0,0);return;}
   if(t==="x"){$("ttl").firstChild.textContent="📊 شغل إكسيل ";document.title="إكسيل";try{localStorage.setItem("toyota_tab","n");}catch(e){}try{window.__x.open();}catch(e){console.error(e);}window.scrollTo(0,0);return;}
   if(t==="m"){$("ttl").firstChild.textContent="🧰 أدواتي ";document.title="أدواتي";try{localStorage.setItem("toyota_tab","n");}catch(e){}try{window.__my.open();}catch(e){console.error(e);}window.scrollTo(0,0);return;}
   if(t==="s"){$("ttl").firstChild.textContent="🔢 أرقام وملصقات ";document.title="أرقام تويوتا";try{localStorage.setItem("toyota_tab","j");}catch(e){}sOpen();window.scrollTo(0,0);return;}
@@ -1356,7 +1476,9 @@ function setTab(t){
   if(t==="j")renderJ();else render();
   updateLocBar();renderSess();window.scrollTo(0,0);
 }
-$("tN").onclick=()=>setTab("n");$("tJ").onclick=()=>setTab("j");$("tS").onclick=()=>setTab("s");$("tM").onclick=()=>setTab("m");$("tX").onclick=()=>setTab("x");
+$("tN").onclick=()=>setTab("n");$("tJ").onclick=()=>setTab("j");$("tS").onclick=()=>setTab("s");$("tM").onclick=()=>setTab("m");$("tX").onclick=()=>setTab("x");$("tP").onclick=()=>setTab("p");$("tF").onclick=()=>setTab("f");$("tO").onclick=()=>setTab("o");
+window.applyPerm=function(){const M={tN:"n",tJ:"j",tS:"s",tM:"m",tX:"x",tP:"p",tF:"f",tO:"o"};for(const id in M)$(id).hidden=!(window.toyPerm&&toyPerm.ok(M[id]));try{if(!toyPerm.ok(tab))setTab(tab);}catch(e){}};
+try{window.applyPerm();}catch(e){}
 function renderJ(){
   const q=($("jsearch").value||"").trim().toUpperCase(),qd=alnum(q);
   const list=jrows.filter(r=>!q||r.loc.toUpperCase().includes(q)||(qd.length>2&&alnum(r.code).includes(qd)));
@@ -2590,6 +2712,31 @@ function capCheck(loc){
   M.draw=draw;
 })();
 
+/* ===== 📂 مكان الحفظ + زر الرجوع لأعلى ===== */
+(function(){
+  let H=null;const sup=!!window.showDirectoryPicker;
+  const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("toyota_fs",1);r.onupgradeneeded=()=>r.result.createObjectStore("h");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+  async function ld(){try{const d=await idb();H=await new Promise(res=>{const q=d.transaction("h").objectStore("h").get("dir");q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);});}catch(e){}ui();}
+  async function sv(h){try{const d=await idb();await new Promise(res=>{const t=d.transaction("h","readwrite");t.objectStore("h").put(h,"dir");t.oncomplete=res;t.onerror=res;});}catch(e){}}
+  function ui(){document.querySelectorAll(".dirName").forEach(e=>e.textContent=H?"📁 "+H.name:"التحميلات (الافتراضي)");document.querySelectorAll(".dirClr").forEach(e=>e.hidden=!H);
+    document.querySelectorAll(".dirPick").forEach(b=>b.hidden=!sup);document.querySelectorAll(".dirNote").forEach(e=>e.textContent=sup?(H?"الملفات هتتحفظ في الفولدر ده على طول.":"اختار فولدر وكل التحميلات هتنزل فيه."):"اختيار المكان بيشتغل على كروم/إيدج بالكمبيوتر بس. هنا التحميل بيروح للتحميلات العادي.");}
+  async function perm(){if(!H)return false;try{if((await H.queryPermission({mode:"readwrite"}))==="granted")return true;return (await H.requestPermission({mode:"readwrite"}))==="granted";}catch(e){return false;}}
+  const bad=n=>String(n).replace(/[\\\/:*?"<>|\u0000-\u001f]/g,"_").slice(0,150)||"file";
+  async function uniq(name){let n=bad(name),k=1;const m=n.match(/^(.*?)(\.[^.]+)?$/);while(true){try{await H.getFileHandle(n);k++;n=m[1]+" ("+k+")"+(m[2]||"");}catch(e){return n;}}}
+  window.__fs={has:()=>!!H,sup,
+    async pick(){if(!sup)return;try{const h=await window.showDirectoryPicker({mode:"readwrite",id:"toyota"});H=h;await sv(h);ui();}catch(e){}},
+    clear(){H=null;idb().then(d=>{const t=d.transaction("h","readwrite");t.objectStore("h").delete("dir");});ui();},
+    async open(name){if(!(await perm()))throw new Error("مفيش إذن للفولدر");const n=await uniq(name),fh=await H.getFileHandle(n,{create:true});const w=await fh.createWritable();w.savedName=n;return w;},
+    async save(name,blob){const w=await this.open(name);await w.write(blob);await w.close();return w.savedName;}};
+  document.addEventListener("click",e=>{if(e.target.closest(".dirPick"))window.__fs.pick();else if(e.target.closest(".dirClr"))window.__fs.clear();});
+  ld();document.addEventListener("DOMContentLoaded",ui);
+  /* زر الرجوع لأعلى */
+  const b=document.createElement("button");b.id="toTop";b.type="button";b.textContent="⬆";b.title="لأعلى";
+  b.style.cssText="position:fixed;left:12px;bottom:70px;z-index:2147480000;width:46px;height:46px;border-radius:50%;border:0;background:#111827;color:#fff;font-size:22px;box-shadow:0 3px 10px rgba(0,0,0,.35);display:none;padding:0";
+  b.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});document.body.appendChild(b);
+  window.addEventListener("scroll",()=>{b.style.display=window.scrollY>500?"block":"none";},{passive:true});
+})();
+
 /* ===== 📊 شغل إكسيل: تنظيف بالماستر / تقسيم بالخصم / تجميع / مقارنة / تحويل صيغة ===== */
 (function(){
   const $x=id=>document.getElementById(id);
@@ -2626,19 +2773,20 @@ function capCheck(loc){
       cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length;});
     let cds=0;cd.forEach(x=>cds+=x.length);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cds,true);e.setUint32(16,off,true);
     return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:"application/zip"});}
-  function dl(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}
+  function dl(name,blob){if(window.__fs&&__fs.has()){__fs.save(name,blob).then(n=>say("اتحفظ في الفولدر: "+n)).catch(e=>{say("مقدرتش أحفظ في الفولدر ("+e.message+") — نزّلته عادي",1);dl0(name,blob);});return;}dl0(name,blob);}
+  function dl0(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}
   const MIME={".xlsx":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",".csv":"text/csv",".dbf":"application/octet-stream"};
   const RES={};
   function showOut(id,files,notes){
     RES[id]=files;const el=$x(id);
     if(!files.length){el.innerHTML='<div class="hint" style="color:#dc2626">'+(notes||[]).map(esc).join("<br>")+"</div>";return;}
-    el.innerHTML=(notes&&notes.length?'<div class="hint" style="margin:8px 0">'+notes.map(esc).join("<br>")+"</div>":"")+
-      files.map((f,i)=>'<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid #eee"><div style="flex:1;word-break:break-all">📄 '+esc(f.name)+'<div class="hint" style="margin:0">'+esc(f.info||"")+'</div></div><button class="b-white sm" data-xdl="'+id+":"+i+'" type="button">⬇</button></div>').join("")+
-      (files.length>1?'<button class="b-green" data-xzip="'+id+'" type="button" style="width:100%;margin-top:8px">⬇ تحميل الكل ZIP ('+files.length+' ملف)</button>':"");
+    el.innerHTML=(notes&&notes.length?'<div class="hint" style="margin:8px 0">'+notes.map(esc).join("<br>")+"</div>":"")+'<div class="hint" style="margin:8px 0"><b>'+files.length+"</b> ملف"+(window.__fs&&__fs.has()?" · هيتحفظ في الفولدر اللي اخترته":"")+'</div><div class="xScroll">'+
+      files.map((f,i)=>'<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid #eee"><div style="flex:1;word-break:break-all">📄 '+esc(f.name)+'<div class="hint" style="margin:0">'+esc(f.info||"")+'</div></div><button class="b-white sm" data-xdl="'+id+":"+i+'" type="button">⬇</button></div>').join("")+'</div>'+
+      (files.length>1?'<button class="b-green" data-xzip="'+id+'" type="button" style="width:100%;margin-top:8px">⬇ '+(window.__fs&&__fs.has()?"حفظ الكل في الفولدر":"تحميل الكل ZIP")+' ('+files.length+' ملف)</button>':"");
   }
   document.addEventListener("click",e=>{const d=e.target.closest("[data-xdl]"),z=e.target.closest("[data-xzip]");
     if(d){const[id,i]=d.dataset.xdl.split(":"),f=RES[id][+i];dl(f.name,new Blob([f.data],{type:MIME[f.name.slice(f.name.lastIndexOf("."))]||"application/octet-stream"}));}
-    else if(z){const id=z.dataset.xzip,seen=new Set(),fs=RES[id].map(f=>{let n=f.name,k=1;while(seen.has(n)){n=f.name.replace(/(\.[^.]+)$/," ("+(++k)+")$1");}seen.add(n);return{name:n,data:f.data};});dl("إكسيل "+todayS()+".zip",zipMake(fs));}});
+    else if(z){const id=z.dataset.xzip,seen=new Set(),fs=RES[id].map(f=>{let n=f.name,k=1;while(seen.has(n)){n=f.name.replace(/(\.[^.]+)$/," ("+(++k)+")$1");}seen.add(n);return{name:n,data:f.data};});if(window.__fs&&__fs.has()){(async()=>{try{for(const f of fs)await __fs.save(f.name,new Blob([f.data]));say("اتحفظ "+fs.length+" ملف في الفولدر");}catch(er){say(er.message,1);}})();}else dl("إكسيل "+todayS()+".zip",zipMake(fs));}});
   /* تسمية بعداد */
   function uname(b){const k=b+" "+todayS();let m={};try{m=JSON.parse(localStorage.getItem("toyota_x_cnt")||"{}");}catch(e){}
     const n=m[k]||0;m[k]=n+1;try{localStorage.setItem("toyota_x_cnt",JSON.stringify(m));}catch(e){}return n?k+" "+n:k;}
@@ -2694,10 +2842,11 @@ function capCheck(loc){
   function drawRecs(){const r=recs();$x("xRecSel").innerHTML='<option value="">وصفات محفوظة...</option>'+Object.keys(r).map(k=>"<option>"+esc(k)+"</option>").join("");}
   $x("xRecSave").onclick=()=>{if(!M){alert("اختار الماستر الأول");return;}const n=prompt("اسم الوصفة:");if(!n)return;const r=recs();r[n]=recFromUI();try{localStorage.setItem(RK,JSON.stringify(r));}catch(e){}drawRecs();$x("xRecSel").value=n;say("اتحفظت الوصفة: "+n);};
   $x("xRecDel").onclick=()=>{const n=$x("xRecSel").value;if(!n||!confirm("تحذف الوصفة "+n+"؟"))return;const r=recs();delete r[n];try{localStorage.setItem(RK,JSON.stringify(r));}catch(e){}drawRecs();};
-  $x("xRecSel").onchange=()=>{const n=$x("xRecSel").value,r=recs()[n];if(!r)return;$x("xHdr").value=r.hdr;$x("xDropE").checked=!!r.dropEmpty;$x("xBot").value=r.skipBot||0;
+  function useRec(r,n){$x("xHdr").value=r.hdr;$x("xDropE").checked=!!r.dropEmpty;$x("xBot").value=r.skipBot||0;
     if(M)drawCols(new Set((r.keep||[]).map(nh)),r.needCol,r);else{MAll=(r.keep||[]).slice();$x("xCols").innerHTML=MAll.map((n,i)=>colRow(n,i,true,(r.alias||{})[n]||"",(r.fmt||{})[n]||"")).join("");
       $x("xNeed").innerHTML='<option value="">— مفيش —</option>'+MAll.map(n=>"<option>"+esc(n)+"</option>").join("");$x("xNeed").value=r.needCol||"";}
-    say("اتحمّلت الوصفة: "+n+(M?"":" (من غير ماستر — تقدر تطبّقها على ملفات على طول)"));};
+    say("اتحمّلت الوصفة: "+n+(M?"":" (من غير ماستر — تقدر تطبّقها على ملفات على طول)"));}
+  $x("xRecSel").onchange=()=>{const n=$x("xRecSel").value,r=recs()[n];if(r)useRec(r,n);};
   /* تطبيق على ملفات */
   let AF=[];
   const okExt=n=>/\.(xlsx|xlsm|xls|csv|dbf)$/i.test(n);
@@ -2708,6 +2857,10 @@ function capCheck(loc){
     try{for(const f of AF){say("بنفّذ "+f.name+"...");const r=await readF(f),a=aoa(r),o=applyRec(a,rc);
         if(!o.found){notes.push("⚠️ "+f.name+": العناوين مش متطابقة مع الماستر — اتسابت. (جرّب تكتب أسماء بديلة للأعمدة)");continue;}
         if(o.missing.length)notes.push("⚠️ "+f.name+": أعمدة مش موجودة (اتسابت فاضية): "+o.missing.join("، "));
+        if($x("xaCmp").checked&&window.__px){await window.__px.load();const di=rc.keep.findIndex(n=>(rc.fmt||{})[n]==="dash5"),pi=rc.keep.findIndex(n=>(rc.fmt||{})[n]==="n2"&&/price/i.test(n)),seen=new Set();let nw=0;
+          if(di>=0&&pi>=0)o.rows.forEach((r,ri)=>{const k=String(r[di]).toUpperCase().replace(/[^A-Z0-9]/g,""),rec=window.__px.get(k);if(!rec){nw++;return;}const pr=parseFloat(r[pi]);
+            if(!isNaN(pr)&&Math.abs(pr-rec.price)>0.005){const why="السعر "+pr+" مختلف عن الداتا "+rec.price;const ex=o.badList.find(b=>b.r===ri+1);if(ex)ex.why+=" | "+why;else{o.badList.push({r:ri+1,why,row:r});o.bad++;}}});
+          if(nw)notes.push("🆕 "+f.name+": "+nw+" قطعة مش في داتا الأسعار");}
         if(o.bad){notes.push("🔴 "+f.name+": "+o.bad+" صف فيه مشكلة");o.badList.forEach(b=>reds.push([base(f.name),b.r].concat(b.row).concat([b.why])));}
         all.push(...o.rows);
         out.push({name:safe(base(f.name))+" - معدّل"+ext(fmt),data:fmtOut(o.head,o.rows,fmt,r.sheets[0]),info:o.inRows+" صف ← "+o.rows.length+" صف · "+o.head.length+" عمود · العناوين في صف "+o.hdrRow});}
@@ -2751,16 +2904,18 @@ function capCheck(loc){
     else{cols=head.map((_,i)=>i).filter(i=>i!==ci&&head[i]!=="");heads=cols.map(c=>head[c]);const it=fcol(heads,["FITEMNO","Part Number","ITEMNO"]);fm=heads.map((_,i)=>(it>=0?i===it:i===0)?"dash5":"");}
     if(!cols.length)throw new Error("ملقيتش الأعمدة المطلوبة");
     const out=[];[...g.keys()].forEach(k=>{const rows=g.get(k).map(r=>cols.map((c,i)=>{const v=sv(r[c]);if(fm[i]==="dash5"){const s=String(v).replace(/[-\s]/g,"");return s.length>=6?dash5(s):s;}return fmtV(v,fm[i]);}));
-      out.push({name:safe(k).slice(0,60)+".xlsx",data:wbBytes([{name:k.slice(0,31),head:heads,rows}],"xlsx"),info:rows.length+" صف"});});
+      out.push({name:safe(k).slice(0,60)+($x("xsCnt").checked?" ("+rows.length+" صنف)":"")+".xlsx",data:wbBytes([{name:k.slice(0,31),head:heads,rows}],"xlsx"),info:rows.length+" صف"});});
     const keys=[...g.keys()];out.push({name:"الفواتير.xlsx",data:wbBytes([{name:"الفواتير",head:["رقم الفاتورة"],rows:keys.map(k=>[k]).concat([["عدد الفواتير: "+keys.length]])}],"xlsx"),info:keys.length+" فاتورة"});
     out.push({name:"الفواتير.txt",data:new TextEncoder().encode(keys.join("\n")+"\n\nعدد الفواتير: "+keys.length+"\n"),info:""});
     return out;}
   $x("xsGo").onclick=()=>{if(!SF){say("اختار الملف الأول",1);return;}try{if($x("xsBy").value==="inv"){const o=splitInv();showOut("xsOut",o,[]);say("اتقسّم لـ "+(o.length-2)+" فاتورة");return;}const{a,h,gs}=sgroups(),ci=parseInt($x("xsCol").value,10);let head=(a[h]||[]).map(x=>String(sv(x)).trim()),keepIdx=head.map((_,i)=>i),notes=[];
       if($x("xsRec").checked){const rc=recFromUI();if(rc.keep&&rc.keep.length){const map=new Map();head.forEach((x,i)=>{const k=nh(x);if(k&&!map.has(k))map.set(k,i);});keepIdx=rc.keep.map(n=>map.get(nh(n))).filter(i=>i!=null);}}
-      const outHead=keepIdx.map(i=>head[i]),out=[];
-      const mk=g=>g.rows.map(r=>keepIdx.map(i=>sv(r[i])));
-      if($x("xsMode").value==="sheets"){const nm=uname("خصومات");out.push({name:safe(nm)+".xlsx",data:wbBytes(gs.map(g=>({name:g.d.lab,head:outHead,rows:mk(g)})),"xlsx"),info:gs.length+" شيت · "+gs.reduce((s,g)=>s+g.rows.length,0)+" صف"});}
-      else gs.forEach(g=>{const nm=uname(g.d.lab);out.push({name:safe(nm)+".xlsx",data:wbBytes([{name:g.d.lab,head:outHead,rows:mk(g)}],"xlsx"),info:g.rows.length+" صف"});});
+      let outHead=keepIdx.map(i=>head[i]);const out=[],ser=$x("xsSerial").checked,cnt=$x("xsCnt").checked,pre=$x("xsName").value.trim();
+      let pi=-1;if(ser){pi=fcol(outHead,["FITEMNO","Part Number","رقم القطعة","Part No","ITEMNO","pn"]);if(pi<0)pi=0;outHead=["م","pn"].concat(outHead);}
+      const mk=g=>{let rows=g.rows.map(r=>keepIdx.map(i=>sv(r[i])));if(!ser)return rows;rows.sort((p,q)=>codeCmp(String(p[pi]),String(q[pi])));return rows.map((r,i)=>[i+1,dash5(r[pi])].concat(r));};
+      const cn=n=>cnt?" ("+n+" صنف)":"";
+      if($x("xsMode").value==="sheets"){const tot=gs.reduce((s,g)=>s+g.rows.length,0),nm=uname((pre||"خصومات")+cn(tot));out.push({name:safe(nm)+".xlsx",data:wbBytes(gs.map(g=>({name:g.d.lab,head:outHead,rows:mk(g)})),"xlsx"),info:gs.length+" شيت · "+tot+" صف"});}
+      else gs.forEach(g=>{const nm=uname((pre?pre+" ":"")+g.d.lab+cn(g.rows.length));out.push({name:safe(nm)+".xlsx",data:wbBytes([{name:g.d.lab,head:outHead,rows:mk(g)}],"xlsx"),info:g.rows.length+" صف"});});
       showOut("xsOut",out,notes);say("اتقسّم لـ "+out.length+" ملف");}catch(er){say(er.message,1);}};
   /* تجميع */
   let GF=[];
@@ -2833,23 +2988,282 @@ function capCheck(loc){
         else out.push({name:nm+".xlsx",data:wbBytes(r.sheets.map(s=>{const b=aoa(r,s),h2=hv>0?hv-1:guessHdr(b)-1;const hh=(b[h2]||[]).map(x=>String(sv(x)).trim());return{name:s,head:hh,rows:b.slice(h2+1).map(x=>hh.map((_,i)=>sv(x[i])))};}),"xlsx"),info:r.sheets.length+" شيت"});}
       if(fmt==="csv")notes.push("CSV بياخد أول شيت بس من كل ملف.");if(fmt==="dbf")notes.push("DBF بياخد أول شيت بس من كل ملف.");
       showOut("xdOut",out,notes);say("اتحوّل "+out.length+" ملف");}catch(er){say(er.message,1);}};
+  /* ---- تحليل فاتورة الشركة (مشترك بين التقرير وقاعدة الأسعار) ---- */
+  const isoD=v=>{if(v instanceof Date&&!isNaN(v)){const p=n=>String(n).padStart(2,"0");return v.getFullYear()+"-"+p(v.getMonth()+1)+"-"+p(v.getDate());}const s=String(sv(v)).trim();const m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];const d=new Date(s);return isNaN(d)?"":isoD(d);};
+  const numv=v=>{const x=typeof v==="number"?v:parseFloat(String(sv(v)).replace(/[,%\s]/g,""));return isNaN(x)?null:x;};
+  const KEYC=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");
+  function parseInv(a){
+    let hr=-1;for(let r=0;r<Math.min(a.length,40);r++){if((a[r]||[]).some(x=>/^(part number|رقم القطعة|fitemno)$/i.test(String(sv(x)).trim()))){hr=r;break;}}
+    if(hr<0)return{rows:[],err:"مش لاقي صف العناوين (Part Number)"};
+    const head=a[hr].map(x=>String(sv(x)).trim());
+    const ix={code:fcol(head,["part number","رقم القطعة","fitemno","part no"]),price:fcol(head,["unit price","fprice","السعر"]),disc:fcol(head,["discount %","fdisc","discount","الخصم"]),name:fcol(head,["part name","اسم القطعة","الوصف"]),date:fcol(head,["date","التاريخ"]),inv:fcol(head,["invoice number","رقم الفاتورة","invoice"]),qty:fcol(head,["issued quantity","fqty","quantity","qty","الكمية"])};
+    const rows=[];let inv="",dt="";
+    a.slice(hr+1).forEach(r=>{if(!r.some(v=>v!==""&&v!=null))return;
+      const g=i=>i>=0?sv(r[i]):"";const iv=String(g(ix.inv)).trim();if(iv)inv=iv;const d=isoD(g(ix.date));if(d)dt=d;
+      const code=dash5(typeof g(ix.code)==="number"?String(Math.round(g(ix.code))):g(ix.code));if(!code)return;
+      rows.push({k:KEYC(code),code,name:String(g(ix.name)).trim(),price:numv(g(ix.price)),disc:numv(g(ix.disc)),qty:numv(g(ix.qty)),inv,date:dt});});
+    return{rows};}
+  /* ---- تقرير فواتير ---- */
+  $x("xrGo").onclick=async()=>{const fs=[...$x("xrFiles").files].filter(f=>okExt(f.name));if(!fs.length){say("اختار فواتير الأول",1);return;}
+    try{const per=new Map(),dis=new Map(),notes=[];let lines=0,qty=0,gross=0,net=0;
+      for(const f of fs){say("بقرا "+f.name+"...");const r=await readF(f),p=parseInv(aoa(r));if(p.err){notes.push("⚠️ "+f.name+": "+p.err);continue;}
+        p.rows.forEach(x=>{const q=x.qty||0,pr=x.price||0,d=x.disc||0,gr=q*pr,nt=gr*(1-d/100);lines++;qty+=q;gross+=gr;net+=nt;
+          const o=per.get(x.inv||base(f.name))||{inv:x.inv||base(f.name),date:x.date,n:0,q:0,g:0,t:0};o.n++;o.q+=q;o.g+=gr;o.t+=nt;per.set(o.inv,o);
+          const dk=Math.round(d*100)/100,e=dis.get(dk)||{d:dk,n:0,g:0,t:0};e.n++;e.g+=gr;e.t+=nt;dis.set(dk,e);});}
+      const r2=n=>Math.round(n*100)/100,avg=gross?r2((1-net/gross)*100):0;
+      $x("xrSum").innerHTML="<b>"+per.size+"</b> فاتورة · <b>"+lines+"</b> صنف · كمية <b>"+r2(qty)+"</b><br>الإجمالي قبل الخصم: <b>"+r2(gross).toLocaleString("en")+"</b><br>الإجمالي بعد الخصم: <b>"+r2(net).toLocaleString("en")+"</b><br>متوسط الخصم: <b>"+avg+"%</b> (إجمالي الخصم "+r2(gross-net).toLocaleString("en")+")";
+      const sheets=[{name:"ملخص",head:["البند","القيمة"],rows:[["عدد الفواتير",per.size],["عدد الأصناف",lines],["إجمالي الكمية",r2(qty)],["الإجمالي قبل الخصم",r2(gross)],["الإجمالي بعد الخصم",r2(net)],["إجمالي الخصم",r2(gross-net)],["متوسط الخصم %",avg]]},
+        {name:"الفواتير",head:["رقم الفاتورة","التاريخ","عدد الأصناف","الكمية","قبل الخصم","بعد الخصم","الخصم %"],rows:[...per.values()].map(o=>[o.inv,o.date,o.n,r2(o.q),r2(o.g),r2(o.t),o.g?r2((1-o.t/o.g)*100):0])},
+        {name:"الخصومات",head:["الخصم %","عدد الأصناف","قبل الخصم","بعد الخصم"],rows:[...dis.values()].sort((a,b)=>a.d-b.d).map(o=>[o.d,o.n,r2(o.g),r2(o.t)])}];
+      showOut("xrOut",[{name:safe(uname("تقرير فواتير"))+".xlsx",data:wbBytes(sheets,"xlsx"),info:per.size+" فاتورة"}],notes);say("");}catch(er){say(er.message,1);}};
+  /* ---- مقارنة الجرد بملف مخزون ---- */
+  let KF=null;
+  function kdraw(){if(!KF)return;const a=aoa(KF),h=Math.max(1,parseInt($x("xkHdr").value,10)||1)-1,head=(a[h]||[]).map(x=>String(sv(x)).trim()),op=head.map((n,i)=>n?'<option value="'+i+'">'+esc(n)+"</option>":"").join("");
+    $x("xkCode").innerHTML=op;$x("xkQty").innerHTML=op;const c=fcol(head,["part number","رقم القطعة","fitemno","كود","code","part"]),q=fcol(head,["issued quantity","fqty","الكمية","quantity","qty","stock","رصيد"]);if(c>=0)$x("xkCode").value=c;if(q>=0)$x("xkQty").value=q;}
+  $x("xkFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{KF=await readF(f);$x("xkHdr").value=guessHdr(aoa(KF));kdraw();}catch(er){say(er.message,1);}};
+  $x("xkHdr").onchange=kdraw;
+  $x("xkGo").onclick=async()=>{if(!KF){say("اختار ملف المخزون",1);return;}if(typeof allRows!=="function"){say("الجرد مش متاح",1);return;}
+    try{const a=aoa(KF),h=Math.max(1,parseInt($x("xkHdr").value,10)||1)-1,ci=parseInt($x("xkCode").value,10),qi=parseInt($x("xkQty").value,10),E=new Map(),J=new Map();
+      a.slice(h+1).forEach(r=>{const c=sv(r[ci]);if(c==="")return;const k=KEYC(typeof c==="number"?String(Math.round(c)):c);if(!k)return;const o=E.get(k)||{code:dash5(k),q:0};o.q+=numv(r[qi])||0;E.set(k,o);});
+      (await allRows("j")).forEach(r=>{const k=KEYC(r.code);if(!k)return;const o=J.get(k)||{code:dash5(k),q:0};o.q+=Number(r.qty)||0;J.set(k,o);});
+      const onlyE=[],onlyJ=[],diff=[];let same=0;
+      E.forEach((o,k)=>{const j=J.get(k);if(!j)onlyE.push([o.code,o.q]);else if(Math.abs(j.q-o.q)>1e-9)diff.push([o.code,o.q,j.q,Math.round((j.q-o.q)*1000)/1000]);else same++;});
+      J.forEach((o,k)=>{if(!E.has(k))onlyJ.push([o.code,o.q]);});
+      $x("xkSum").innerHTML="✅ مطابق: <b>"+same+"</b><br>⚖️ كمية مختلفة: <b>"+diff.length+"</b><br>📄 في ملف المخزون بس (ماتجردش): <b>"+onlyE.length+"</b><br>📋 في الجرد بس (مش في الملف): <b>"+onlyJ.length+"</b>";
+      showOut("xkOut",[{name:safe(uname("مقارنة جرد"))+".xlsx",data:wbBytes([{name:"كمية مختلفة",head:["كود القطعة","كمية الملف","كمية الجرد","الفرق (جرد − ملف)"],rows:diff},{name:"في الملف بس",head:["كود القطعة","كمية الملف"],rows:onlyE},{name:"في الجرد بس",head:["كود القطعة","كمية الجرد"],rows:onlyJ}],"xlsx"),info:"مطابق "+same+" · فروق "+diff.length}],[]);say("");}catch(er){say(er.message,1);}};
+  /* ---- حفظ تلقائي لآخر إعدادات التنظيف ---- */
+  function autoSave(){try{if(MAll.length){const r=recFromUI();r.afmt=$x("xaFmt").value;r.amerge=$x("xaMerge").checked;localStorage.setItem("toyota_x_last",JSON.stringify(r));}}catch(e){}}
+  $x("xvC").addEventListener("change",autoSave);$x("xvC").addEventListener("input",autoSave);
+  function restoreLast(){if(M||MAll.length)return;try{const r=JSON.parse(localStorage.getItem("toyota_x_last")||"null");if(r&&r.keep&&r.keep.length){useRec(r,"آخر إعدادات");if(r.afmt)$x("xaFmt").value=r.afmt;$x("xaMerge").checked=!!r.amerge;}}catch(e){}}
   /* قائمة الملفات */
   let LF=[];
   const ldt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());};
-  function lrows(){const k=$x("xlKind").value;return LF.filter(f=>k==="all"||(k==="pdf"&&/\.pdf$/i.test(f.name))||(k==="excel"&&/\.(xlsx|xls|xlsm)$/i.test(f.name))).sort((a,b)=>a.name.localeCompare(b.name,"en",{numeric:true}));}
-  function linfo(){$x("xlInfo").textContent=LF.length?(lrows().length+" ملف من "+LF.length):"";}
-  const lpick=e=>{LF=[...e.target.files];linfo();};
-  $x("xlFiles").onchange=lpick;$x("xlDir").onchange=lpick;$x("xlKind").onchange=linfo;
-  $x("xlGo").onclick=()=>{const l=lrows();if(!l.length){say("اختار ملفات الأول",1);return;}
-    const rows=l.map(f=>{const i=f.name.lastIndexOf(".");return[i>0?f.name.slice(0,i):f.name,i>0?f.name.slice(i+1).toUpperCase():"",Math.round(f.size/1024*10)/10,ldt(f.lastModified)];});
-    const d=new Date(),p=n=>String(n).padStart(2,"0");showOut("xlOut",[{name:"قائمة_"+p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()+".xlsx",data:wbBytes([{name:"قائمة الملفات",head:["اسم الملف (بدون الامتداد)","النوع","الحجم KB","تاريخ التعديل"],rows}],"xlsx"),info:rows.length+" ملف"}],[]);say("");};
+  const LK={pdf:/\.pdf$/i,excel:/\.(xlsx|xls|xlsm|csv|dbf)$/i,word:/\.(docx?|rtf|odt|txt)$/i,img:/\.(jpe?g|png|gif|bmp|webp|heic|tiff?|svg)$/i,zip:/\.(zip|rar|7z|tar|gz)$/i,media:/\.(mp3|mp4|wav|m4a|avi|mkv|mov|opus|ogg)$/i,exe:/\.(exe|msi|bat|apk|py|js)$/i};
+  function lrows(){const k=$x("xlKind").value;return LF.filter(f=>k==="all"||(LK[k]&&LK[k].test(f.name))).sort((a,b)=>((a.webkitRelativePath||"")+a.name).localeCompare((b.webkitRelativePath||"")+b.name,"ar",{numeric:true}));}
+  const fsz=n=>n>=1073741824?(n/1073741824).toFixed(2)+" GB":n>=1048576?(n/1048576).toFixed(1)+" MB":(Math.round(n/1024*10)/10)+" KB";
+  function linfo(){const l=lrows(),t=l.reduce((s,f)=>s+f.size,0),dirs=new Set(l.map(f=>(f.webkitRelativePath||"").split("/").slice(0,-1).join("/")).filter(Boolean));
+    $x("xlInfo").textContent=LF.length?(l.length+" ملف من "+LF.length+" · الحجم "+fsz(t)+(dirs.size?" · "+dirs.size+" فولدر":"")):"";}
+  const lpick=e=>{LF=LF.concat([...e.target.files]);e.target.value="";linfo();};
+  $x("xlFiles").onchange=lpick;$x("xlDir").onchange=lpick;$x("xlKind").onchange=linfo;$x("xlClr").onclick=()=>{LF=[];linfo();$x("xlOut").innerHTML="";};
+  $x("xlGo").onclick=()=>{const l=lrows();if(!l.length){say("اختار ملفات أو فولدر الأول",1);return;}
+    const only=$x("xlNames").checked,full=$x("xlExt").checked,hasDir=l.some(f=>f.webkitRelativePath);
+    const nm=f=>{const i=f.name.lastIndexOf(".");return full||i<=0?f.name:f.name.slice(0,i);};
+    const head=only?["م","الاسم"]:["م","الاسم","النوع","الحجم KB","تاريخ التعديل"].concat(hasDir?["المجلد"]:[]);
+    const rows=l.map((f,i)=>{const e=f.name.lastIndexOf("."),dir=(f.webkitRelativePath||"").split("/").slice(0,-1).join("/");return only?[i+1,nm(f)]:[i+1,nm(f),e>0?f.name.slice(e+1).toUpperCase():"",Math.round(f.size/1024*10)/10,ldt(f.lastModified)].concat(hasDir?[dir]:[]);});
+    const d=new Date(),p=n=>String(n).padStart(2,"0"),tag=p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear(),tot=l.reduce((s,f)=>s+f.size,0);
+    const rows2=rows.concat([[],["الإجمالي: "+l.length+" ملف"+(only?"":" · "+fsz(tot))]]);
+    const o=[{name:"قائمة_"+tag+" ("+l.length+" ملف).xlsx",data:wbBytes([{name:"قائمة الملفات",head,rows:rows2}],"xlsx"),info:l.length+" ملف"}];
+    o.push({name:"قائمة_"+tag+" ("+l.length+" ملف).txt",data:new TextEncoder().encode(l.map(f=>(f.webkitRelativePath||nm(f))).join("\n")+"\n\nالعدد: "+l.length+"\n"),info:"أسماء فقط"});
+    showOut("xlOut",o,[]);say("");};
   /* تبويبات فرعية */
-  const SUB={C:"xvC",S:"xvS",G:"xvG",P:"xvP",D:"xvD",L:"xvL"};
+  const SUB={C:"xvC",S:"xvS",G:"xvG",P:"xvP",D:"xvD",L:"xvL",R:"xvR",K:"xvK"};
   function sub(k){for(const x in SUB){$x(SUB[x]).hidden=x!==k;$x("xb"+x).className=x===k?"on":"";}say("");try{localStorage.setItem("toyota_x_sub",k);}catch(e){}}
   for(const x in SUB)$x("xb"+x).onclick=()=>sub(x);
   drawRecs();
-  window.__x={open(){let s="C";try{s=localStorage.getItem("toyota_x_sub")||"C";}catch(e){}sub(SUB[s]?s:"C");load().catch(()=>{});},dbfBuild,zipMake,applyRec,discOf};
+  window.__x={open(){let s="C";try{s=localStorage.getItem("toyota_x_sub")||"C";}catch(e){}sub(SUB[s]?s:"C");load().catch(()=>{});restoreLast();},dbfBuild,zipMake,applyRec,discOf,H:{load,readF,aoa,dash5,wbBytes,showOut,say,safe,uname,dbfBuild,fcol,parseInv,dl,guessHdr}};
 })();
+
+/* ===== 💰 داتا أسعار تويوتا من الفواتير ===== */
+(function(){
+  const $p=id=>document.getElementById(id),Hh=()=>window.__x.H;
+  let db=null,P=new Map(),OFF=[],loaded=false;
+  const idb=()=>new Promise((res,rej)=>{if(db)return res(db);const r=indexedDB.open("toyota_prices",1);r.onupgradeneeded=()=>{r.result.createObjectStore("p",{keyPath:"k"});r.result.createObjectStore("o",{keyPath:"id"});};r.onsuccess=()=>{db=r.result;res(db);};r.onerror=()=>rej(r.error);});
+  async function loadAll(){if(loaded)return;const d=await idb();await new Promise(res=>{const t=d.transaction(["p","o"]);t.objectStore("p").getAll().onsuccess=e=>{P=new Map(e.target.result.map(r=>[r.k,r]));};t.objectStore("o").getAll().onsuccess=e=>{OFF=e.target.result;};t.oncomplete=res;});loaded=true;}
+  const putAll=(st,recs)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction(st,"readwrite"),s=t.objectStore(st);recs.forEach(r=>s.put(r));t.oncomplete=res;t.onerror=()=>rej(t.error);}));
+  const delOff=id=>idb().then(d=>new Promise(res=>{const t=d.transaction("o","readwrite");t.objectStore("o").delete(id);t.oncomplete=res;}));
+  const clearAll=()=>idb().then(d=>new Promise(res=>{const t=d.transaction(["p","o"],"readwrite");t.objectStore("p").clear();t.objectStore("o").clear();t.oncomplete=res;}));
+  const r2=n=>Math.round(n*100)/100,K=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");
+  window.__px={load:loadAll,get:k=>P.get(k),size:()=>P.size};
+  function stat(){$p("pStat").textContent=P.size?("📚 "+P.size.toLocaleString("en")+" قطعة في الداتا · "+OFF.length+" عرض محفوظ"):"الداتا فاضية — حط فواتير الشركة تحت.";}
+  /* إضافة فواتير */
+  $p("pInv").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;const H=Hh();
+    try{await loadAll();let nw=0,upd=0,same=0,skip=0,files=0;const chg=[],dirty=new Map(),notes=[];
+      for(const f of fs){H.say("بقرا "+f.name+"...");const r=await H.readF(f),p=H.parseInv(H.aoa(r));if(p.err){notes.push("⚠️ "+f.name+": "+p.err);continue;}files++;
+        for(const x of p.rows){if(!(x.price>0)){skip++;continue;}
+          let rec=dirty.get(x.k)||P.get(x.k);
+          if(!rec){rec={k:x.k,code:x.code,name:x.name,price:x.price,disc:x.disc==null?0:x.disc,date:x.date,inv:x.inv,n:1,hist:[{d:x.date,p:x.price,s:x.disc,i:x.inv}]};nw++;}
+          else{rec=Object.assign({},rec,{hist:(rec.hist||[]).slice()});
+            if(rec.hist.some(h=>h.i&&h.i===x.inv&&h.p===x.price)){same++;dirty.set(x.k,rec);continue;}
+            rec.n=(rec.n||0)+1;rec.hist.unshift({d:x.date,p:x.price,s:x.disc,i:x.inv});rec.hist.sort((a,b)=>(b.d||"")<(a.d||"")?-1:1);rec.hist=rec.hist.slice(0,30);
+            const top=rec.hist[0];if(x.date>=(rec.date||"")||top.i===x.inv){if(Math.abs(rec.price-x.price)>0.005){chg.push([x.code,rec.name||x.name,rec.price,x.price,x.inv,x.date]);upd++;}else same++;
+              rec.price=x.price;rec.disc=x.disc==null?rec.disc:x.disc;rec.date=x.date;rec.inv=x.inv;if(x.name)rec.name=x.name;}else same++;}
+          dirty.set(x.k,rec);}}
+      await putAll("p",[...dirty.values()]);dirty.forEach((v,k)=>P.set(k,v));stat();
+      const out=[];if(chg.length)out.push({name:"تغيّرات_الأسعار.xlsx",data:H.wbBytes([{name:"تغيّرات الأسعار",head:["كود القطعة","الاسم","السعر القديم","السعر الجديد","رقم الفاتورة","التاريخ"],rows:chg}],"xlsx"),info:chg.length+" قطعة سعرها اتغيّر"});
+      notes.unshift("✅ "+files+" فاتورة: 🆕 "+nw+" قطعة جديدة · 🔄 "+upd+" سعرها اتغيّر · ⏺ "+same+" زي ما هي"+(skip?" · "+skip+" صف من غير سعر اتجاهل":""));
+      H.showOut("pInvOut",out,notes);if(!out.length)$p("pInvOut").innerHTML='<div class="hint" style="margin:8px 0">'+notes.map(esc).join("<br>")+"</div>";H.say("");}catch(er){H.say(er.message,1);}};
+  /* بحث */
+  function offersOf(k){const o=[];OFF.forEach(f=>{const it=f.items.find(i=>i.k===k);if(it)o.push(f.name+": بعد "+it.after+" ("+it.disc+"%)");});return o;}
+  $p("pQ").oninput=async()=>{await loadAll();const q=$p("pQ").value.trim();if(!q){$p("pRes").innerHTML="";return;}const kq=K(q),ql=q.toLowerCase(),res=[];
+    for(const r of P.values()){if((kq&&r.k.startsWith(kq))||(r.name||"").toLowerCase().includes(ql)||(kq.length>=4&&r.k.includes(kq))){res.push(r);if(res.length>=20)break;}}
+    $p("pRes").innerHTML=res.map(r=>'<div style="border-top:1px solid #eee;padding:8px 0"><b>'+esc(r.code)+"</b> · "+esc(r.name||"")+'<br>السعر قبل الخصم: <b>'+r2(r.price)+"</b> · الخصم: <b>"+r2(r.disc||0)+"%</b> · بعد الخصم: <b>"+r2(r.price*(1-(r.disc||0)/100))+'</b><div class="hint" style="margin:2px 0">آخر فاتورة '+esc(r.inv||"")+" ("+esc(r.date||"")+") · ظهرت "+(r.n||1)+" مرة"+(r.hist&&r.hist.length>1?" · أسعار قبل كده: "+r.hist.slice(1,4).map(h=>r2(h.p)).join("، "):"")+"</div>"+offersOf(r.k).map(t=>'<div class="hint" style="margin:0;color:#0f766e">🏷 '+esc(t)+"</div>").join("")+"</div>").join("")||'<div class="hint">مفيش نتيجة.</div>';};
+  /* عرض */
+  function parseTxt(t){return t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/[\s,;\t|]+/).filter(Boolean);return{code:p[0],val:p[1]};}).filter(x=>x.code&&x.val!=null);}
+  /* قراءة ملف عرض بأي صيغة: يلاقي صف العناوين وعمود الكود وعمود السعر/الخصم تلقائي */
+  const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12,"يناير":1,"فبراير":2,"مارس":3,"أبريل":4,"ابريل":4,"مايو":5,"يونيو":6,"يوليو":7,"أغسطس":8,"اغسطس":8,"سبتمبر":9,"أكتوبر":10,"اكتوبر":10,"نوفمبر":11,"ديسمبر":12};
+  function guessMonth(txt){const s=String(txt).toLowerCase();for(const k in MON){if(s.includes(k))return MON[k];}return 0;}
+  async function readOffer(f,type){const H=Hh(),r=await H.readF(f),a=H.aoa(r).filter(x=>x.some(v=>v!==""&&v!=null));if(!a.length)return{rows:[],type,month:0};
+    const CODE=["part no","part number","رقم القطعة","fitemno","كود","code","pno","part"],AFT=["campaign price","camp price","بعد الخصم","after","offer price","offer","عرض","net price","camp","السعر","price"],DIS=["discount","خصم","disc","%"];
+    let hi=-1,ci=-1,vi=-1,t=type;
+    for(let rI=0;rI<Math.min(a.length,15);rI++){const hd=a[rI].map(x=>String(x==null?"":x).trim()),c=H.fcol(hd,CODE);if(c<0)continue;
+      let d=H.fcol(hd,DIS),p=H.fcol(hd,AFT);if(d===c)d=-1;if(p===c)p=-1;
+      if(p>=0&&(d<0||/price|سعر|camp/i.test(hd[p]))){hi=rI;ci=c;vi=p;t="after";break;}
+      if(d>=0){hi=rI;ci=c;vi=d;t="disc";break;}}
+    let rows,month=guessMonth(r.sheets[0]+" "+f.name+" "+(hi>=0?a[hi].join(" "):""));
+    if(hi>=0){/* لو فيه عمود كود بدون شرطة (PNO) وعمود تاني بشرطة، بنفضّل اللي اتلقى */
+      const hd=a[hi].map(x=>String(x==null?"":x).trim()),dv=H.fcol(hd,["division","القسم"]);
+      rows=a.slice(hi+1).map(r=>({code:String(typeof r[ci]==="number"?Math.round(r[ci]):r[ci]==null?"":r[ci]).trim(),val:r[vi],dv:dv>=0?String(r[dv]==null?"":r[dv]).trim():""})).filter(x=>x.code&&x.val!==""&&x.val!=null);}
+    else{rows=a.map(r=>({code:String(typeof r[0]==="number"?Math.round(r[0]):r[0]==null?"":r[0]).trim(),val:r[1],dv:""})).filter(x=>x.code&&x.val!==""&&x.val!=null&&!isNaN(parseFloat(x.val)));}
+    return{rows,type:t,month,sheet:r.sheets[0]};}
+  function autoName(month){const m=month||(new Date().getMonth()+1),pre="عرض شهر "+m+" رقم ";let mx=0;OFF.forEach(o=>{if(o.name.startsWith(pre)){const n=parseInt(o.name.slice(pre.length),10);if(n>mx)mx=n;}});return pre+(mx+1);}
+  $p("pOffFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await loadAll();const o=await readOffer(f,$p("pOffType").value);
+      $p("pOffType").value=o.type;if(!$p("pOffName").value.trim()||$p("pOffName").dataset.auto==="1"){$p("pOffName").value=autoName(o.month);$p("pOffName").dataset.auto="1";}
+      Hh().say("قريت "+o.rows.length+" قطعة من «"+o.sheet+"» — النوع: "+(o.type==="after"?"سعر بعد الخصم":"نسبة خصم"));}catch(er){Hh().say(er.message,1);}};
+  $p("pOffName").oninput=()=>{$p("pOffName").dataset.auto="0";};
+  function offerXlsx(name,items){const H=Hh();return{name:H.safe("عرض - "+name)+".xlsx",data:H.wbBytes([{name:"العرض",head:["كود القطعة","اسم القطعة","القسم","السعر قبل الخصم","نسبة الخصم %","السعر بعد الخصم","ملاحظة"],rows:items.map(i=>[i.code,i.nm||"",i.dv||"",i.list==null?"":i.list,i.disc==null?"":i.disc,i.after==null?"":i.after,i.note||""])}],"xlsx"),info:items.length+" قطعة"};}
+  $p("pOffGo").onclick=async()=>{const H=Hh();let type=$p("pOffType").value;
+    try{await loadAll();let rows=parseTxt($p("pOffTxt").value);const f=$p("pOffFile").files[0];let month=0;if(f){const o=await readOffer(f,type);rows=rows.concat(o.rows);type=o.type;month=o.month;$p("pOffType").value=type;}
+      if(!rows.length){H.say("حط قايمة القطع أو ملف",1);return;}
+      const name=$p("pOffName").value.trim()||autoName(month);$p("pOffName").value=name;
+      if(OFF.some(o=>o.id===name)&&!confirm("فيه عرض بنفس الاسم «"+name+"» — تستبدله؟"))return;
+      const items=[];let miss=0,bad=0;
+      rows.forEach(x=>{const code=H.dash5(x.code),k=K(code),rec=P.get(k);let v=typeof x.val==="number"?x.val:parseFloat(String(x.val).replace(/[,%\s]/g,""));const it={k,code,nm:rec?rec.name:"",list:rec?r2(rec.price):null,disc:null,after:null,note:"",dv:x.dv||""};
+        if(isNaN(v)){it.note="القيمة مش رقم: "+x.val;bad++;items.push(it);return;}
+        if(type==="after"){it.after=r2(v);if(rec){it.disc=r2((1-v/rec.price)*100);if(v>rec.price)it.note="السعر بعد الخصم أكبر من السعر قبل الخصم — راجع";}else{it.note="القطعة مش في الداتا — ضيف فاتورة فيها";miss++;}}
+        else{if(v>0&&v<=1&&!/%/.test(String(x.val)))v=v*100;it.disc=r2(v);if(rec)it.after=r2(rec.price*(1-v/100));else{it.note="القطعة مش في الداتا — ضيف فاتورة فيها";miss++;}}
+        items.push(it);});
+      const off={id:name,name,date:(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date()),type,items:items.map(i=>({k:i.k,code:i.code,nm:i.nm,list:i.list,disc:i.disc,after:i.after,note:i.note,dv:i.dv}))};
+      await putAll("o",[off]);OFF=OFF.filter(o=>o.id!==name).concat([off]);stat();drawOff();
+      H.showOut("pOffOut",[offerXlsx(name,items)],["✅ اتحفظ العرض «"+name+"»: "+items.length+" قطعة"+(miss?" · ⚠️ "+miss+" مش في الداتا (السعر قبل الخصم فاضي)":"")+(bad?" · "+bad+" قيمة غلط":"")]);H.say("");}catch(er){H.say(er.message,1);}};
+  function drawOff(){$p("pOffList").innerHTML=OFF.slice().sort((a,b)=>b.date<a.date?-1:1).map((o,i)=>'<div style="display:flex;gap:6px;align-items:center;border-top:1px solid #eee;padding:6px 0"><div style="flex:1">🏷 <b>'+esc(o.name)+'</b><div class="hint" style="margin:0">'+esc(o.date)+" · "+o.items.length+" قطعة</div></div><button class='b-white sm' data-pof='"+i+"' type='button'>⬇</button><button class='b-white sm' data-pod='"+i+"' type='button'>🗑</button></div>").join("")||'<div class="hint">مفيش عروض محفوظة.</div>';}
+  $p("pOffList").onclick=async e=>{const H=Hh(),list=OFF.slice().sort((a,b)=>b.date<a.date?-1:1),d=e.target.closest("[data-pod]"),f=e.target.closest("[data-pof]");
+    if(f){const o=list[+f.dataset.pof],x=offerXlsx(o.name,o.items);H.dl(x.name,new Blob([x.data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));}
+    else if(d){const o=list[+d.dataset.pod];if(confirm("تحذف العرض «"+o.name+"»؟")){await delOff(o.id);OFF=OFF.filter(x=>x.id!==o.id);stat();drawOff();}}};
+  /* تصدير / نسخة */
+  function allSorted(){return[...P.values()].sort((a,b)=>a.k<b.k?-1:1);}
+  $p("pExX").onclick=async()=>{const H=Hh();await loadAll();if(!P.size){H.say("الداتا فاضية",1);return;}
+    H.showOut("pOut",[{name:H.safe(H.uname("داتا أسعار تويوتا"))+".xlsx",data:H.wbBytes([{name:"الأسعار",head:["FITEMNO","الاسم","السعر قبل الخصم","آخر خصم %","السعر بعد الخصم","تاريخ آخر فاتورة","رقم آخر فاتورة","عدد المرات"],rows:allSorted().map(r=>[r.code,r.name||"",r2(r.price),r2(r.disc||0),r2(r.price*(1-(r.disc||0)/100)),r.date||"",r.inv||"",r.n||1])}],"xlsx"),info:P.size+" قطعة"}],[]);};
+  $p("pExD").onclick=async()=>{const H=Hh();await loadAll();if(!P.size){H.say("الداتا فاضية",1);return;}
+    H.showOut("pOut",[{name:"PRICES.dbf",data:H.dbfBuild(["FITEMNO","FPRICE","FDISC"],allSorted().map(r=>[r.code,r2(r.price).toFixed(2),r2(r.disc||0).toFixed(2)]),"windows-1256").data,info:P.size+" سجل · FITEMNO / FPRICE (قبل الخصم) / FDISC"}],[]);};
+  $p("pBk").onclick=async()=>{const H=Hh();await loadAll();H.dl("نسخة_أسعار_"+(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date())+".json",new Blob([JSON.stringify({v:1,p:[...P.values()],o:OFF})],{type:"application/json"}));};
+  $p("pRs").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.p))throw new Error("ملف مش نسخة أسعار");await loadAll();await putAll("p",j.p);await putAll("o",j.o||[]);j.p.forEach(r=>P.set(r.k,r));(j.o||[]).forEach(o=>{OFF=OFF.filter(x=>x.id!==o.id).concat([o]);});stat();drawOff();Hh().say("اتسترجع "+j.p.length+" قطعة");}catch(er){Hh().say(er.message,1);}};
+  $p("pClr").onclick=async()=>{if(!confirm("تمسح داتا الأسعار والعروض كلها؟ (خد نسخة احتياطية الأول)"))return;await clearAll();P=new Map();OFF=[];stat();drawOff();$p("pRes").innerHTML="";};
+  window.__px.open=async()=>{try{await loadAll();}catch(e){$p("pStat").textContent="مشكلة في تخزين المتصفح: "+e.message;return;}stat();drawOff();};
+})();
+
+/* ===== 📤 نقل الملفات عبر Drive ===== */
+(function(){
+  const $f=id=>document.getElementById(id),CH=3*1024*1024,esc2=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const sz=n=>n>=1073741824?(n/1073741824).toFixed(2)+" GB":n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+  const dt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());};
+  const rid=()=>"f"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  const call=o=>{if(!SYNC)throw new Error("سجّل دخول الأول");return syCall(o);};
+  function b64(buf){const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);}
+  function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+  async function retry(fn,n){let e;for(let i=0;i<(n||4);i++){try{return await fn();}catch(x){e=x;await new Promise(r=>setTimeout(r,800*(i+1)));}}throw e;}
+  let FILES=[],ADMIN=false;
+  async function upload(file,bar,txt){
+    const id=rid(),total=Math.max(1,Math.ceil(file.size/CH));let done=0,next=0;
+    const worker=async()=>{while(true){const i=next++;if(i>=total)return;const buf=await file.slice(i*CH,Math.min(file.size,(i+1)*CH)).arrayBuffer();const s=b64(buf);
+        await retry(()=>call({action:"fput",id,idx:i,b64:s}));done++;bar.style.width=Math.round(done/total*100)+"%";txt.textContent=sz(Math.min(file.size,done*CH))+" / "+sz(file.size);}};
+    await Promise.all([worker(),worker(),worker()]);
+    await retry(()=>call({action:"fdone",id,name:file.name,size:file.size,mime:file.type||"",chunks:total}));
+  }
+  async function list(){try{$f("fList").innerHTML='<div class="hint">بحمّل...</div>';const r=await call({action:"flist"});FILES=(r.files||[]).sort((a,b)=>b.ts-a.ts);ADMIN=!!r.admin;draw();}catch(e){$f("fList").innerHTML='<div class="hint" style="color:#dc2626">'+esc2(e.message)+"</div>";}}
+  function draw(){const q=($f("fQ").value||"").trim().toLowerCase(),l=FILES.filter(f=>!q||f.name.toLowerCase().includes(q));
+    $f("fCnt").textContent="("+l.length+")";
+    $f("fList").innerHTML=l.length?l.map(f=>'<div style="display:flex;gap:6px;align-items:center;padding:8px 0;border-top:1px solid #eee"><div style="flex:1;word-break:break-all">📄 '+esc2(f.name)+'<div class="hint" style="margin:0">'+sz(f.size)+" · "+dt(f.ts)+(ADMIN?" · "+esc2(f.owner):"")+'</div><div class="fPg" data-p="'+f.id+'" style="height:6px;background:#e5e7eb;border-radius:4px;margin-top:4px;display:none"><div style="height:100%;width:0;background:#15803d;border-radius:4px"></div></div></div><button class="b-white sm" data-fd="'+f.id+'" type="button">⬇</button><button class="b-white sm" data-fx="'+f.id+'" type="button" style="color:#dc2626">🗑</button></div>').join(""):'<div class="hint">مفيش ملفات</div>';}
+  async function download(f){const pg=document.querySelector('.fPg[data-p="'+f.id+'"]'),bar=pg&&pg.firstChild;if(pg)pg.style.display="block";
+    const total=f.chunks;let w=null,parts=[];
+    try{
+      if(window.__fs&&__fs.has())w=await __fs.open(f.name);
+      else if(window.showSaveFilePicker){const fh=await showSaveFilePicker({suggestedName:f.name});w=await fh.createWritable();}
+      for(let i=0;i<total;i++){const r=await retry(()=>call({action:"fget",id:f.id,idx:i}));const u=unb64(r.b64);if(w)await w.write(u);else parts.push(u);if(bar)bar.style.width=Math.round((i+1)/total*100)+"%";}
+      if(w)await w.close();else{if(f.size>1.5*1073741824&&!confirm("الملف كبير، ممكن المتصفح يوقف. كمّل؟"))return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(parts,{type:f.mime||"application/octet-stream"}));a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
+    }catch(e){try{if(w)await w.abort();}catch(x){}if(e&&e.name!=="AbortError")alert("فشل التحميل: "+e.message);}
+    if(pg)setTimeout(()=>{pg.style.display="none";},1500);}
+  $f("fUp").onclick=async()=>{const fs=[...$f("fFiles").files];if(!fs.length){alert("اختار ملفات الأول");return;}
+    $f("fUp").disabled=true;const box=$f("fProg");box.innerHTML="";
+    for(const f of fs){const d=document.createElement("div");d.style.cssText="margin-top:8px";d.innerHTML='<div style="word-break:break-all">'+esc2(f.name)+' <span class="hint"></span></div><div style="height:8px;background:#e5e7eb;border-radius:4px"><div style="height:100%;width:0;background:#2563eb;border-radius:4px"></div></div>';box.appendChild(d);
+      try{await upload(f,d.querySelector("div div div"),d.querySelector(".hint"));d.querySelector(".hint").textContent="✅ تم";}catch(e){d.querySelector(".hint").textContent="❌ "+e.message;d.querySelector(".hint").style.color="#dc2626";}}
+    $f("fUp").disabled=false;$f("fFiles").value="";list();};
+  $f("fRef").onclick=list;$f("fQ").oninput=draw;
+  $f("fList").addEventListener("click",e=>{const d=e.target.closest("[data-fd]"),x=e.target.closest("[data-fx]");
+    if(d)download(FILES.find(f=>f.id===d.dataset.fd));
+    else if(x){const f=FILES.find(f=>f.id===x.dataset.fx);if(f&&confirm("تمسح «"+f.name+"» نهائياً؟"))call({action:"fdel",id:f.id}).then(list).catch(er=>alert(er.message));}});
+  window.__fx={open(){list();}};
+})();
+
+/* ===== 🛠 أدوات: OCR + صوت + سكربتات + مستخدمين ===== */
+(function(){
+  const $o=id=>document.getElementById(id),esc2=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const say=(t,bad)=>{const e=$o("oMsg");e.textContent=t||"";e.style.color=bad?"#dc2626":"";};
+  const SUBS={O:"ovO",V:"ovV",S:"ovS",U:"ovU"};
+  function sub(k){for(const x in SUBS){$o(SUBS[x]).hidden=x!==k;$o("ob"+x).className=x===k?"on":"";}say("");if(k!=="V")vStop();if(k==="U")uLoad();if(k==="S")scr();try{localStorage.setItem("toyota_o_sub",k);}catch(e){}}
+  for(const x in SUBS)$o("ob"+x).onclick=()=>sub(x);
+  function copy(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).catch(()=>old(t));return old(t);}
+  function old(t){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(e){}a.remove();}
+  /* ---- OCR ---- */
+  let TW=null,TL="",busy=false;
+  const abs=p=>new URL(p,location.href).href;
+  async function loadT(){if(window.Tesseract)return;await new Promise((ok,no)=>{const s=document.createElement("script");s.src="vendor/tess/tesseract.min.js";s.onload=ok;s.onerror=()=>no(new Error("ملفات القراءة مش مرفوعة (فولدر vendor/tess)"));document.head.appendChild(s);});}
+  async function wk(lang){await loadT();if(TW&&TL===lang)return TW;if(TW){try{await TW.terminate();}catch(e){}TW=null;}
+    TW=await Tesseract.createWorker(lang.split("+"),1,{workerPath:abs("vendor/tess/worker.min.js"),corePath:abs("vendor/tess"),langPath:abs("vendor/tess"),gzip:true,logger:m=>{if(m.status)$o("oProg").textContent=({"loading tesseract core":"بحمّل المحرك...","initializing tesseract":"تجهيز...","loading language traineddata":"بحمّل اللغة...","initializing api":"تجهيز...","recognizing text":"بقرا... "+Math.round((m.progress||0)*100)+"%"}[m.status])||m.status;}});TL=lang;return TW;}
+  function prep(src,crop){const cv=$o("oCv"),w0=src.videoWidth||src.naturalWidth||src.width,h0=src.videoHeight||src.naturalHeight||src.height;
+    let sx=0,sy=0,sw=w0,sh=h0;if(crop){sx=w0*.05;sw=w0*.9;sy=h0*.3;sh=h0*.4;}
+    const k=Math.min(2.5,2200/Math.max(sw,sh)),W=Math.round(sw*k),Hh=Math.round(sh*k);cv.width=W;cv.height=Hh;const c=cv.getContext("2d");c.drawImage(src,sx,sy,sw,sh,0,0,W,Hh);
+    const im=c.getImageData(0,0,W,Hh),d=im.data;let lo=255,hi=0;for(let i=0;i<d.length;i+=4){const g=.299*d[i]+.587*d[i+1]+.114*d[i+2];d[i]=d[i+1]=d[i+2]=g;if(g<lo)lo=g;if(g>hi)hi=g;}
+    const sc=hi>lo?255/(hi-lo):1;for(let i=0;i<d.length;i+=4){const g=Math.max(0,Math.min(255,(d[i]-lo)*sc));d[i]=d[i+1]=d[i+2]=g;}c.putImageData(im,0,0);return cv;}
+  async function ocr(src,crop){if(busy)return;busy=true;try{say("");$o("oProg").textContent="بجهّز الصورة...";const cv=prep(src,crop),mode=$o("oMode").value,w=await wk($o("oLang").value);
+      await w.setParameters({tessedit_char_whitelist:mode==="code"?"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-":"",tessedit_pageseg_mode:mode==="line"?"7":mode==="code"?"6":"3"});
+      const r=await w.recognize(cv);const t=(r.data.text||"").trim();$o("oTxt").value=($o("oTxt").value?$o("oTxt").value.trim()+"\n":"")+t;$o("oProg").textContent=t?"تم ✅ ("+Math.round(r.data.confidence)+"% ثقة) — راجع الأرقام قبل النسخ":"مقدرتش أقرا حاجة، قرّب أكتر أو حسّن الإضاءة";
+    }catch(e){say(e.message,1);$o("oProg").textContent="";}busy=false;}
+  function fromFile(f){if(!f)return;const im=$o("oPrev");im.src=URL.createObjectURL(f);im.hidden=false;im.onload=()=>ocr(im,false);}
+  $o("oImg").onchange=e=>{fromFile(e.target.files[0]);e.target.value="";};$o("oImg2").onchange=e=>{fromFile(e.target.files[0]);e.target.value="";};
+  let stream=null;
+  async function camOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}$o("oCamBox").hidden=true;}
+  $o("oLive").onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920}},audio:false});const v=$o("oVid");v.srcObject=stream;await v.play();$o("oCamBox").hidden=false;}catch(e){say("الكاميرا مش متاحة: "+e.message,1);}};
+  $o("oCamOff").onclick=camOff;
+  $o("oSnap").onclick=async()=>{const v=$o("oVid");await ocr(v,$o("oCrop").checked);};
+  $o("oCopy").onclick=()=>{const t=$o("oTxt").value;if(!t)return;copy(t);say("اتنسخ ✅");};
+  $o("oClr").onclick=()=>{$o("oTxt").value="";$o("oProg").textContent="";$o("oPrev").hidden=true;};
+  $o("oCodes").onclick=()=>{const out=[];$o("oTxt").value.toUpperCase().split(/\n/).forEach(line=>{let cur="";const fl=()=>{if(cur.length>=8&&cur.length<=15)out.push(cur.match(/.{1,5}/g).join("-"));cur="";};
+      line.split(/[-\s]+/).filter(Boolean).forEach(t=>{t=t.replace(/[^A-Z0-9]/g,"");if(!t)return;if(/^[A-Z]{3,}$/.test(t)){fl();return;}if((cur+t).length>15){fl();}cur+=t;});fl();});
+    const u=[...new Set(out)];$o("oTxt").value=u.join("\n");say(u.length?"طلعت "+u.length+" كود":"ملقيتش أكواد",!u.length);};
+  /* ---- صوت ---- */
+  let rec=null,vOn=false,finalT="";
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  function vStop(){vOn=false;if(rec){try{rec.stop();}catch(e){}}$o("vGo").disabled=false;$o("vStop").disabled=true;$o("vSt").textContent=SR?"":"المتصفح ده مش بيدعم تحويل الصوت لنص";}
+  $o("vGo").onclick=()=>{if(!SR){$o("vSt").textContent="المتصفح ده مش بيدعم تحويل الصوت (استخدم كروم أو إيدج أو سفاري)";return;}
+    finalT=$o("vTxt").value;vOn=true;$o("vGo").disabled=true;$o("vStop").disabled=false;
+    const start=()=>{rec=new SR();rec.lang=$o("vLang").value;rec.continuous=true;rec.interimResults=true;
+      rec.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalT+=(finalT&&!/\s$/.test(finalT)?" ":"")+t.trim();else it+=t;}$o("vTxt").value=finalT+(it?(finalT?" ":"")+it:"");$o("vTxt").scrollTop=1e9;};
+      rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){$o("vSt").textContent="لازم تسمح بالميكروفون";vOn=false;}else if(e.error!=="no-speech"&&e.error!=="aborted")$o("vSt").textContent="خطأ: "+e.error;};
+      rec.onend=()=>{if(vOn){setTimeout(()=>{if(vOn)try{start();}catch(e){}},250);}else{$o("vGo").disabled=false;$o("vStop").disabled=true;$o("vTxt").value=finalT;}};
+      try{rec.start();$o("vSt").textContent="🔴 بسمعك...";}catch(e){}};start();};
+  $o("vStop").onclick=()=>{vStop();$o("vTxt").value=finalT;};
+  $o("vCopy").onclick=()=>{const t=$o("vTxt").value;if(t){copy(t);$o("vSt").textContent="اتنسخ ✅";}};
+  $o("vClr").onclick=()=>{finalT="";$o("vTxt").value="";};
+  $o("vSave").onclick=()=>{const t=$o("vTxt").value;if(!t)return;const b=new Blob(["﻿"+t],{type:"text/plain"});window.__x&&window.__x.H?window.__x.H.dl("صوت "+(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+"-"+String(d.getMinutes()).padStart(2,"0"))(new Date())+".txt",b):0;};
+  /* ---- سكربتات ---- */
+  const SCRIPTS=[{f:"scripts/whatsapp-scheduler.user.js",n:"💬 واتساب — جدولة وتذكيرات متكررة",d:"بيبعت رسائل بالرقم في مواعيد محددة ويكرر أسبوعياً، ويطلع تقرير إكسيل. بيشتغل على web.whatsapp.com."},{f:"scripts/toyota-partstore-report.user.js",n:"🔴 تويوتا (البوابة) — تنزيل الفواتير PDF + إكسيل وتقرير",d:"بينزل فواتير الشركة صفحة صفحة ويعمل تقرير بـ 3 أعمدة. بيشتغل على partstore.toyota.com.sa."}];
+  function scr(){$o("oScr").innerHTML=SCRIPTS.map((s,i)=>'<div style="padding:10px 0;border-top:1px solid #eee"><b>'+s.n+'</b><div class="hint">'+s.d+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><a class="b-green sm" style="text-decoration:none;padding:8px 12px;border-radius:8px;color:#fff;background:#15803d" target="_blank" href="'+new URL(s.f,location.href).href+'">⬇ تثبيت</a><button class="b-white sm" data-sc="'+i+'" type="button">📋 نسخ الكود</button></div></div>').join("");}
+  $o("oScr").onclick=async e=>{const b=e.target.closest("[data-sc]");if(!b)return;try{const t=await (await fetch(SCRIPTS[+b.dataset.sc].f,{cache:"no-store"})).text();await copy(t);say("اتنسخ الكود ✅ — الصقه في Tampermonkey ← سكربت جديد");}catch(er){say("مقدرتش أجيب الملف",1);}};
+  /* ---- مستخدمين ---- */
+  const TABS=[["n","📦 ترتيب الرفوف"],["j","📋 جرد"],["s","🔢 أرقام"],["m","🧰 أدواتي"],["x","📊 إكسيل"],["p","💰 أسعار"],["f","📤 نقل"],["o","🛠 أدوات"]];
+  const tabBoxes=(sel,pre)=>TABS.map(t=>'<label style="display:inline-flex;gap:4px;margin:2px 8px 2px 0;align-items:center"><input type="checkbox" data-t="'+t[0]+'" class="'+pre+'" style="width:auto"'+(!sel||sel.indexOf(t[0])>=0?" checked":"")+'>'+t[1]+'</label>').join("");
+  const pick=cls=>{const v=[...document.querySelectorAll("."+cls+":checked")].map(x=>x.dataset.t);return v.length===TABS.length?"":v.join("");};
+  async function uLoad(){try{const r=await syCall({action:"ulist"});$o("uList").innerHTML=r.users.map((u,i)=>'<div style="border-top:1px solid #eee;padding:8px 0"><b>'+esc2(u.n)+'</b> <span class="hint" dir="ltr">'+esc2(u.u)+(u.admin?" · مدير":"")+'</span><div>'+(u.admin?'<span class="hint">المدير بيشوف كل حاجة</span>':tabBoxes(u.tabs,"ut"+i))+'</div>'+(u.admin?"":'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="b-blue sm" data-us="'+i+'" type="button">💾 حفظ الصلاحيات</button><button class="b-white sm" data-ua="'+i+'" type="button">'+(u.a?"⏸ إيقاف":"▶ تفعيل")+'</button><button class="b-white sm" data-up="'+i+'" type="button">🔑 كلمة سر جديدة</button></div>')+"</div>").join("");window.__ulist=r.users;
+      $o("uTabs").innerHTML=tabBoxes("","unew");}catch(e){$o("uList").innerHTML='<div class="hint" style="color:#dc2626">'+esc2(e.message)+"</div>";}}
+  $o("uList").onclick=async e=>{const s=e.target.closest("[data-us]"),a=e.target.closest("[data-ua]"),p=e.target.closest("[data-up]"),L=window.__ulist||[];try{
+      if(s){const u=L[+s.dataset.us],t=pick("ut"+s.dataset.us);if(!document.querySelector(".ut"+s.dataset.us+":checked")){alert("اختار تبويب واحد على الأقل");return;}await syCall({action:"uset",u:u.u,tabs:t});say("اتحفظ ✅");uLoad();}
+      else if(a){const u=L[+a.dataset.ua];await syCall({action:"uset",u:u.u,a:!u.a});uLoad();}
+      else if(p){const u=L[+p.dataset.up],pw=prompt("كلمة السر الجديدة لـ "+u.n);if(pw){await syCall({action:"uset",u:u.u,pw});say("اتغيّرت ✅");}}}catch(er){say(er.message,1);}};
+  $o("uAdd").onclick=async()=>{const u=$o("uNew").value.trim(),pw=$o("uPw").value;if(!u||!pw){say("اكتب الاسم وكلمة السر",1);return;}if(!document.querySelector(".unew:checked")){say("اختار تبويب واحد على الأقل",1);return;}
+    try{await syCall({action:"uadd",u,pw,n:$o("uNm").value.trim()||u,tabs:pick("unew")});$o("uNew").value=$o("uPw").value=$o("uNm").value="";say("اتضاف ✅");uLoad();}catch(e){say(e.message,1);}};
+  window.__ot={open(){$o("obU").hidden=!(window.toyPerm&&window.toyPerm.admin());let s="O";try{s=localStorage.getItem("toyota_o_sub")||"O";}catch(e){}if(!SUBS[s]||(s==="U"&&$o("obU").hidden))s="O";sub(s);}};
+})();
+
 </script>
 </body>
 </html>

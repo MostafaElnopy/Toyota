@@ -1,9 +1,9 @@
 /* مستودع تويوتا - service worker: الشبكة أولاً، والكاش احتياطي لو مفيش نت.
    اسم الكاش بيتغيّر مع كل نسخة، فالتحديث بيظهر فوراً من غير ما تحتاج تمسح بيانات الموقع. */
-var V = "toyota-v9.1";
+var V = "toyota-v9.3";
 var CORE = [
   "./", "manifest.json", "icon-192.png", "icon-512.png",
-  "vendor/JsBarcode.all.min.js", "vendor/qrcode.min.js", "vendor/html5-qrcode.min.js", "vendor/exceljs.min.js", "vendor/xlsx.full.min.js"
+  "vendor/JsBarcode.all.min.js", "vendor/qrcode.min.js", "vendor/html5-qrcode.min.js", "vendor/exceljs.min.js", "vendor/xlsx.full.min.js", "scripts/whatsapp-scheduler.user.js", "scripts/toyota-partstore-report.user.js"
 ];
 
 self.addEventListener("install", function (e) {
@@ -20,6 +20,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var r = e.request;
   if (r.method !== "GET") return;
+  if (/\.user\.js$/.test(new URL(r.url).pathname)) return;   // تثبيت السكربتات: المتصفح يجيبها مباشرة
   if (r.mode === "navigate") {           // الصفحة الرئيسية: النت أولاً، الكاش احتياطي
     e.respondWith(fetch(r).then(function (res) {
       if (res && res.ok) { var cp = res.clone(); caches.open(V).then(function (c) { c.put("./", cp); }); }
