@@ -125,7 +125,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 })();
 </script>
 
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v8.9</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v9.1</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button><button id="tM">🧰 أدواتي</button><button id="tX">📊 إكسيل</button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -300,13 +300,13 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 </div>
 
 <div id="pX" hidden>
-  <div class="tabs" id="xSub" style="margin-top:0;flex-wrap:wrap"><button id="xbC" class="on">🧹 تنظيف</button><button id="xbS">✂️ تقسيم بالخصم</button><button id="xbG">🔗 تجميع</button><button id="xbP">⚖️ مقارنة</button><button id="xbD">🔄 تحويل صيغة</button></div>
+  <div class="tabs" id="xSub" style="margin-top:0;flex-wrap:wrap"><button id="xbC" class="on">🧹 تنظيف</button><button id="xbS">✂️ تقسيم بالخصم</button><button id="xbG">🔗 تجميع</button><button id="xbP">⚖️ مقارنة</button><button id="xbD">🔄 تحويل صيغة</button><button id="xbL">📁 قائمة ملفات</button></div>
   <div class="hint" id="xMsg" style="text-align:center"></div>
 
   <div id="xvC">
     <div class="card"><b>🧹 تنظيف ملفات بالماستر</b>
       <div class="hint">١) اختار ملف الماستر (أي ملف شكله زي الباقي) ← علّم الأعمدة اللي تتشال ← ٢) اختار باقي الملفات وهتتنفّذ على طول بنفس الوصفة.</div>
-      <label>ملف الماستر</label><input type="file" id="xmFile" accept=".xlsx,.xls,.csv,.dbf,.xlsm">
+      <label>ملف الماستر</label><input type="file" id="xmFile">
       <div id="xmSheetBox"></div>
       <label>رقم صف العناوين (فوقه بيتحذف)</label><input type="number" id="xHdr" min="1" value="1" inputmode="numeric">
       <label>الأعمدة اللي تفضل (شيل العلامة من اللي عايز تحذفه)</label><div id="xCols" class="hint">اختار الماستر الأول</div>
@@ -316,17 +316,24 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
       <div style="display:flex;gap:6px"><select id="xRecSel" style="flex:1"><option value="">وصفات محفوظة...</option></select><button class="b-white sm" id="xRecSave" type="button">💾 حفظ</button><button class="b-white sm" id="xRecDel" type="button">🗑</button></div>
     </div>
     <div class="card"><b>⚡ طبّق على الملفات</b>
-      <input type="file" id="xaFiles" multiple accept=".xlsx,.xls,.csv,.dbf,.xlsm">
-      <label>صيغة الناتج</label><select id="xaFmt"><option value="xlsx">Excel (xlsx)</option><option value="csv">CSV</option></select>
+      <input type="file" id="xaFiles" multiple>
+      <div class="hint">تقدر تختار أكتر من ملف مرة واحدة، أو تضيف على الملفات اللي قبلها بكل اختيار جديد.</div><div id="xaList"></div>
+      <label style="display:flex;align-items:center;gap:8px;color:#111"><input type="checkbox" id="xaMerge" style="width:auto;margin:0"> ادمج كل الفواتير كمان في ملف واحد (ALL_INVOICES)</label>
+      <label>صيغة الناتج</label><select id="xaFmt"><option value="xlsx">Excel (xlsx)</option><option value="csv">CSV</option><option value="dbf">DBF (للبرنامج المحاسبي)</option></select>
+      <button class="b-white sm" id="xaClr" type="button" style="margin-top:6px">🗑 مسح الملفات</button>
       <div id="xaOut"></div></div>
   </div>
 
   <div id="xvS" hidden>
     <div class="card"><b>✂️ تقسيم ملف حسب الخصم</b>
-      <input type="file" id="xsFile" accept=".xlsx,.xls,.csv,.dbf,.xlsm">
+      <input type="file" id="xsFile">
       <div id="xsSheetBox"></div>
+      <label>قسّم حسب</label><select id="xsBy"><option value="disc">الخصم</option><option value="inv">رقم الفاتورة (ملف لكل فاتورة)</option></select>
       <label>رقم صف العناوين</label><input type="number" id="xsHdr" min="1" value="1" inputmode="numeric">
-      <label>عمود الخصم</label><select id="xsCol"></select>
+      <div id="xsDiscBox"><label>عمود الخصم</label><select id="xsCol"></select></div>
+      <div id="xsInvBox" hidden><label>عمود رقم الفاتورة</label><select id="xsInv"></select>
+        <label>الأعمدة في كل ملف</label><select id="xsInvMode"><option value="four">الأربعة: FITEMNO / FQTY / FPRICE / FDISC (شرطة + تنسيق)</option><option value="all">كل الأعمدة من غير عمود الفاتورة</option></select>
+        <div class="hint">بيطلّع كمان «الفواتير.xlsx» و«الفواتير.txt» فيهم أرقام الفواتير.</div></div>
       <label style="display:flex;align-items:center;gap:8px;color:#111"><input type="checkbox" id="xsRec" style="width:auto;margin:0"> طبّق وصفة التنظيف الحالية (من تبويب تنظيف) الأول</label>
       <label>الناتج</label><select id="xsMode"><option value="files">كل خصم في ملف لوحده</option><option value="sheets">ملف واحد وكل خصم شيت</option></select>
       <div id="xsPrev"></div>
@@ -337,7 +344,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 
   <div id="xvG" hidden>
     <div class="card"><b>🔗 تجميع ملفات وشيتات في ملف واحد</b>
-      <input type="file" id="xgFiles" multiple accept=".xlsx,.xls,.csv,.dbf,.xlsm">
+      <input type="file" id="xgFiles" multiple>
       <label>رقم صف العناوين</label><input type="number" id="xgHdr" min="1" value="1" inputmode="numeric">
       <label style="display:flex;align-items:center;gap:8px;color:#111"><input type="checkbox" id="xgAll" checked style="width:auto;margin:0"> كل الشيتات في كل ملف (مش الأول بس)</label>
       <label style="display:flex;align-items:center;gap:8px;color:#111"><input type="checkbox" id="xgSrc" checked style="width:auto;margin:0"> ضيف عمود «المصدر» (اسم الملف والشيت)</label>
@@ -348,8 +355,8 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 
   <div id="xvP" hidden>
     <div class="card"><b>⚖️ مقارنة ملفين</b>
-      <label>الملف القديم</label><input type="file" id="xpA" accept=".xlsx,.xls,.csv,.dbf,.xlsm">
-      <label>الملف الجديد</label><input type="file" id="xpB" accept=".xlsx,.xls,.csv,.dbf,.xlsm">
+      <label>الملف القديم</label><input type="file" id="xpA">
+      <label>الملف الجديد</label><input type="file" id="xpB">
       <label>رقم صف العناوين</label><input type="number" id="xpHdr" min="1" value="1" inputmode="numeric">
       <label>عمود المفتاح (رقم القطعة)</label><select id="xpKey"></select>
       <label style="display:flex;align-items:center;gap:8px;color:#111"><input type="checkbox" id="xpNorm" checked style="width:auto;margin:0"> تجاهل الشرطات والمسافات وحالة الحروف في المفتاح</label>
@@ -357,9 +364,20 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
       <div id="xpOut"></div></div>
   </div>
 
+  <div id="xvL" hidden>
+    <div class="card"><b>📁 قائمة الملفات → إكسيل</b>
+      <label>اختار الملفات (أو فولدر كامل على الكمبيوتر)</label>
+      <input type="file" id="xlFiles" multiple>
+      <label>أو فولدر كامل (كروم على الكمبيوتر)</label><input type="file" id="xlDir" webkitdirectory multiple>
+      <label>النوع</label><select id="xlKind"><option value="all">كل الملفات</option><option value="pdf">PDF فقط</option><option value="excel">Excel فقط</option></select>
+      <div id="xlInfo" class="hint"></div>
+      <button class="b-blue" id="xlGo" type="button" style="width:100%;margin-top:6px">📤 استخراج لإكسيل</button>
+      <div id="xlOut"></div></div>
+  </div>
+
   <div id="xvD" hidden>
     <div class="card"><b>🔄 تحويل صيغة الملفات</b>
-      <input type="file" id="xdFiles" multiple accept=".xlsx,.xls,.csv,.dbf,.xlsm">
+      <input type="file" id="xdFiles" multiple>
       <label>حوّل إلى</label><select id="xdFmt"><option value="dbf">DBF (dBase)</option><option value="xlsx">Excel (xlsx)</option><option value="csv">CSV</option></select>
       <label>رقم صف العناوين (سيبه فاضي = تلقائي)</label><input type="number" id="xdHdr" min="1" placeholder="تلقائي" inputmode="numeric"><div id="xdDbf"><label>ترميز DBF (للعربي)</label><select id="xdEnc"><option value="windows-1256">عربي Windows-1256 (الأشهر)</option><option value="windows-1252">لاتيني Windows-1252 (من غير عربي)</option><option value="iso-8859-6">عربي ISO-8859-6</option></select>
       <div class="hint">أسماء الحقول في DBF بتتحوّل لحروف إنجليزي كبيرة وأرقام (حد أقصى 10). العناوين العربي بتتسمّى F1, F2…</div></div>
@@ -555,7 +573,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <div class="row"><button class="b-green" id="syNow" type="button" hidden>🔄 زامن الآن</button><button class="b-white" id="syOff" type="button" hidden>فصل</button></div>
   <div class="hint">الجلسات (ترتيب/جرد) بتتزامن لوحدها بعد كل حفظ، وبتتدمج بين الأجهزة. الصور مش بتتزامن.</div>
 </div>
-<div class="foot">إصدار 8.9 - 11 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
+<div class="foot">إصدار 9.1 - 11 ديسمبر 2026 · <a href="#" onclick="if(confirm('تسجيل خروج؟ البيانات اللي على الجهاز مش هتتمسح.'))toyLogout();return false">🚪 خروج</a></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -2625,49 +2643,82 @@ function capCheck(loc){
   function uname(b){const k=b+" "+todayS();let m={};try{m=JSON.parse(localStorage.getItem("toyota_x_cnt")||"{}");}catch(e){}
     const n=m[k]||0;m[k]=n+1;try{localStorage.setItem("toyota_x_cnt",JSON.stringify(m));}catch(e){}return n?k+" "+n:k;}
   /* وصفة التنظيف */
+  const KNOWN={"fitemno":{al:"Part Number, رقم القطعة, Part No, Item No",f:"dash5"},"fqty":{al:"Issued Quantity, Quantity, Qty, الكمية",f:"n3"},"fprice":{al:"Unit Price, Price, السعر",f:"n2"},"fdisc":{al:"Discount %, Discount, Disc, الخصم",f:"n2"}};
+  const DBFSPEC={FITEMNO:["C",20,0],FQTY:["N",12,3],FPRICE:["N",12,2],FDISC:["N",10,2]};
+  const dash5=v=>{if(typeof v==="number"&&Number.isInteger(v))v=String(v);const s=String(sv(v)).trim().replace(/[-\s]/g,"");return s?s.match(/.{1,5}/g).join("-"):"";};
+  function fmtV(v,f){if(!f||v===""||v==null)return sv(v);if(f==="dash5")return dash5(v);const n=typeof v==="number"?v:parseFloat(String(v).replace(/,/g,""));if(isNaN(n))return v;return n.toFixed(f==="n3"?3:2);}
+  const alOf=(rc,n)=>[n].concat(String((rc.alias&&rc.alias[n])||"").split(/[,،]/)).map(nh).filter(Boolean);
   function applyRec(a,rc){
-    const h=Math.max(1,rc.hdr)-1,head=(a[h]||[]).map(x=>String(sv(x)).trim());let body=a.slice(h+1);
+    /* لقط صف العناوين تلقائي: أنسب صف من أول 40 صف (بالاسم أو بالأسماء البديلة) */
+    let h=Math.max(1,rc.hdr)-1,best=-1,bestN=0;
+    if(rc.keep&&rc.keep.length){const al=rc.keep.map(n=>alOf(rc,n));for(let r=0;r<Math.min(a.length,40);r++){const hs=new Set((a[r]||[]).map(x=>nh(x)));let c=0;al.forEach(l=>{if(l.some(x=>hs.has(x)))c++;});if(c>bestN){bestN=c;best=r;}}if(best>=0)h=best;}
+    const head=(a[h]||[]).map(x=>String(sv(x)).trim());let body=a.slice(h+1);
     if(rc.skipBot>0)body=body.slice(0,Math.max(0,body.length-rc.skipBot));
     if(rc.dropEmpty)body=body.filter(r=>r.some(v=>v!==""&&v!=null));
     const map=new Map();head.forEach((x,i)=>{const k=nh(x);if(k&&!map.has(k))map.set(k,i);});
-    if(rc.needCol){const ci=map.get(nh(rc.needCol));if(ci!=null)body=body.filter(r=>r[ci]!==""&&r[ci]!=null);}
+    const find=n=>{for(const k of alOf(rc,n)){if(map.has(k))return map.get(k);}return null;};
+    if(rc.needCol){const ci=find(rc.needCol);if(ci!=null)body=body.filter(r=>r[ci]!==""&&r[ci]!=null);}
     let idx,outHead,missing=[];
-    if(rc.keep&&rc.keep.length){idx=rc.keep.map(n=>{const i=map.get(nh(n));if(i==null)missing.push(n);return i;});outHead=rc.keep.slice();}
+    if(rc.keep&&rc.keep.length){idx=rc.keep.map(n=>{const i=find(n);if(i==null)missing.push(n);return i;});outHead=rc.keep.slice();}
     else{idx=head.map((_,i)=>i);outHead=head;}
-    const rows=body.map(r=>idx.map(i=>i==null?"":sv(r[i])));
-    return{head:outHead,rows,missing,inRows:body.length,found:idx.filter(i=>i!=null).length};
+    const fm=rc.keep&&rc.keep.length?rc.keep.map(n=>(rc.fmt&&rc.fmt[n])||""):[];
+    const rows=body.map(r=>idx.map((i,k)=>i==null?"":fmtV(r[i],fm[k])));
+    /* فحص: كود قصير/فاضي، كمية أو سعر مش رقم أو صفر، خصم صفر أو أكبر من 100، كود مكرر في نفس الملف */
+    let bad=0;const badList=[],seenK=new Map();
+    if(rc.keep&&rc.keep.length)rows.forEach((r,ri)=>{const why=[];rc.keep.forEach((n,k)=>{const f=fm[k],v=r[k],nl=String(n).toLowerCase();
+        if(f==="dash5"){const s=String(v).replace(/-/g,"");if(!s)why.push("كود القطعة فاضي");else if(s.length<5)why.push("كود القطعة "+s+" قصير جداً");
+          else{if(seenK.has(s))why.push("كود القطعة "+v+" مكرر في نفس الفاتورة");else seenK.set(s,1);}}
+        else if(f==="n3"||f==="n2"){const x=parseFloat(v);if(isNaN(x))why.push(n+" مش رقم: "+v);else if(x<0)why.push(n+" بالسالب "+v);else if(x===0)why.push(n+" = 0");else if(nl.includes("disc")&&x>100)why.push(n+" أكبر من 100%: "+v);}});
+      if(why.length){bad++;badList.push({r:ri+1,why:why.join(" | "),row:r});}});
+    return{head:outHead,rows,missing,inRows:body.length,found:idx.filter(i=>i!=null).length,bad,badList,hdrRow:h+1};
   }
   let M=null,MSheet=null,MAll=[];
-  function recFromUI(){const keep=[...document.querySelectorAll("#xCols input:checked")].map(c=>MAll[+c.dataset.i]);
-    return{hdr:parseInt($x("xHdr").value,10)||1,keep:MAll.length?keep:null,dropEmpty:$x("xDropE").checked,needCol:$x("xNeed").value,skipBot:parseInt($x("xBot").value,10)||0};}
-  function drawCols(keepSet,needVal){
+  const colRow=(n,i,on,al,f)=>{const kn=KNOWN[nh(n)];if(al==null)al=kn?kn.al:"";if(f==null)f=kn?kn.f:"";
+    return '<div style="border-top:1px solid #eee;padding:5px 0"><label style="display:flex;align-items:center;gap:8px;color:#111;margin:0"><input type="checkbox" data-i="'+i+'" '+(on?"checked":"")+' style="width:auto;margin:0"> <b>'+esc(n)+'</b></label>'+
+      '<input data-al="'+i+'" value="'+esc(al)+'" placeholder="أسماء بديلة في ملفات الشركة (بفاصلة)" style="font-size:13px;padding:6px;margin:3px 0"><select data-fm="'+i+'" style="padding:6px;font-size:13px"><option value="">بدون تنسيق</option><option value="dash5"'+(f==="dash5"?" selected":"")+'>كود: شرطة بعد كل 5</option><option value="n3"'+(f==="n3"?" selected":"")+'>رقم بـ 3 كسور</option><option value="n2"'+(f==="n2"?" selected":"")+'>رقم بكسرين</option></select></div>';};
+  function recFromUI(){const keep=[],alias={},fmt={};document.querySelectorAll("#xCols input[data-i]").forEach(c=>{if(!c.checked)return;const n=MAll[+c.dataset.i];keep.push(n);const a=document.querySelector('#xCols [data-al="'+c.dataset.i+'"]'),f=document.querySelector('#xCols [data-fm="'+c.dataset.i+'"]');alias[n]=a?a.value.trim():"";fmt[n]=f?f.value:"";});
+    return{hdr:parseInt($x("xHdr").value,10)||1,keep:MAll.length?keep:null,alias,fmt,dropEmpty:$x("xDropE").checked,needCol:$x("xNeed").value,skipBot:parseInt($x("xBot").value,10)||0};}
+  function drawCols(keepSet,needVal,rec){
     const a=aoa(M,MSheet),h=Math.max(1,parseInt($x("xHdr").value,10)||1)-1,head=(a[h]||[]).map(x=>String(sv(x)).trim());
     MAll=head.filter(x=>x!=="");
-    $x("xCols").innerHTML=MAll.map((n,i)=>'<label style="display:flex;align-items:center;gap:8px;color:#111;margin:3px 0"><input type="checkbox" data-i="'+i+'" '+(!keepSet||keepSet.has(nh(n))?"checked":"")+' style="width:auto;margin:0"> '+esc(n)+"</label>").join("")||"مفيش عناوين في الصف ده";
+    $x("xCols").innerHTML=MAll.map((n,i)=>colRow(n,i,!keepSet||keepSet.has(nh(n)),rec&&rec.alias?(rec.alias[n]||""):null,rec&&rec.fmt?(rec.fmt[n]||""):null)).join("")||"مفيش عناوين في الصف ده";
     $x("xNeed").innerHTML='<option value="">— مفيش —</option>'+MAll.map(n=>'<option>'+esc(n)+"</option>").join("");if(needVal)$x("xNeed").value=needVal;
   }
   function sheetPick(boxId,f,onChange){const b=$x(boxId);if(f.sheets.length<2){b.innerHTML="";return;}
     b.innerHTML='<label>الشيت</label><select>'+f.sheets.map((s,i)=>'<option value="'+i+'">'+esc(s)+"</option>").join("")+"</select>";b.firstChild.nextSibling.onchange=()=>onChange(f.sheets[+b.querySelector("select").value]);}
   $x("xmFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{say("بقرا الماستر...");M=await readF(f);MSheet=M.sheets[0];
       $x("xHdr").value=guessHdr(aoa(M,MSheet));drawCols();sheetPick("xmSheetBox",M,s=>{MSheet=s;$x("xHdr").value=guessHdr(aoa(M,MSheet));drawCols();});say("الماستر: "+f.name);}catch(er){say(er.message,1);}};
-  $x("xHdr").onchange=()=>{if(M)drawCols(new Set([...document.querySelectorAll("#xCols input:checked")].map(c=>nh(MAll[+c.dataset.i]))),$x("xNeed").value);};
+  $x("xHdr").onchange=()=>{if(M)drawCols(new Set([...document.querySelectorAll("#xCols input[data-i]:checked")].map(c=>nh(MAll[+c.dataset.i]))),$x("xNeed").value,recFromUI());};
   /* وصفات محفوظة */
   const RK="toyota_x_recipes";const recs=()=>{try{return JSON.parse(localStorage.getItem(RK)||"{}");}catch(e){return{};}};
   function drawRecs(){const r=recs();$x("xRecSel").innerHTML='<option value="">وصفات محفوظة...</option>'+Object.keys(r).map(k=>"<option>"+esc(k)+"</option>").join("");}
   $x("xRecSave").onclick=()=>{if(!M){alert("اختار الماستر الأول");return;}const n=prompt("اسم الوصفة:");if(!n)return;const r=recs();r[n]=recFromUI();try{localStorage.setItem(RK,JSON.stringify(r));}catch(e){}drawRecs();$x("xRecSel").value=n;say("اتحفظت الوصفة: "+n);};
   $x("xRecDel").onclick=()=>{const n=$x("xRecSel").value;if(!n||!confirm("تحذف الوصفة "+n+"؟"))return;const r=recs();delete r[n];try{localStorage.setItem(RK,JSON.stringify(r));}catch(e){}drawRecs();};
   $x("xRecSel").onchange=()=>{const n=$x("xRecSel").value,r=recs()[n];if(!r)return;$x("xHdr").value=r.hdr;$x("xDropE").checked=!!r.dropEmpty;$x("xBot").value=r.skipBot||0;
-    if(M)drawCols(new Set((r.keep||[]).map(nh)),r.needCol);else{MAll=(r.keep||[]).slice();$x("xCols").innerHTML=MAll.map((n,i)=>'<label style="display:flex;align-items:center;gap:8px;color:#111;margin:3px 0"><input type="checkbox" data-i="'+i+'" checked style="width:auto;margin:0"> '+esc(n)+"</label>").join("");
+    if(M)drawCols(new Set((r.keep||[]).map(nh)),r.needCol,r);else{MAll=(r.keep||[]).slice();$x("xCols").innerHTML=MAll.map((n,i)=>colRow(n,i,true,(r.alias||{})[n]||"",(r.fmt||{})[n]||"")).join("");
       $x("xNeed").innerHTML='<option value="">— مفيش —</option>'+MAll.map(n=>"<option>"+esc(n)+"</option>").join("");$x("xNeed").value=r.needCol||"";}
     say("اتحمّلت الوصفة: "+n+(M?"":" (من غير ماستر — تقدر تطبّقها على ملفات على طول)"));};
   /* تطبيق على ملفات */
-  $x("xaFiles").onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const rc=recFromUI(),fmt=$x("xaFmt").value,out=[],notes=[];
+  let AF=[];
+  const okExt=n=>/\.(xlsx|xlsm|xls|csv|dbf)$/i.test(n);
+  function listAF(){$x("xaList").innerHTML=AF.length?'<div class="hint">'+AF.length+" ملف: "+AF.map(f=>esc(f.name)).join(" · ")+"</div>":"";}
+  async function runAF(){const rc=recFromUI(),fmt=$x("xaFmt").value,out=[],notes=[],all=[],reds=[];
+    if(!AF.length){showOut("xaOut",[],[]);return;}
     if(!rc.keep||!rc.keep.length){say("اختار الماستر أو وصفة محفوظة الأول",1);return;}
-    try{for(const f of fs){say("بنفّذ "+f.name+"...");const r=await readF(f),a=aoa(r),o=applyRec(a,rc);
-        if(!o.found){notes.push("⚠️ "+f.name+": العناوين مش متطابقة مع الماستر — اتسابت");continue;}
+    try{for(const f of AF){say("بنفّذ "+f.name+"...");const r=await readF(f),a=aoa(r),o=applyRec(a,rc);
+        if(!o.found){notes.push("⚠️ "+f.name+": العناوين مش متطابقة مع الماستر — اتسابت. (جرّب تكتب أسماء بديلة للأعمدة)");continue;}
         if(o.missing.length)notes.push("⚠️ "+f.name+": أعمدة مش موجودة (اتسابت فاضية): "+o.missing.join("، "));
-        out.push({name:safe(base(f.name))+" - معدّل"+ext(fmt),data:wbBytes([{name:r.sheets[0],head:o.head,rows:o.rows}],fmt),info:o.inRows+" صف ← "+o.rows.length+" صف · "+o.head.length+" عمود"});}
-      showOut("xaOut",out,notes);say("خلص: "+out.length+" ملف");}catch(er){say(er.message,1);}};
+        if(o.bad){notes.push("🔴 "+f.name+": "+o.bad+" صف فيه مشكلة");o.badList.forEach(b=>reds.push([base(f.name),b.r].concat(b.row).concat([b.why])));}
+        all.push(...o.rows);
+        out.push({name:safe(base(f.name))+" - معدّل"+ext(fmt),data:fmtOut(o.head,o.rows,fmt,r.sheets[0]),info:o.inRows+" صف ← "+o.rows.length+" صف · "+o.head.length+" عمود · العناوين في صف "+o.hdrRow});}
+      if($x("xaMerge").checked&&out.length>1){const hd=rc.keep;out.push({name:"ALL_INVOICES"+ext(fmt),data:fmtOut(hd,all,fmt,"ALL"),info:all.length+" صف (كل الفواتير)"});}
+      if(reds.length)out.push({name:"RED_ROWS_الصفوف_الحمرا.xlsx",data:wbBytes([{name:"الصفوف الحمرا",head:["الملف","رقم الصف"].concat(rc.keep,["المشكلة"]),rows:reds}],"xlsx"),info:"🔴 "+reds.length+" صف محتاج مراجعة"});
+      showOut("xaOut",out,notes);say("خلص: "+out.length+" ملف");}catch(er){say(er.message,1);}}
+  function fmtOut(head,rows,fmt,sn){if(fmt==="dbf")return dbfBuild(head,rows,"windows-1256").data;return wbBytes([{name:sn,head,rows}],fmt);}
+  $x("xaFiles").onchange=e=>{const fs=[...e.target.files].filter(f=>okExt(f.name)),sk=[...e.target.files].length-fs.length;
+    fs.forEach(f=>{if(!AF.some(x=>x.name===f.name&&x.size===f.size))AF.push(f);});e.target.value="";listAF();if(sk)say("اتجاهلت "+sk+" ملف مش إكسيل",1);runAF();};
+  $x("xaFmt").onchange=runAF;$x("xaMerge").onchange=runAF;
+  $x("xaClr").onclick=()=>{AF=[];listAF();$x("xaOut").innerHTML="";say("");};
   /* تقسيم بالخصم */
   let SF=null,SSheet=null;
   function discOf(v){if(v===""||v==null)return{k:"",lab:"بدون خصم",n:-1};
@@ -2676,16 +2727,35 @@ function capCheck(loc){
     if(m){let p=parseFloat(m[1].replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,٫]/,"."));if(!isNaN(p)){if(!/%/.test(s)&&p>0&&p<=1)p=Math.round(p*10000)/100;return{k:"n"+p,lab:"خصم "+p+"%",n:p};}}
     return{k:"t"+s,lab:s,n:1e9};}
   function sdraw(){if(!SF)return;const a=aoa(SF,SSheet),h=Math.max(1,parseInt($x("xsHdr").value,10)||1)-1,head=(a[h]||[]).map(x=>String(sv(x)).trim());
+    {const cu=$x("xsInv").value;$x("xsInv").innerHTML=head.map((n,i)=>n?'<option value="'+i+'">'+esc(n)+"</option>":"").join("");const ii=head.findIndex(n=>/فاتورة|invoice|billing/i.test(n));if(cu&&head[+cu])$x("xsInv").value=cu;else if(ii>=0)$x("xsInv").value=ii;}
     const cur=$x("xsCol").value;$x("xsCol").innerHTML=head.map((n,i)=>n?'<option value="'+i+'">'+esc(n)+"</option>":"").join("");
     const gi=head.findIndex(n=>/خصم|disc|dis%|%/i.test(n));if(cur&&head[+cur])$x("xsCol").value=cur;else if(gi>=0)$x("xsCol").value=gi;spreview();}
   function sgroups(){const a=aoa(SF,SSheet),h=Math.max(1,parseInt($x("xsHdr").value,10)||1)-1,ci=parseInt($x("xsCol").value,10);const g=new Map();
     a.slice(h+1).forEach(r=>{if(!r.some(v=>v!==""&&v!=null))return;const d=discOf(r[ci]);if(!g.has(d.k))g.set(d.k,{d,rows:[]});g.get(d.k).rows.push(r);});
     return{a,h,gs:[...g.values()].sort((p,q)=>p.d.n-q.d.n)};}
-  function spreview(){if(!SF||isNaN(parseInt($x("xsCol").value,10))){$x("xsPrev").innerHTML="";return;}const{gs}=sgroups();
+  function spreview(){if(!SF){$x("xsPrev").innerHTML="";return;}
+    if($x("xsBy").value==="inv"){const a=aoa(SF,SSheet),h=Math.max(1,parseInt($x("xsHdr").value,10)||1)-1,ci=parseInt($x("xsInv").value,10),m=new Map();a.slice(h+1).forEach(r=>{const v=sv(r[ci]);if(v==="")return;const k=typeof v==="number"&&Number.isInteger(v)?String(v):String(v).trim();m.set(k,(m.get(k)||0)+1);});
+      $x("xsPrev").innerHTML='<div class="hint" style="margin-top:6px"><b>'+m.size+"</b> فاتورة · "+[...m.values()].reduce((s,x)=>s+x,0)+" صف</div>";return;}
+    if(isNaN(parseInt($x("xsCol").value,10))){$x("xsPrev").innerHTML="";return;}const{gs}=sgroups();
     $x("xsPrev").innerHTML='<div class="hint" style="margin-top:6px">'+gs.map(g=>esc(g.d.lab)+": <b>"+g.rows.length+"</b> صف").join(" · ")+"</div>";}
   $x("xsFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{say("بقرا الملف...");SF=await readF(f);SSheet=SF.sheets[0];$x("xsHdr").value=guessHdr(aoa(SF,SSheet));sheetPick("xsSheetBox",SF,s=>{SSheet=s;$x("xsHdr").value=guessHdr(aoa(SF,SSheet));sdraw();});sdraw();say("");}catch(er){say(er.message,1);}};
-  $x("xsHdr").onchange=sdraw;$x("xsCol").onchange=spreview;
-  $x("xsGo").onclick=()=>{if(!SF){say("اختار الملف الأول",1);return;}try{const{a,h,gs}=sgroups(),ci=parseInt($x("xsCol").value,10);let head=(a[h]||[]).map(x=>String(sv(x)).trim()),keepIdx=head.map((_,i)=>i),notes=[];
+  $x("xsHdr").onchange=sdraw;$x("xsCol").onchange=spreview;$x("xsInv").onchange=spreview;
+  $x("xsBy").onchange=()=>{const v=$x("xsBy").value==="inv";$x("xsInvBox").hidden=!v;$x("xsDiscBox").hidden=v;$x("xsMode").parentNode&&0;spreview();};
+  function fcol(head,names){const low=head.map(x=>nh(x));for(const n of names){const i=low.indexOf(nh(n));if(i>=0)return i;}for(const n of names){const i=low.findIndex(x=>x.includes(nh(n)));if(i>=0)return i;}return -1;}
+  function splitInv(){const a=aoa(SF,SSheet),h=Math.max(1,parseInt($x("xsHdr").value,10)||1)-1,head=(a[h]||[]).map(x=>String(sv(x)).trim()),ci=parseInt($x("xsInv").value,10),mode=$x("xsInvMode").value;
+    const g=new Map();a.slice(h+1).forEach(r=>{let v=sv(r[ci]);if(v==="")return;const k=typeof v==="number"&&Number.isInteger(v)?String(v):String(v).trim();if(!g.has(k))g.set(k,[]);g.get(k).push(r);});
+    if(!g.size)throw new Error("مفيش فواتير في العمود ده");
+    let cols,heads,fm;
+    if(mode==="four"){const want=[["FITEMNO","Part Number","ITEMNO"],["FQTY","Issued Quantity","QTY"],["FPRICE","Unit Price","PRICE"],["FDISC","Discount %","DISC"]];
+      cols=want.map(w=>fcol(head,w));fm=["dash5","n3","n2","n2"];const keepI=cols.map((c,i)=>c>=0?i:-1).filter(i=>i>=0);cols=keepI.map(i=>cols[i]);fm=keepI.map(i=>fm[i]);heads=keepI.map(i=>want[i][0]);}
+    else{cols=head.map((_,i)=>i).filter(i=>i!==ci&&head[i]!=="");heads=cols.map(c=>head[c]);const it=fcol(heads,["FITEMNO","Part Number","ITEMNO"]);fm=heads.map((_,i)=>(it>=0?i===it:i===0)?"dash5":"");}
+    if(!cols.length)throw new Error("ملقيتش الأعمدة المطلوبة");
+    const out=[];[...g.keys()].forEach(k=>{const rows=g.get(k).map(r=>cols.map((c,i)=>{const v=sv(r[c]);if(fm[i]==="dash5"){const s=String(v).replace(/[-\s]/g,"");return s.length>=6?dash5(s):s;}return fmtV(v,fm[i]);}));
+      out.push({name:safe(k).slice(0,60)+".xlsx",data:wbBytes([{name:k.slice(0,31),head:heads,rows}],"xlsx"),info:rows.length+" صف"});});
+    const keys=[...g.keys()];out.push({name:"الفواتير.xlsx",data:wbBytes([{name:"الفواتير",head:["رقم الفاتورة"],rows:keys.map(k=>[k]).concat([["عدد الفواتير: "+keys.length]])}],"xlsx"),info:keys.length+" فاتورة"});
+    out.push({name:"الفواتير.txt",data:new TextEncoder().encode(keys.join("\n")+"\n\nعدد الفواتير: "+keys.length+"\n"),info:""});
+    return out;}
+  $x("xsGo").onclick=()=>{if(!SF){say("اختار الملف الأول",1);return;}try{if($x("xsBy").value==="inv"){const o=splitInv();showOut("xsOut",o,[]);say("اتقسّم لـ "+(o.length-2)+" فاتورة");return;}const{a,h,gs}=sgroups(),ci=parseInt($x("xsCol").value,10);let head=(a[h]||[]).map(x=>String(sv(x)).trim()),keepIdx=head.map((_,i)=>i),notes=[];
       if($x("xsRec").checked){const rc=recFromUI();if(rc.keep&&rc.keep.length){const map=new Map();head.forEach((x,i)=>{const k=nh(x);if(k&&!map.has(k))map.set(k,i);});keepIdx=rc.keep.map(n=>map.get(nh(n))).filter(i=>i!=null);}}
       const outHead=keepIdx.map(i=>head[i]),out=[];
       const mk=g=>g.rows.map(r=>keepIdx.map(i=>sv(r[i])));
@@ -2737,6 +2807,7 @@ function capCheck(loc){
       if(vals.length&&vals.every(v=>typeof v==="number"&&isFinite(v))){let il=1,dc=0;vals.forEach(v=>{const s=Math.abs(v).toFixed(6).replace(/0+$/,"").replace(/\.$/,""),p=s.split(".");il=Math.max(il,p[0].length+(v<0?1:0));dc=Math.max(dc,(p[1]||"").length);});len=il+(dc?dc+1:0);if(len<=18){t="N";dec=dc;}}
       if(t==="C"&&vals.length&&vals.every(v=>v instanceof Date)){t="D";len=8;}
       if(t==="C"){len=1;vals.forEach(v=>{len=Math.max(len,toB(v instanceof Date?v.toISOString().slice(0,10):clean(v)).length);});len=Math.min(254,len);}
+      const sp=DBFSPEC[String(h).trim().toUpperCase()];if(sp){t=sp[0];len=sp[1];dec=sp[2];}
       flds.push({orig:h,name:k,t,len,dec,i});});
     const rl=1+flds.reduce((s,f)=>s+f.len,0),hl=32+32*flds.length+1,buf=new Uint8Array(hl+rl*rows.length+1),dv=new DataView(buf.buffer),d=new Date();
     buf[0]=3;buf[1]=d.getFullYear()-1900;buf[2]=d.getMonth()+1;buf[3]=d.getDate();dv.setUint32(4,rows.length,true);dv.setUint16(8,hl,true);dv.setUint16(10,rl,true);buf[29]=LD[label]||0;
@@ -2744,7 +2815,7 @@ function capCheck(loc){
     buf[32+32*flds.length]=0x0D;let p=hl;
     rows.forEach(r=>{buf[p++]=0x20;flds.forEach(f=>{const v=r[f.i];let bytes;
       if(v===""||v==null)bytes=[];
-      else if(f.t==="N")bytes=toB(v.toFixed(f.dec).padStart(f.len," "));
+      else if(f.t==="N"){const nv=typeof v==="number"?v:parseFloat(String(v).replace(/,/g,""));bytes=toB((isNaN(nv)?0:nv).toFixed(f.dec).padStart(f.len," "));}
       else if(f.t==="D"){const x=new Date(v.getTime()+43200000);bytes=toB(x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0"));}
       else bytes=toB(v instanceof Date?v.toISOString().slice(0,10):clean(v));
       for(let k=0;k<f.len;k++)buf[p++]=k<bytes.length?bytes[k]:0x20;});});
@@ -2762,8 +2833,18 @@ function capCheck(loc){
         else out.push({name:nm+".xlsx",data:wbBytes(r.sheets.map(s=>{const b=aoa(r,s),h2=hv>0?hv-1:guessHdr(b)-1;const hh=(b[h2]||[]).map(x=>String(sv(x)).trim());return{name:s,head:hh,rows:b.slice(h2+1).map(x=>hh.map((_,i)=>sv(x[i])))};}),"xlsx"),info:r.sheets.length+" شيت"});}
       if(fmt==="csv")notes.push("CSV بياخد أول شيت بس من كل ملف.");if(fmt==="dbf")notes.push("DBF بياخد أول شيت بس من كل ملف.");
       showOut("xdOut",out,notes);say("اتحوّل "+out.length+" ملف");}catch(er){say(er.message,1);}};
+  /* قائمة الملفات */
+  let LF=[];
+  const ldt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());};
+  function lrows(){const k=$x("xlKind").value;return LF.filter(f=>k==="all"||(k==="pdf"&&/\.pdf$/i.test(f.name))||(k==="excel"&&/\.(xlsx|xls|xlsm)$/i.test(f.name))).sort((a,b)=>a.name.localeCompare(b.name,"en",{numeric:true}));}
+  function linfo(){$x("xlInfo").textContent=LF.length?(lrows().length+" ملف من "+LF.length):"";}
+  const lpick=e=>{LF=[...e.target.files];linfo();};
+  $x("xlFiles").onchange=lpick;$x("xlDir").onchange=lpick;$x("xlKind").onchange=linfo;
+  $x("xlGo").onclick=()=>{const l=lrows();if(!l.length){say("اختار ملفات الأول",1);return;}
+    const rows=l.map(f=>{const i=f.name.lastIndexOf(".");return[i>0?f.name.slice(0,i):f.name,i>0?f.name.slice(i+1).toUpperCase():"",Math.round(f.size/1024*10)/10,ldt(f.lastModified)];});
+    const d=new Date(),p=n=>String(n).padStart(2,"0");showOut("xlOut",[{name:"قائمة_"+p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()+".xlsx",data:wbBytes([{name:"قائمة الملفات",head:["اسم الملف (بدون الامتداد)","النوع","الحجم KB","تاريخ التعديل"],rows}],"xlsx"),info:rows.length+" ملف"}],[]);say("");};
   /* تبويبات فرعية */
-  const SUB={C:"xvC",S:"xvS",G:"xvG",P:"xvP",D:"xvD"};
+  const SUB={C:"xvC",S:"xvS",G:"xvG",P:"xvP",D:"xvD",L:"xvL"};
   function sub(k){for(const x in SUB){$x(SUB[x]).hidden=x!==k;$x("xb"+x).className=x===k?"on":"";}say("");try{localStorage.setItem("toyota_x_sub",k);}catch(e){}}
   for(const x in SUB)$x("xb"+x).onclick=()=>sub(x);
   drawRecs();
