@@ -1,9 +1,9 @@
 /* مستودع تويوتا - service worker: الشبكة أولاً، والكاش احتياطي لو مفيش نت.
    اسم الكاش بيتغيّر مع كل نسخة، فالتحديث بيظهر فوراً من غير ما تحتاج تمسح بيانات الموقع. */
-var V = "toyota-v8.5";
+var V = "toyota-v8.9";
 var CORE = [
   "./", "manifest.json", "icon-192.png", "icon-512.png",
-  "vendor/JsBarcode.all.min.js", "vendor/qrcode.min.js", "vendor/html5-qrcode.min.js", "vendor/exceljs.min.js"
+  "vendor/JsBarcode.all.min.js", "vendor/qrcode.min.js", "vendor/html5-qrcode.min.js", "vendor/exceljs.min.js", "vendor/xlsx.full.min.js"
 ];
 
 self.addEventListener("install", function (e) {
