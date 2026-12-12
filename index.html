@@ -138,7 +138,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 })();
 </script>
 
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v9.14</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v9.16</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button><button id="tT">🚚 النقل</button><button id="tM">🧰 أدواتي</button></div><div hidden><button id="tF"></button><button id="tX"></button><button id="tP"></button><button id="tO"></button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -313,8 +313,9 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 </div>
 
 <div id="pP" hidden><div class="tabs toolsNav"><button data-go="m">🧰 أدواتي</button><button data-go="f">📤 نقل ملفات</button><button data-go="x">📊 إكسيل</button><button data-go="p">💰 أسعار</button><button data-go="o">🛠 أدوات</button></div>
+  <div id="pCols"></div>
   <div class="card"><b>🔍 بحث في الداتا</b>
-    <input id="pQ" placeholder="اكتب أول رقم القطعة وهيطلع كل اللي بيبدأ بيه…" autocomplete="off">
+    <div style="display:flex;gap:6px"><input id="pQ" placeholder="اكتب أول رقم القطعة وهيطلع كل اللي بيبدأ بيه…" autocomplete="off" style="flex:1"><button class="b-white" id="pQScan" type="button">📷</button></div>
     <div id="pRes" class="xScroll"></div>
   </div>
   <div class="card"><b>💰 داتا أسعار تويوتا (من الفواتير)</b>
@@ -332,10 +333,10 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
     <button class="b-white sm" id="pSyNow" type="button">🔄 زامن الآن</button></div>
   <div class="card" id="pManCard"><b>✍️ تسجيل يدوي</b>
     <div class="hint">ضيف أو عدّل صنف بإيدك (من غير فاتورة أو ملف). لو الصنف موجود هيتحدّث.</div>
-    <label>رقم القطعة</label><input id="pmCode" dir="ltr" autocapitalize="characters" placeholder="04465-60340">
+    <label>رقم القطعة</label><div style="display:flex;gap:6px"><input id="pmCode" dir="ltr" autocapitalize="characters" placeholder="04465-60340" style="flex:1"><button class="b-white" id="pmScan" type="button">📷</button></div>
     <label>الاسم (اختياري)</label><input id="pmName">
     <div class="row" style="gap:6px"><div><label>السعر قبل الخصم</label><input id="pmPrice" type="number" step="0.01" inputmode="decimal"></div><div><label>الخصم %</label><input id="pmDisc" type="number" step="0.01" inputmode="decimal"></div></div>
-    <div class="hint" id="pmCalc"></div>
+    <div id="pXn"></div><div class="hint" id="pmCalc"></div>
     <label>سعر عرض (اختياري — بيتسجل في «عرض يدوي»)</label><input id="pmOff" type="number" step="0.01" inputmode="decimal">
     <div style="display:flex;gap:6px;margin-top:8px"><button class="b-green" id="pmSave" type="button" style="flex:1">💾 احفظ</button><button class="b-white" id="pmClr" type="button">مسح</button></div></div>
   <div class="card"><div style="display:flex;gap:6px;align-items:center"><b style="flex:1">📚 كل الأرقام <span id="pAllN" class="hint" style="margin:0"></span></b><button class="b-white sm" id="pAllX" type="button">⬇ Excel</button></div>
@@ -560,10 +561,11 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 
 <div id="mvS" hidden>
   <div id="shCols"></div>
+  <div style="display:flex;gap:6px;align-items:center;margin:4px 0"><span class="hint xsStat" style="margin:0;flex:1"></span><button class="b-white sm xsNow" type="button">🔄 زامن</button></div>
   <div class="tabs" id="shL"><button data-l="co" class="on">🏢 الشركة</button><button data-l="sup">🚛 باقي الموردين</button></div>
   <div class="card"><b>➕ تسجيل جديد</b> <span class="hint" id="shSave" style="margin:0"></span>
     <div id="shSupW" hidden><label>المورد</label><select id="shSupS"></select><input id="shSup" placeholder="اسم المورد الجديد" style="margin-top:6px"></div>
-    <label>الرقم (رقم القطعة)</label><input id="shCode" placeholder="رقم القطعة" autocomplete="off"><div class="hint" id="shNm" style="margin:2px 0"></div>
+    <label>الرقم (رقم القطعة)</label><div style="display:flex;gap:6px"><input id="shCode" placeholder="رقم القطعة" autocomplete="off" style="flex:1"><button class="b-white" id="shScan" type="button">📷</button></div><div class="hint" id="shNm" style="margin:2px 0"></div>
     <div style="display:flex;gap:6px"><div style="flex:1"><label>الكمية</label><input id="shQty" type="number" inputmode="decimal" value="1"></div><div style="flex:1"><label>السبب</label><select id="shTyp"><option>ناقص</option><option>زيادة</option></select></div></div>
     <div style="display:flex;gap:6px"><div style="flex:1"><label>رقم الإدخال</label><input id="shEnt"></div><div style="flex:1"><label>كود1 / رقم الفاتورة</label><input id="shC1"></div></div>
     <label>تاريخ التبليغ</label><input id="shDt" type="date">
@@ -572,18 +574,19 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
     <button id="shAdd" type="button" style="margin-top:8px">💾 سجّل</button></div>
   <div class="card"><div style="display:flex;gap:6px"><input id="shQ" placeholder="🔎 بحث بالرقم أو الملاحظات" style="flex:1"><select id="shF"><option value="">الكل</option><option value="p">لسه (مخلصش)</option><option value="d">خلصان ✔</option><option value="ن">ناقص</option><option value="ز">زيادة</option></select></div>
     <div class="hint" id="shCnt"></div><div id="shList"></div>
-    <div style="display:flex;gap:6px"><button class="b-white" id="shXl" type="button">⬇ Excel للقائمة دي</button><button class="b-white" id="shImp" type="button">⬆ استيراد Excel</button><input type="file" id="shImpF" accept=".xlsx,.xls,.csv" hidden></div></div>
+    <div style="display:flex;gap:6px"><button class="b-white" id="shWa" type="button">📋 انسخ النواقص لواتساب</button><button class="b-white" id="shXl" type="button">⬇ Excel للقائمة دي</button><button class="b-white" id="shImp" type="button">⬆ استيراد Excel</button><input type="file" id="shImpF" accept=".xlsx,.xls,.csv" hidden></div></div>
 </div>
 <div id="mvK" hidden>
   <div id="kCols"></div>
+  <div style="display:flex;gap:6px;align-items:center;margin:4px 0"><span class="hint xsStat" style="margin:0;flex:1"></span><button class="b-white sm xsNow" type="button">🔄 زامن</button></div>
   <div class="card"><b>📦 دمج أصناف في كارتون</b> <span class="hint" id="kSave" style="margin:0"></span>
     <div class="hint">اكتب رقم الكارتون وضيف الأصناف اللي جواه. لو الصنف موجود في نفس الكارتون بيتدمج (الكمية بتتجمّع والصور بتتضاف لحد 5 صور للرقم).</div>
-    <label>رقم الكارتون</label><input id="kBox" list="kBoxL" placeholder="مثلاً 12" autocomplete="off"><datalist id="kBoxL"></datalist>
-    <label>رقم القطعة</label><input id="kCode" dir="ltr" autocomplete="off" placeholder="04465-60340"><div class="hint" id="kNm" style="margin:2px 0"></div>
+    <label>رقم الكارتون</label><div style="display:flex;gap:6px"><input id="kBox" list="kBoxL" placeholder="مثلاً 12" autocomplete="off" style="flex:1"><button class="b-white" id="kBoxScan" type="button">📷 مسح</button></div><datalist id="kBoxL"></datalist>
+    <label>رقم القطعة</label><div style="display:flex;gap:6px"><input id="kCode" dir="ltr" autocomplete="off" placeholder="04465-60340" style="flex:1"><button class="b-white" id="kCodeScan" type="button">📷</button></div><div class="hint" id="kNm" style="margin:2px 0"></div>
     <div style="display:flex;gap:6px"><div style="flex:1"><label>الكمية</label><input id="kQty" type="number" inputmode="decimal" value="1"></div><div style="flex:2"><label>ملاحظة</label><input id="kNote"></div></div>
     <label>📷 صور (لحد 5)</label><input type="file" id="kImg" accept="image/*" multiple><div id="kPrev" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
     <div id="kXn"></div>
-    <button id="kAdd" type="button" style="margin-top:8px;width:100%">💾 سجّل في الكارتون</button></div>
+    <button id="kAdd" type="button" style="margin-top:8px;width:100%">💾 سجّل في الكارتون</button><button class="b-blue" id="kScanAll" type="button" style="margin-top:6px;width:100%">📷 امسح أصناف الكارتون واحد ورا التاني</button></div>
   <div class="card"><div style="display:flex;gap:6px"><input id="kQ" placeholder="🔎 كارتون أو رقم قطعة أو ملاحظة" style="flex:1"><button class="b-white sm" id="kXl" type="button">⬇ Excel</button></div>
     <div class="hint" id="kCnt"></div><div id="kList"></div></div>
 </div>
@@ -3136,6 +3139,21 @@ function capCheck(loc){
 })();
 
 /* ===== 💰 داتا أسعار تويوتا من الفواتير ===== */
+/* ===== أعمدة إضافية (مشتركة) ===== */
+window.__colsH=function(key,bar,form,onChange){
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const get=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]");}catch(e){return[];}},set=a=>{try{localStorage.setItem(key,JSON.stringify(a));}catch(e){}};
+  const B=document.getElementById(bar),F=document.getElementById(form);
+  function draw(){const c=get();B.innerHTML='<div class="card" style="padding:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="b-white sm" type="button" data-addc="1">➕ عمود جديد</button>'+c.map((n,i)=>'<span style="background:#eef2ff;border-radius:14px;padding:4px 10px;font-size:13px">'+esc(n)+' <b data-delc="'+i+'" style="color:#dc2626;cursor:pointer">✖</b></span>').join("")+'</div>'+(c.length?"":'<div class="hint" style="margin:4px 0 0">ضيف أي عمود تحتاجه (مثلاً: المورد، السعر، المكان) وهيظهر في كل سجل وفي الإكسيل.</div>')+'</div>';
+    F.innerHTML=c.map(n=>'<label>'+esc(n)+'</label><input class="xcn" data-c="'+esc(n)+'">').join("");}
+  B.onclick=e=>{if(e.target.dataset.addc){const n=(prompt("اسم العمود الجديد؟")||"").trim();if(!n)return;const c=get();if(c.includes(n)){alert("العمود موجود");return;}c.push(n);set(c);draw();onChange&&onChange();}
+    else if(e.target.dataset.delc!==undefined){const c=get(),n=c[+e.target.dataset.delc];if(!confirm("تشيل عمود «"+n+"» من الشاشة؟ (قيمه المحفوظة في السجلات مش بتتمسح)"))return;c.splice(+e.target.dataset.delc,1);set(c);draw();onChange&&onChange();}};
+  draw();
+  return{get,formVals(){const o={};F.querySelectorAll(".xcn").forEach(i=>{if(i.value.trim())o[i.dataset.c]=i.value.trim();i.value="";});return o;},
+    fields(x){return get().map(n=>'<input class="xc" data-c="'+esc(n)+'" placeholder="'+esc(n)+'" value="'+esc((x||{})[n]||"")+'">').join("");},
+    vals(x){return get().map(n=>(x||{})[n]||"");}};
+};
+
 (function(){
   const $p=id=>document.getElementById(id),Hh=()=>window.__x.H;
   let db=null,P=new Map(),OFF=[],INV=new Map(),loaded=false;
@@ -3190,6 +3208,7 @@ function capCheck(loc){
     up.o.forEach(r=>{OFF=OFF.filter(o=>o.id!==r.id);OFF.push(r);});OFF=OFF.filter(o=>!dl.o.includes(o.id));
     up.i.forEach(r=>INV.set(r.id,r));dl.i.forEach(k=>INV.delete(k));
     stat();try{drawOff();invDraw();}catch(e){}}
+  const PC=window.__colsH("toyota_cols_p","pCols","pXn",()=>{try{$p("pQ").oninput&&$p("pQ").oninput();}catch(e){}});
   const r2=n=>Math.round(n*100)/100,K=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");
 
   function invDraw(){const e=$p("pInvL");if(!e)return;const q=($p("pInvQ").value||"").trim().toLowerCase(),kq=K(q);
@@ -3246,6 +3265,7 @@ function capCheck(loc){
         return '<div style="margin-top:4px;padding:6px 8px;background:#ecfdf5;border-radius:8px;color:#065f46">🏷 <b>'+esc(f.name)+"</b> <span class=\"hint\" style=\"margin:0\">"+esc(f.date||"")+"</span><br>سعر العرض: <b style=\"font-size:17px\">"+(aft!=null?r2(aft):"—")+"</b>"+(dis!=null?" · خصم <b>"+r2(dis)+"%</b>":"")+"</div>";}).join("")+(offs.length>6?'<div class="hint">و '+(offs.length-6)+" عروض أقدم</div>":"");
     else h+='<div class="hint" style="margin:4px 0">مفيش عروض على القطعة دي</div>';
     if(r.hist&&r.hist.length>1)h+='<details style="margin-top:4px"><summary class="hint" style="margin:0">سجل الأسعار ('+r.hist.length+")</summary>"+r.hist.map(x=>'<div class="hint" style="margin:0">'+esc(x.d||"")+" · "+r2(x.p)+(x.s!=null?" · خصم "+r2(x.s)+"%":"")+(x.i?" · "+esc(x.i):"")+"</div>").join("")+"</details>";
+    if(r.price!=null&&PC.get().length)h+='<div data-pxk="'+esc(r.k)+'" style="margin-top:6px">'+PC.fields(r.x)+'</div>';
     h+='<div style="display:flex;gap:6px;margin-top:6px"><button class="b-white sm" data-pedit="'+esc(r.k)+'" type="button">✏️ تعديل</button>'+(r.price!=null?'<button class="b-white sm" data-pdel="'+esc(r.k)+'" type="button" style="color:#dc2626">🗑 حذف</button>':"")+'</div>';
     return h+"</div>";}
   function rowH(x){const lp=x.r.price!=null?x.r.price:(x.offs.find(o=>o.it.list!=null)||{it:{}}).it.list,oa=offAft(x);
@@ -3275,8 +3295,8 @@ function capCheck(loc){
   async function allOpen(){await loadAll();ALL=allBuild();ALLN=60;allDraw();}
   $p("pAllQ").oninput=()=>{ALLN=60;allDraw();};$p("pAllF").onchange=()=>{ALLN=60;allDraw();};
   $p("pAllL").onclick=e=>{if(e.target.closest("#pAllMore")){ALLN+=100;allDraw();return;}const d=e.target.closest("[data-pal]");if(d)toggleCard(d,ALL);};
-  $p("pAllX").onclick=()=>{const H=Hh(),l=allFilt();if(!l.length){H.say("مفيش أرقام",1);return;}const rows=l.map((x,i)=>{const lp=x.r.price!=null?x.r.price:(x.offs.find(o=>o.it.list!=null)||{it:{}}).it.list;return[i+1,x.r.code,x.r.name||"",lp!=null?r2(lp):"",x.r.price!=null?r2(x.r.disc||0):"",x.r.price!=null?r2(x.r.price*(1-(x.r.disc||0)/100)):"",x.offs[0]?x.offs[0].f.name:"",offAft(x)!=null?r2(offAft(x)):""];});
-    H.showOut("pAllOut",[{name:"كل أرقام الأسعار ("+l.length+" صنف).xlsx",data:H.wbBytes([{name:"الأسعار",head:["م","كود القطعة","الاسم","السعر قبل الخصم","خصم الفاتورة %","بعد خصم الفاتورة","آخر عرض","سعر العرض"],rows}],"xlsx"),info:l.length+" صنف"}],[]);};
+  $p("pAllX").onclick=()=>{const H=Hh(),l=allFilt();if(!l.length){H.say("مفيش أرقام",1);return;}const rows=l.map((x,i)=>{const lp=x.r.price!=null?x.r.price:(x.offs.find(o=>o.it.list!=null)||{it:{}}).it.list;return[i+1,x.r.code,x.r.name||"",lp!=null?r2(lp):"",x.r.price!=null?r2(x.r.disc||0):"",x.r.price!=null?r2(x.r.price*(1-(x.r.disc||0)/100)):"",x.offs[0]?x.offs[0].f.name:"",offAft(x)!=null?r2(offAft(x)):""].concat(PC.vals(x.r.x));});
+    H.showOut("pAllOut",[{name:"كل أرقام الأسعار ("+l.length+" صنف).xlsx",data:H.wbBytes([{name:"الأسعار",head:["م","كود القطعة","الاسم","السعر قبل الخصم","خصم الفاتورة %","بعد خصم الفاتورة","آخر عرض","سعر العرض"].concat(PC.get()),rows}],"xlsx"),info:l.length+" صنف"}],[]);};
 
   /* تسجيل يدوي */
   const today2=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
@@ -3288,11 +3308,12 @@ function capCheck(loc){
   $p("pmCode").onchange=async()=>{await loadAll();const r=P.get(K($p("pmCode").value));if(r){$p("pmName").value=r.name||"";$p("pmPrice").value=r.price;$p("pmDisc").value=r.disc==null?"":r.disc;pmCalc();Hh().say("الصنف موجود — جهّزت بياناته للتعديل");}};
   $p("pmSave").onclick=async()=>{const H=Hh();try{await loadAll();const raw=$p("pmCode").value.trim(),k=K(raw),pr=parseFloat($p("pmPrice").value),ds=parseFloat($p("pmDisc").value),of=parseFloat($p("pmOff").value);
       if(k.length<5){H.say("اكتب رقم القطعة",1);return;}if(!(pr>0)&&!(of>0)){H.say("اكتب السعر قبل الخصم أو سعر العرض",1);return;}
-      const code=H.dash5(raw),old=P.get(k),name=$p("pmName").value.trim()||(old&&old.name)||"";
-      if(pr>0){const rec=Object.assign({},old||{n:0,hist:[]},{k,code,name,price:r2(pr),disc:isNaN(ds)?(old?old.disc:0):ds,date:today2(),inv:"يدوي"});rec.n=(rec.n||0)+1;rec.hist=[{d:today2(),p:r2(pr),s:rec.disc,i:"يدوي"}].concat(rec.hist||[]).slice(0,30);await putAll("p",[rec]);P.set(k,rec);}
+      const xv=PC.formVals(),code=H.dash5(raw),old=P.get(k),name=$p("pmName").value.trim()||(old&&old.name)||"";
+      if(pr>0){const rec=Object.assign({},old||{n:0,hist:[]},{k,code,name,price:r2(pr),disc:isNaN(ds)?(old?old.disc:0):ds,date:today2(),inv:"يدوي",x:Object.assign({},(old&&old.x)||{},xv)});rec.n=(rec.n||0)+1;rec.hist=[{d:today2(),p:r2(pr),s:rec.disc,i:"يدوي"}].concat(rec.hist||[]).slice(0,30);await putAll("p",[rec]);P.set(k,rec);}
       if(of>0){const lp=pr>0?pr:(old?old.price:null);let off=OFF.find(o=>o.id==="عرض يدوي")||{id:"عرض يدوي",name:"عرض يدوي",date:today2(),type:"after",items:[]};off=Object.assign({},off,{date:today2(),items:off.items.filter(i=>i.k!==k).concat([{k,code,nm:name,list:lp!=null?r2(lp):null,disc:lp?r2((1-of/lp)*100):null,after:r2(of),note:"يدوي",dv:""}])});
         await putAll("o",[off]);OFF=OFF.filter(o=>o.id!==off.id).concat([off]);}
       stat();drawOff();H.say("✅ اتحفظ: "+code);$p("pmClr").onclick();$p("pQ").value=code;$p("pQ").oninput();}catch(e){H.say(e.message,1);}};
+  document.getElementById("pP").addEventListener("change",async e=>{if(!e.target.classList.contains("xc"))return;const w=e.target.closest("[data-pxk]");if(!w)return;await loadAll();const r=P.get(w.dataset.pxk);if(!r)return;r.x=Object.assign({},r.x||{});r.x[e.target.dataset.c]=e.target.value.trim();await putAll("p",[r]);P.set(r.k,r);});
   document.getElementById("pP").addEventListener("click",async e=>{const ed=e.target.closest("[data-pedit]"),dl=e.target.closest("[data-pdel]");
     if(ed){await loadAll();const k=ed.dataset.pedit,r=P.get(k),o=(oidx().get(k)||[])[0];$p("pmCode").value=r?r.code:(o?o.it.code:k);$p("pmName").value=r?r.name||"":(o?o.it.nm||"":"");$p("pmPrice").value=r?r.price:(o&&o.it.list!=null?o.it.list:"");$p("pmDisc").value=r&&r.disc!=null?r.disc:"";$p("pmOff").value=o&&o.it.after!=null?o.it.after:"";pmCalc();$p("pManCard").scrollIntoView({behavior:"smooth",block:"start"});}
     else if(dl){const k=dl.dataset.pdel;if(!confirm("تحذف الصنف ده من داتا الفواتير؟ (العروض مش هتتمسح)"))return;await delP(k);P.delete(k);stat();drawOff();$p("pQ").oninput();}});
@@ -3341,7 +3362,7 @@ function capCheck(loc){
   /* تصدير / نسخة */
   function allSorted(){return[...P.values()].sort((a,b)=>a.k<b.k?-1:1);}
   $p("pExX").onclick=async()=>{const H=Hh();await loadAll();if(!P.size){H.say("الداتا فاضية",1);return;}
-    H.showOut("pOut",[{name:H.safe(H.uname("داتا أسعار تويوتا"))+".xlsx",data:H.wbBytes([{name:"الأسعار",head:["FITEMNO","الاسم","السعر قبل الخصم","آخر خصم %","السعر بعد الخصم","تاريخ آخر فاتورة","رقم آخر فاتورة","عدد المرات"],rows:allSorted().map(r=>[r.code,r.name||"",r2(r.price),r2(r.disc||0),r2(r.price*(1-(r.disc||0)/100)),r.date||"",r.inv||"",r.n||1])}],"xlsx"),info:P.size+" قطعة"}],[]);};
+    H.showOut("pOut",[{name:H.safe(H.uname("داتا أسعار تويوتا"))+".xlsx",data:H.wbBytes([{name:"الأسعار",head:["FITEMNO","الاسم","السعر قبل الخصم","آخر خصم %","السعر بعد الخصم","تاريخ آخر فاتورة","رقم آخر فاتورة","عدد المرات"].concat(PC.get()),rows:allSorted().map(r=>[r.code,r.name||"",r2(r.price),r2(r.disc||0),r2(r.price*(1-(r.disc||0)/100)),r.date||"",r.inv||"",r.n||1].concat(PC.vals(r.x)))}],"xlsx"),info:P.size+" قطعة"}],[]);};
   $p("pExD").onclick=async()=>{const H=Hh();await loadAll();if(!P.size){H.say("الداتا فاضية",1);return;}
     H.showOut("pOut",[{name:"PRICES.dbf",data:H.dbfBuild(["FITEMNO","FPRICE","FDISC"],allSorted().map(r=>[r.code,r2(r.price).toFixed(2),r2(r.disc||0).toFixed(2)]),"windows-1256").data,info:P.size+" سجل · FITEMNO / FPRICE (قبل الخصم) / FDISC"}],[]);};
   $p("pBk").onclick=async()=>{const H=Hh();await loadAll();H.dl("نسخة_أسعار_"+(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date())+".json",new Blob([JSON.stringify({v:1,p:[...P.values()],o:OFF})],{type:"application/json"}));};
@@ -3483,28 +3504,77 @@ function capCheck(loc){
 })();
 
 /* ===== نواقص وزوايد ===== */
-/* ===== أعمدة إضافية (مشتركة) ===== */
-window.__colsH=function(key,bar,form,onChange){
-  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const get=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]");}catch(e){return[];}},set=a=>{try{localStorage.setItem(key,JSON.stringify(a));}catch(e){}};
-  const B=document.getElementById(bar),F=document.getElementById(form);
-  function draw(){const c=get();B.innerHTML='<div class="card" style="padding:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="b-white sm" type="button" data-addc="1">➕ عمود جديد</button>'+c.map((n,i)=>'<span style="background:#eef2ff;border-radius:14px;padding:4px 10px;font-size:13px">'+esc(n)+' <b data-delc="'+i+'" style="color:#dc2626;cursor:pointer">✖</b></span>').join("")+'</div>'+(c.length?"":'<div class="hint" style="margin:4px 0 0">ضيف أي عمود تحتاجه (مثلاً: المورد، السعر، المكان) وهيظهر في كل سجل وفي الإكسيل.</div>')+'</div>';
-    F.innerHTML=c.map(n=>'<label>'+esc(n)+'</label><input class="xcn" data-c="'+esc(n)+'">').join("");}
-  B.onclick=e=>{if(e.target.dataset.addc){const n=(prompt("اسم العمود الجديد؟")||"").trim();if(!n)return;const c=get();if(c.includes(n)){alert("العمود موجود");return;}c.push(n);set(c);draw();onChange&&onChange();}
-    else if(e.target.dataset.delc!==undefined){const c=get(),n=c[+e.target.dataset.delc];if(!confirm("تشيل عمود «"+n+"» من الشاشة؟ (قيمه المحفوظة في السجلات مش بتتمسح)"))return;c.splice(+e.target.dataset.delc,1);set(c);draw();onChange&&onChange();}};
-  draw();
-  return{get,formVals(){const o={};F.querySelectorAll(".xcn").forEach(i=>{if(i.value.trim())o[i.dataset.c]=i.value.trim();i.value="";});return o;},
-    fields(x){return get().map(n=>'<input class="xc" data-c="'+esc(n)+'" placeholder="'+esc(n)+'" value="'+esc((x||{})[n]||"")+'">').join("");},
-    vals(x){return get().map(n=>(x||{})[n]||"");}};
-};
-(function(){const _C=0;})();
+/* ===== ماسح الكاميرا (مشترك) + محرك مزامنة الأدوات ===== */
+window.__scan=function(opt){
+  opt=opt||{};const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#000;z-index:10000;display:flex;flex-direction:column";
+  ov.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:10px;color:#fff"><b style="flex:1" class="sT"></b><span class="sC"></span><button type="button" class="sTor" style="padding:8px 12px">🔦</button><button type="button" class="sX" style="padding:8px 14px;background:#dc2626;color:#fff;border:0;border-radius:8px">✖ قفل</button></div><div style="flex:1;position:relative;min-height:0"><video playsinline muted style="width:100%;height:100%;object-fit:cover"></video><div class="sR" style="display:none;width:100%;height:100%;min-height:60vh"></div><div style="position:absolute;inset:25% 10%;border:3px solid #22c55e88;border-radius:14px;pointer-events:none"></div></div><div class="sM" style="color:#fff;padding:10px;text-align:center;min-height:44px">وجّه الكاميرا على الباركود / QR</div>';
+  document.documentElement.appendChild(ov);const q=s=>ov.querySelector(s),V=q("video");q(".sT").textContent=opt.title||"مسح";
+  let stream=null,h5=null,stop=false,last="",lastT=0,n=0,det=null,tor=false;
+  const msg=(t,c)=>{q(".sM").textContent=t;q(".sM").style.color=c||"#fff";};
+  const beep=(f)=>{try{const A=new(window.AudioContext||window.webkitAudioContext)(),o=A.createOscillator();o.frequency.value=f||880;o.connect(A.destination);o.start();setTimeout(()=>{o.stop();A.close();},110);}catch(e){}try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}};
+  async function close(){stop=true;try{if(h5){await h5.stop();h5.clear();}}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());ov.remove();opt.onClose&&opt.onClose(n);}
+  q(".sX").onclick=close;
+  q(".sTor").onclick=async()=>{const t=stream&&stream.getVideoTracks()[0];if(!t)return;tor=!tor;try{await t.applyConstraints({advanced:[{torch:tor}]});}catch(e){tor=false;msg("الفلاش مش مدعوم","#fbbf24");}};
+  async function got(raw){raw=String(raw||"").trim();if(!raw)return;const t=Date.now();if(raw===last&&t-lastT<2500){lastT=t;return;}last=raw;lastT=t;
+    let r;try{r=await opt.onCode(raw);}catch(e){r={ok:false,m:e.message};}r=r||{ok:true};
+    if(r.ok===false){beep(220);msg("⚠️ "+(r.m||"مش مقبول"),"#fca5a5");return;}
+    n++;q(".sC").textContent=opt.continuous?("✔ "+n):"";beep(880);msg("✅ "+(r.m||raw),"#86efac");if(!opt.continuous)close();}
+  (async()=>{try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("المتصفح مش بيدعم الكاميرا (افتح من Chrome بـ https)");
+    if("BarcodeDetector" in window){
+      let fm=["qr_code","code_128","code_39","ean_13","ean_8","upc_a","itf","data_matrix"];try{const s=await BarcodeDetector.getSupportedFormats();fm=fm.filter(f=>s.includes(f));}catch(e){}
+      det=new BarcodeDetector({formats:fm});
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});V.srcObject=stream;await V.play();
+      const loop=async()=>{if(stop)return;try{if(V.videoWidth){const c=await det.detect(V);if(c.length)await got(c[0].rawValue);}}catch(e){}setTimeout(loop,120);};loop();
+    }else{
+      V.style.display="none";const R=q(".sR");R.style.display="block";R.id="scanR"+Date.now();h5=new Html5Qrcode(R.id,{verbose:false});
+      await h5.start({facingMode:"environment"},{fps:12,qrbox:(w,h)=>({width:Math.max(80,Math.floor(w*.8)),height:Math.max(80,Math.floor(Math.min(h,w*.7)*.8))})},t=>got(t),()=>{});
+    }
+  }catch(e){msg("تعذّر فتح الكاميرا: "+(e.name==="NotAllowedError"?"اسمح للكاميرا من إعدادات المتصفح":e.message),"#fca5a5");}})();
+  return{close};};
+window.__xs=(function(){
+  const H={};let qdb=null,busy=false,tm=null,msg="";const LAST="toyota_xs_last",FIRST="toyota_xs_first";
+  const lget=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},lset=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+  const qidb=()=>qdb?Promise.resolve(qdb):new Promise((ok,no)=>{const r=indexedDB.open("toyota_xq",1);r.onupgradeneeded=()=>r.result.createObjectStore("q",{keyPath:"id"});r.onsuccess=()=>{qdb=r.result;ok(qdb);};r.onerror=()=>no(r.error);});
+  const qput=items=>qidb().then(d=>new Promise(res=>{const t=d.transaction("q","readwrite"),s=t.objectStore("q");items.forEach(x=>s.put(x));t.oncomplete=res;t.onerror=res;}));
+  const qAll=()=>qidb().then(d=>new Promise(res=>{const r=d.transaction("q").objectStore("q").getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);}));
+  const qDel=ids=>qidb().then(d=>new Promise(res=>{const t=d.transaction("q","readwrite"),s=t.objectStore("q");ids.forEach(i=>s.delete(i));t.oncomplete=res;t.onerror=res;}));
+  async function stat(){const n=(await qAll().catch(()=>[])).length,t=msg+(n?" · "+n+" لسه مستني":" · كله متزامن ✔");document.querySelectorAll(".xsStat").forEach(e=>e.textContent=t);}
+  function soon(ms){clearTimeout(tm);tm=setTimeout(sync,ms||2500);}
+  async function mark(id,del,ts){try{await qput([{id,ts:ts||Date.now(),del:del?1:0}]);}catch(e){}stat();soon();}
+  async function apply(recs){const ups={},dels={};
+    for(const x of recs){const p=x.id[0],h=H[p];if(!h)continue;const id=x.id.slice(2),loc=await h.get(id);if(loc&&(loc.ts||0)>=x.ts)continue;
+      if(x.del){(dels[p]=dels[p]||[]).push(id);continue;}let o;try{o=JSON.parse(x.data);}catch(e){continue;}o.ts=x.ts;(ups[p]=ups[p]||[]).push(o);}
+    for(const p in H)if((ups[p]&&ups[p].length)||(dels[p]&&dels[p].length))await H[p].apply(ups[p]||[],dels[p]||[]);}
+  async function sync(){
+    if(busy)return;if(typeof SYNC==="undefined"||!SYNC)return;
+    if(!navigator.onLine){msg="📴 أوفلاين";stat();return;}
+    busy=true;msg="🔄 بيزامن...";stat();
+    try{
+      if(!lget(FIRST)){for(const p in H){const a=await H[p].all();await qput(a.map(r=>({id:p+":"+r.id,ts:r.ts||1,del:0})));}lset(FIRST,"1");}
+      let q=await qAll(),r,guard=0;
+      do{const push=[],sent=[];let sz=0;
+        while(q.length&&push.length<150&&sz<600000){const x=q.shift();sent.push(x.id);if(x.del){push.push({id:x.id,ts:x.ts,del:1});continue;}
+          const h=H[x.id[0]];if(!h)continue;const rec=await h.get(x.id.slice(2));if(!rec)continue;const d=h.ser(rec);sz+=d.length;push.push({id:x.id,ts:rec.ts||x.ts||1,del:0,data:d});}
+        r=await syCall({action:"pxsync2",since:+(lget(LAST)||0),push});
+        await qDel(sent);await apply(r.recs||[]);lset(LAST,String(r.more?r.next:r.now));
+      }while((q.length||r.more)&&++guard<300);
+      msg="✅ اتزامن "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+    }catch(e){msg="⚠️ "+(e.message||e);setTimeout(()=>soon(60000),0);}
+    busy=false;stat();}
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".xsNow"))sync();});
+  window.addEventListener("online",()=>soon(1500));setInterval(()=>soon(500),300000);setTimeout(()=>{stat();soon(500);},4000);
+  return{reg(p,h){H[p]=h;},mark,sync,soon};})();
+
+/* ===== نواقص وزوايد - الموديول ===== */
+
 (function(){
   const $=id=>document.getElementById(id),KEY=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");
   const dash=v=>{const s=String(v||"").trim().replace(/[-\s]/g,"");return s?s.match(/.{1,5}/g).join("-"):"";};
   let db=null,ALL=[],L="co";const C=window.__colsH("toyota_cols_sh","shCols","shXn",()=>draw());
   const idb=()=>db?Promise.resolve(db):new Promise((ok,no)=>{const q=indexedDB.open("toyota_short",1);q.onupgradeneeded=()=>q.result.createObjectStore("r",{keyPath:"id"});q.onsuccess=()=>{db=q.result;ok(db);};q.onerror=()=>no(q.error);});
   const tx=async(m,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction("r",m),s=t.objectStore("r");const r=f(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);});};
-  const put=r=>tx("readwrite",s=>s.put(r)),del=i=>tx("readwrite",s=>s.delete(i));
+  const rawPut=r=>tx("readwrite",s=>s.put(r)),rawDel=i=>tx("readwrite",s=>s.delete(i)),put=r=>rawPut(r).then(x=>{window.__xs.mark("s:"+r.id,0,r.ts);return x;}),del=i=>rawDel(i).then(x=>{window.__xs.mark("s:"+i,1);return x;});
   const loadAll=async()=>{ALL=await tx("readonly",s=>s.getAll())||[];};
   const fmt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());};
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -3541,6 +3611,13 @@ window.__colsH=function(key,bar,form,onChange){
       const iC=ix(["الرقم","رقم القطعة","Part Number"]),iQ=ix(["الكمية"]),iT=ix(["السبب"]),iE=ix(["رقم الادخال","رقم الإدخال"]),i1=ix(["كود1"]),iD=ix(["تاريخ التبليغ"]),iN=ix(["ملاحظات"]);let n=0;const now=Date.now();
       for(const x of a.slice(hr+1)){const code=dash(x[iC]);if(!code)continue;const t=String(x[iT]||"");const rec={id:(now+n).toString(36)+Math.random().toString(36).slice(2,6),list:L,sup:L==="sup"?($("shSup").value.trim()||"مستورد"):"",code,name:await nameOf(code),qty:parseFloat(x[iQ])||1,type:/زياد|زائد/.test(t)?"زيادة":"ناقص",ent:iE>=0?String(x[iE]).trim():"",c1:i1>=0?String(x[i1]).trim():"",rd:iD>=0?(x[iD] instanceof Date?x[iD].toISOString().slice(0,10):String(x[iD]).trim()):"",n1:iN>=0?String(x[iN]).trim():"",n2:"",done:false,created:now+n,ts:now};await put(rec);ALL.push(rec);n++;}
       flash("✔ اتستورد "+n);draw();}catch(er){alert("مشكلة في الاستيراد: "+er.message);}};
+  window.__xs.reg("s",{all:async()=>{await loadAll();return ALL;},get:async id=>{if(!ALL.length)await loadAll();return ALL.find(r=>r.id===id);},ser:r=>JSON.stringify(r),
+    apply:async(ups,dels)=>{await loadAll();for(const o of ups)await rawPut(o);for(const i of dels)await rawDel(i);await loadAll();if(!$("mvS").hidden)draw();}});
+  const toPart=raw=>{try{const p=partCode(raw);if(p)return p;}catch(e){}const a=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,"");return a.length>=5?dash(a):"";};
+  $("shScan").onclick=()=>window.__scan({title:"مسح رقم القطعة",onCode:raw=>{const c=toPart(raw);if(!c)return{ok:false,m:"مش رقم قطعة: "+raw};$("shCode").value=c;$("shCode").oninput();return{m:c};}});
+  $("shWa").onclick=async()=>{const a=cur().filter(r=>!r.done).sort((x,y)=>x.created-y.created);if(!a.length){alert("مفيش نواقص لسه");return;}
+    const t=(L==="co"?"نواقص/زوايد الشركة":"نواقص/زوايد المورد")+" — لسه ("+a.length+")\n\n"+a.map((r,i)=>(i+1)+") "+r.code+" × "+r.qty+" ("+r.type+")"+(r.sup?" — "+r.sup:"")+(r.ent?" — إدخال "+r.ent:"")+(r.c1?" — "+r.c1:"")+(r.n1?" — "+r.n1:"")).join("\n");
+    try{await navigator.clipboard.writeText(t);flash("✔ اتنسخ — الصقه في واتساب");}catch(e){prompt("انسخ النص:",t);}};
   /* تبويب */
   const subs=["mvT","mvM","mvN","mvC"],btn=$("mbS");
   btn.onclick=async()=>{subs.forEach(i=>$(i).hidden=true);document.querySelectorAll("#mSub button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");$("mvS").hidden=false;await loadAll();draw();};
@@ -3556,7 +3633,7 @@ window.__colsH=function(key,bar,form,onChange){
   let db=null,ALL=[],NEW=[],URLS=[];const C=window.__colsH("toyota_cols_k","kCols","kXn",()=>draw());
   const idb=()=>db?Promise.resolve(db):new Promise((ok,no)=>{const q=indexedDB.open("toyota_cartons",1);q.onupgradeneeded=()=>q.result.createObjectStore("r",{keyPath:"id"});q.onsuccess=()=>{db=q.result;ok(db);};q.onerror=()=>no(q.error);});
   const tx=async(m,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction("r",m),r=f(t.objectStore("r"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);});};
-  const put=r=>tx("readwrite",s=>s.put(r)),del=i=>tx("readwrite",s=>s.delete(i));
+  const rawPut=r=>tx("readwrite",s=>s.put(r)),rawDel=i=>tx("readwrite",s=>s.delete(i)),put=r=>rawPut(r).then(x=>{window.__xs.mark("k:"+r.id,0,r.ts);return x;}),del=i=>rawDel(i).then(x=>{window.__xs.mark("k:"+i,1);return x;});
   const flash=t=>{$("kSave").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>$("kSave").textContent="",2500);};
   async function nameOf(c){try{if(window.__px){await __px.load();const r=__px.get(KEY(c));if(r&&r.name)return r.name;}}catch(e){}return "";}
   /* تصغير الصورة قبل الحفظ */
@@ -3595,10 +3672,27 @@ window.__colsH=function(key,bar,form,onChange){
     else if(e.target.dataset.big!==undefined){const u=urlOf(r.photos[+e.target.dataset.big]),o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:#000d;z-index:9999;display:flex;align-items:center;justify-content:center";o.innerHTML='<img src="'+u+'" style="max-width:96%;max-height:96%">';o.onclick=()=>o.remove();document.body.appendChild(o);}});
   $("kXl").onclick=async()=>{await __x.H.load();const rows=ALL.slice().sort((a,b)=>String(a.box).localeCompare(String(b.box),"ar",{numeric:true})||a.created-b.created).map(r=>[r.box,r.code,r.name,r.qty,r.note,r.photos.length].concat(C.vals(r.x)));if(!rows.length)return;
     __x.H.dl("الكراتين.xlsx",new Blob([__x.H.wbBytes([{name:"الكراتين",head:["رقم الكارتون","رقم القطعة","الاسم","الكمية","ملاحظة","عدد الصور"].concat(C.get()),rows}],"xlsx")],{type:"application/octet-stream"}));};
+  const loadAllK=async()=>{ALL=await tx("readonly",s=>s.getAll())||[];};
+  window.__xs.reg("k",{all:async()=>{await loadAllK();return ALL;},get:async id=>{if(!ALL.length)await loadAllK();return ALL.find(r=>r.id===id);},
+    ser:r=>JSON.stringify(Object.assign({},r,{photos:[],np:r.photos.length})),
+    apply:async(ups,dels)=>{await loadAllK();for(const o of ups){const loc=ALL.find(x=>x.id===o.id);o.photos=loc?loc.photos:[];await rawPut(o);}for(const i of dels)await rawDel(i);await loadAllK();if(!$("mvK").hidden)draw();}});
+  const toPartK=raw=>{try{const p=partCode(raw);if(p)return p;}catch(e){}const a=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,"");return a.length>=5?dash(a):"";};
+  $("kBoxScan").onclick=()=>window.__scan({title:"مسح رقم الكارتون",onCode:raw=>{let b=String(raw).trim();const m=b.match(/[?&#/=:]([A-Za-z0-9\-_]{1,20})\s*$/);if(/^https?:/i.test(b)&&m)b=m[1];$("kBox").value=b;return{m:"كارتون "+b};}});
+  $("kCodeScan").onclick=()=>window.__scan({title:"مسح رقم القطعة",onCode:raw=>{const c=toPartK(raw);if(!c)return{ok:false,m:"مش رقم قطعة: "+raw};$("kCode").value=c;$("kCode").oninput();return{m:c};}});
+  $("kScanAll").onclick=async()=>{const box=$("kBox").value.trim();if(!box){alert("اكتب أو امسح رقم الكارتون الأول");$("kBox").focus();return;}await loadAllK();
+    window.__scan({title:"كارتون "+box+" — امسح الأصناف",continuous:true,onCode:async raw=>{const c=toPartK(raw);if(!c)return{ok:false,m:"مش رقم قطعة: "+raw};const now=Date.now();
+      let r=ALL.find(x=>x.box===box&&KEY(x.code)===KEY(c));if(r){r.qty=(r.qty||0)+1;r.ts=now;}else{r={id:now.toString(36)+Math.random().toString(36).slice(2,5),box,code:c,name:await nameOf(c),qty:1,note:"",photos:[],x:{},created:now,ts:now};ALL.push(r);}
+      await put(r);return{m:c+" × "+r.qty};},onClose:()=>draw()});};
   const subs=["mvT","mvM","mvN","mvC","mvS"],btn=$("mbK");
   btn.onclick=async()=>{subs.forEach(i=>$(i).hidden=true);document.querySelectorAll("#mSub button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");$("mvK").hidden=false;ALL=await tx("readonly",s=>s.getAll())||[];draw();};
   ["mbT","mbM","mbN","mbC","mbS"].forEach(i=>$(i).addEventListener("click",()=>{$("mvK").hidden=true;btn.classList.remove("on");}));
 })();
+
+/* أزرار مسح الكاميرا في الأسعار */
+(function(){const $=id=>document.getElementById(id);
+  const tp=raw=>{try{const p=partCode(raw);if(p)return p;}catch(e){}const a=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,"");return a.length>=5?a.match(/.{1,5}/g).join("-"):"";};
+  const bind=(btn,inp)=>$(btn).onclick=()=>window.__scan({title:"مسح رقم القطعة",onCode:raw=>{const c=tp(raw);if(!c)return{ok:false,m:"مش رقم قطعة: "+raw};$(inp).value=c;$(inp).dispatchEvent(new Event("input"));return{m:c};}});
+  bind("pmScan","pmCode");bind("pQScan","pQ");})();
 </script>
 </body>
 </html>

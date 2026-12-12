@@ -1,6 +1,6 @@
 /* مستودع تويوتا - service worker: الشبكة أولاً، والكاش احتياطي لو مفيش نت.
    اسم الكاش بيتغيّر مع كل نسخة، فالتحديث بيظهر فوراً من غير ما تحتاج تمسح بيانات الموقع. */
-var V = "toyota-v9.14";
+var V = "toyota-v9.16";
 var CORE = [
   "./", "manifest.json", "icon-192.png", "icon-512.png",
   "vendor/JsBarcode.all.min.js", "vendor/qrcode.min.js", "vendor/html5-qrcode.min.js", "vendor/exceljs.min.js", "vendor/xlsx.full.min.js", "scripts/whatsapp-scheduler.user.js", "scripts/toyota-partstore-report.user.js"
