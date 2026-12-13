@@ -296,6 +296,9 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <input id="sessName" placeholder="عنوان للجلسة (اختياري، مثلاً: مستودع 1) - الرقم والتاريخ تلقائي" maxlength="60">
   <div class="row"><button class="b-green" id="sessSave">💾 حفظ دلوقتي</button><button class="b-white" id="sessNew">🆕 رقم جديد</button></div>
   <button class="b-white sm" id="sessMerge" type="button" style="width:100%;margin-top:6px">🔗 دمج كل الجلسات في جلسة واحدة</button>
+  <label class="b-white sm" for="sessImp" style="display:block;text-align:center;margin-top:6px;padding:10px;border-radius:10px;cursor:pointer;border:1px solid #1d6fe0;color:#1d6fe0;font-weight:bold">📥 استيراد جلسة / رفوف قديمة (Excel أو JSON)</label>
+  <input type="file" id="sessImp" accept=".json,.xlsx,.xls,.csv,.txt" hidden>
+  <div class="hint" id="sessImpMsg">بيضيف الرفوف القديمة كجلسة جديدة من غير ما يمس شغلك الحالي. Excel أو CSV فيه عمود «رقم القطعة» وعمود «المكان»، أو ملف نسخة احتياطية JSON.</div>
   <div id="sessList" style="margin-top:8px"></div>
 </div>
 
@@ -530,7 +533,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   </div>
 </div>
 <div id="pM" hidden>
-  <div class="tabs" id="mSub" style="margin-top:0"><button id="mbT" class="on">✅ مهام</button><button id="mbM">💰 فلوس</button><button id="mbN">📝 ملاحظات</button><button id="mbC">🧮 حاسبات</button><button id="mbS">📉 نواقص وزوايد</button><button id="mbK">📦 الدمج</button><button id="mbB">💾 نسخة وتحديث</button><button data-go="f">📤 نقل ملفات</button><button data-go="x">📊 إكسيل</button><button data-go="p">💰 أسعار</button><button data-go="o">🛠 أدوات</button></div>
+  <div class="tabs" id="mSub" style="margin-top:0"><button id="mbT" class="on">✅ مهام</button><button id="mbM">💰 فلوس</button><button id="mbN">📝 ملاحظات</button><button id="mbC">🧮 حاسبات</button><button id="mbS">📉 نواقص وزوايد</button><button id="mbK">📦 الدمج</button><button id="mbA">🔁 البدائل</button><button id="mbB">💾 نسخة وتحديث</button><button data-go="f">📤 نقل ملفات</button><button data-go="x">📊 إكسيل</button><button data-go="p">💰 أسعار</button><button data-go="o">🛠 أدوات</button></div>
   <div class="card" id="mRem" style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span class="hint" id="mRemTxt" style="margin:0"></span><button class="b-white sm" id="mRemBtn" type="button">🔔 تفعيل التنبيهات</button></div>
 
   <div id="mvT">
@@ -596,6 +599,23 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
     <div style="display:flex;gap:6px;margin-top:6px"><button class="b-white sm" id="kXl" type="button">⬇ Excel</button><button class="b-white sm" id="kClaim" type="button">📎 ملف مطالبة بالصور</button><button class="b-white sm" id="kImp" type="button">⬆ استيراد</button><input type="file" id="kImpF" accept=".xlsx,.xls,.csv" hidden></div>
     <div class="hint" id="kCnt"></div><div id="kList"></div></div>
 </div>
+  <div id="mvA" hidden>
+  <div style="display:flex;gap:6px;align-items:center;margin:4px 0"><span class="hint xsStat" style="margin:0;flex:1"></span><button class="b-white sm xsNow" type="button">🔄 زامن</button></div>
+  <div class="card"><b>🔁 البدائل (رقم قديم ← رقم جديد)</b> <span class="hint" id="alSave" style="margin:0"></span>
+    <div class="hint">لما تويوتا تغيّر رقم قطعة. سجّل القديم والجديد، وأي بحث أو إدخال بالرقم القديم هيعرّفك بالجديد.</div>
+    <label>الرقم القديم *</label><div style="display:flex;gap:6px"><input id="alOld" dir="ltr" autocomplete="off" placeholder="04465-60340" style="flex:1"><button class="b-white" id="alOldScan" type="button" style="flex:0 0 52px">📷</button></div>
+    <label>الرقم الجديد *</label><div style="display:flex;gap:6px"><input id="alNew" dir="ltr" autocomplete="off" placeholder="04465-0K340" style="flex:1"><button class="b-white" id="alNewScan" type="button" style="flex:0 0 52px">📷</button></div>
+    <label>ملاحظة (اختياري)</label><input id="alNote" autocomplete="off" placeholder="مثلاً: بديل من 2024" maxlength="120">
+    <button class="b-green" id="alAdd" type="button" style="width:100%;margin-top:8px">💾 حفظ البديل</button>
+  </div>
+  <div class="card"><b>📋 كل البدائل</b> <span class="hint" id="alCnt" style="margin:0"></span>
+    <input id="alQ" placeholder="🔎 ابحث برقم قديم أو جديد" autocomplete="off" dir="ltr" style="margin-top:6px">
+    <div id="alList" style="max-height:56vh;overflow:auto;border:1px solid #e5e7eb;border-radius:10px;margin-top:6px"></div>
+    <div style="display:flex;gap:6px;margin-top:8px"><button class="b-white sm" id="alXl" type="button" style="flex:1">⬇ تصدير Excel</button><label class="b-white sm" for="alFile" style="flex:1;text-align:center;padding:10px;border-radius:10px;cursor:pointer;border:1px solid #ccc;margin:0">⬆ استيراد Excel / CSV</label></div>
+    <input type="file" id="alFile" accept=".xlsx,.xls,.csv,.txt" hidden>
+    <div class="hint" id="alImpMsg">الملف: عمود «القديم» وعمود «الجديد» (وعمود «ملاحظة» لو حبيت). الاستيراد بيضيف ويحدّث من غير ما يمسح.</div>
+  </div>
+  </div>
   <div id="mvB" hidden>
   <div class="card"><b>💾 نسخة احتياطية كاملة</b>
     <div class="hint">بتحفظ كل بيانات التطبيق على الجهاز ده (الجرد، الترتيب، الأسعار والفواتير والعروض، نواقص وزوايد، الدمج بالصور، الأدوات) في ملف واحد. مش بتشمل مفتاح المزامنة ولا كلمة السر.</div>
@@ -603,6 +623,16 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
     <div class="hint" id="bkMsg"></div>
     <label>⬆ استرجاع من نسخة (بتتدمج مع الموجود، ومش بتمسح حاجة)</label><input type="file" id="bkFile" accept=".json">
     <div class="hint" id="bkPersist"></div></div>
+  <div class="card"><b>📍 أماكن القطع (داتا)</b>
+    <div class="hint">كل مكان سجلته للقطعة في الترتيب (الحالي وكل الجلسات المحفوظة والمستوردة). ابحث برقم القطعة.</div>
+    <input id="lmQ" placeholder="🔎 رقم القطعة (3 خانات أو أكتر)" autocomplete="off" dir="ltr" style="margin-top:6px">
+    <div class="hint" id="lmInfo"></div>
+    <div id="lmList" style="max-height:40vh;overflow:auto"></div>
+    <button class="b-white" id="lmXl" type="button" style="width:100%;margin-top:6px">⬇ Excel: كل القطع وأماكنها</button></div>
+  <div class="card"><b>🗑 سلة المحذوفات</b>
+    <div class="hint">أي حاجة تمسحها (قطع الترتيب والجرد، النواقص والزوايد، الدمج) بتتحفظ هنا 30 يوم، وتقدر ترجّعها.</div>
+    <div id="binList" style="max-height:46vh;overflow:auto;margin-top:6px"></div>
+    <button class="b-white" id="binEmpty" type="button" style="width:100%;margin-top:6px">تفريغ السلة</button></div>
   <div class="card"><b>🔄 تحديث التطبيق</b>
     <div class="hint">لو حاسس إن النسخة قديمة. بيمسح الكاش بس، والبيانات بتفضل زي ما هي. الإصدار الحالي: <b id="bkV"></b></div>
     <button class="b-white" id="bkUpd" type="button" style="width:100%">🔄 حدّث التطبيق دلوقتي</button></div>
@@ -956,7 +986,7 @@ $("more").onclick=()=>{shown+=30;render();};
 $("search").addEventListener("input",()=>{shown=10;render();});
 $("tbody").addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id,r=items.find(x=>x.id===id);if(!r)return;
-  if(b.dataset.a==="d"){if(confirm("تحذف القطعة دي؟")){const rec=Object.assign({},r);let ph=null;try{ph=db?(await dbGet("photos",id)||{}).data:memPh[id];}catch(e){}items=items.filter(x=>x.id!==id);noteDel("n",[id]);await dbDel("items",id);await dbDel("photos",id);delete memPh[id];render();undoShow("اتحذفت "+rec.code,async()=>{undelMark("n",id);items.push(rec);items.sort((a,b)=>b.ts-a.ts);await dbPut("items",rec);if(ph)await putPhoto(id,ph);render();});}}
+  if(b.dataset.a==="d"){if(confirm("تحذف القطعة دي؟")){const rec=Object.assign({},r);let ph=null;try{ph=db?(await dbGet("photos",id)||{}).data:memPh[id];}catch(e){}try{window.__bin&&__bin.add("n",[rec],ph?{[id]:ph}:null);}catch(e){}items=items.filter(x=>x.id!==id);noteDel("n",[id]);await dbDel("items",id);await dbDel("photos",id);delete memPh[id];render();undoShow("اتحذفت "+rec.code,async()=>{undelMark("n",id);items.push(rec);items.sort((a,b)=>b.ts-a.ts);await dbPut("items",rec);if(ph)await putPhoto(id,ph);render();});}}
   else if(b.dataset.a==="e"){if(!editId)prevLoc=$("loc").value;editId=id;$("code").value=r.code;$("loc").value=r.loc;eLocFill(r.loc);$("addBtn").textContent="💾 حفظ التعديل";$("addBtn").style.background="#1d4ed8";$("cancelEdit").hidden=false;check();window.scrollTo({top:$("code").offsetTop-20,behavior:"smooth"});$("code").focus();}
   else if(b.dataset.a==="p"){const d=await getPhoto(id);if(d){$("lbImg").src=d;$("lb").hidden=false;}}
 });
@@ -1624,7 +1654,7 @@ $("jAdd").onclick=()=>{
 };
 $("jtb").addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id,r=jrows.find(x=>x.id===id);if(!r)return;
-  if(b.dataset.a==="d"){if(confirm("تحذف "+r.code+" × "+r.qty+"؟")){const rec=Object.assign({},r);jrows=jrows.filter(x=>x.id!==id);noteDel("j",[id]);jSave();renderJ();undoShow("اتحذف "+rec.code,()=>{undelMark("j",id);jrows.push(rec);jrows.sort((a,b)=>b.ts-a.ts);jSave();renderJ();});}}
+  if(b.dataset.a==="d"){if(confirm("تحذف "+r.code+" × "+r.qty+"؟")){const rec=Object.assign({},r);try{window.__bin&&__bin.add("j",[rec]);}catch(e){}jrows=jrows.filter(x=>x.id!==id);noteDel("j",[id]);jSave();renderJ();undoShow("اتحذف "+rec.code,()=>{undelMark("j",id);jrows.push(rec);jrows.sort((a,b)=>b.ts-a.ts);jSave();renderJ();});}}
   else{jEdit={id,prev:$("jloc").value};$("jcode").value=r.code;$("jloc").value=r.loc;$("jqty").value=r.qty;
     $("jAdd").textContent="💾 حفظ التعديل";$("jAdd").className="b-blue";$("jCancel").hidden=false;msg("✏️ بتعدّل: الرقم أو المكان أو العدد - وادوس حفظ","ok");$("jcode").scrollIntoView({behavior:"smooth",block:"center"});}
 });
@@ -1699,6 +1729,7 @@ function updBulk(k){
   $("bd"+p).onclick=async()=>{
     const ids=[...S];if(!ids.length)return;
     if(!confirm("تحذف "+ids.length+" "+(k==="n"?"قطعة":"بند")+" نهائيًا؟")||!confirm("متأكد؟ مفيش رجوع."))return;
+    try{const st0=new Set(ids),recs=(k==="n"?items:jrows).filter(r=>st0.has(r.id)).map(r=>Object.assign({},r)),phs={};if(k==="n"&&recs.length<=40)for(const r of recs){if(r.ph){try{const d=db?(await dbGet("photos",r.id)||{}).data:memPh[r.id];if(d)phs[r.id]=d;}catch(e){}}}window.__bin&&await __bin.add(k,recs,phs);}catch(e){}
     if(k==="n"){noteDel("n",ids);const set=new Set(ids);items=items.filter(r=>!set.has(r.id));for(const id of ids){await dbDel("items",id);await dbDel("photos",id);delete memPh[id];}}
     else{noteDel("j",ids);const set=new Set(ids);jrows=jrows.filter(r=>!set.has(r.id));jSave();}
     S.clear();k==="n"?render():renderJ();msg("🗑 اتحذف "+ids.length,"ok");
@@ -3669,6 +3700,7 @@ window.__xs=(function(){
   const tx=async(m,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction("r",m),s=t.objectStore("r");const r=f(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);});};
   const rawPut=r=>tx("readwrite",s=>s.put(r)),rawDel=i=>tx("readwrite",s=>s.delete(i)),put=r=>rawPut(r).then(x=>{window.__xs.mark("s:"+r.id,0,r.ts);return x;}),del=i=>rawDel(i).then(x=>{window.__xs.mark("s:"+i,1);return x;});
   const loadAll=async()=>{ALL=await tx("readonly",s=>s.getAll())||[];};
+  window.__binRestore=window.__binRestore||{};window.__binRestore.s=async recs=>{for(const r of recs){const o=Object.assign({},r,{ts:Date.now()});await put(o);}await loadAll();if(!$("mvS").hidden)draw();};
   const fmt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());};
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const flash=t=>{$("shSave").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>$("shSave").textContent="",2500);};
@@ -3703,7 +3735,7 @@ window.__xs=(function(){
   $("shList").addEventListener("change",async e=>{const c=e.target.closest("[data-id]");if(!c)return;const r=ALL.find(x=>x.id===c.dataset.id);if(!r)return;
     if(e.target.classList.contains("shD")){r.done=e.target.checked;}else if(e.target.classList.contains("shN")){r[e.target.dataset.f]=e.target.value.trim();}else if(e.target.classList.contains("xc")){r.x=r.x||{};r.x[e.target.dataset.c]=e.target.value.trim();}else return;
     r.ts=Date.now();await put(r);flash("✔ اتحفظ");draw();});
-  $("shList").addEventListener("click",async e=>{if(!e.target.classList.contains("shX"))return;const c=e.target.closest("[data-id]"),r=ALL.find(x=>x.id===c.dataset.id);if(!r||!confirm("تمسح "+r.code+"؟"))return;await del(r.id);ALL=ALL.filter(x=>x!==r);draw();});
+  $("shList").addEventListener("click",async e=>{if(!e.target.classList.contains("shX"))return;const c=e.target.closest("[data-id]"),r=ALL.find(x=>x.id===c.dataset.id);if(!r||!confirm("تمسح "+r.code+"؟"))return;try{window.__bin&&await __bin.add("s",[r]);}catch(e){}await del(r.id);ALL=ALL.filter(x=>x!==r);draw();});
   const H0=["الرقم","الكمية","السبب","رقم الادخال","كود1","تاريخ التبليغ","ملاحظات","ملاحظات 2","تم","المورد","آخر تعديل"];
   $("shXl").onclick=async()=>{await __x.H.load();const H=H0.concat(C.get()),rows=cur().sort((a,b)=>a.created-b.created).map(r=>[r.code,r.qty,r.type,r.ent,r.c1,r.rd,r.n1,r.n2,r.done?"تم":"",r.sup,fmt(r.ts)].concat(C.vals(r.x)));if(!rows.length)return;
     const b=new Blob([__x.H.wbBytes([{name:L==="co"?"نواقص وزوايد الشركة":"نواقص وزوايد الموردين",head:H,rows}],"xlsx")],{type:"application/octet-stream"});__x.H.dl((L==="co"?"نواقص_وزوايد_الشركة":"نواقص_وزوايد_الموردين")+".xlsx",b);};
@@ -3750,6 +3782,7 @@ window.__xs=(function(){
   const tx=async(m,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction("r",m),r=f(t.objectStore("r"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);});};
   const rawPut=r=>tx("readwrite",s=>s.put(r)),rawDel=i=>tx("readwrite",s=>s.delete(i)),put=r=>rawPut(r).then(x=>{window.__xs.mark("k:"+r.id,0,r.ts);return x;}),del=i=>rawDel(i).then(x=>{window.__xs.mark("k:"+i,1);return x;});
   const loadAllK=async()=>{ALL=await tx("readonly",s=>s.getAll())||[];};
+  window.__binRestore=window.__binRestore||{};window.__binRestore.k=async recs=>{for(const r of recs){const o=Object.assign({},r,{ts:Date.now()});await put(o);}await loadAllK();if(!$("mvK").hidden)draw();};
   const flash=t=>{$("kSave").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>$("kSave").textContent="",2500);};
   async function nameOf(c){try{if(window.__px){await __px.load();const r=__px.get(KEY(c));if(r&&r.name)return r.name;}}catch(e){}return "";}
   const toPart=raw=>{try{const p=partCode(raw);if(p)return p;}catch(e){}const a=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,"");return __okPart(a)?dash(a):"";};
@@ -3813,7 +3846,7 @@ window.__xs=(function(){
       w.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><title>ملصق '+esc(r0.box)+'</title><style>body{font-family:Tahoma,Arial;text-align:center;padding:14px}h1{font-size:60px;margin:6px 0}img{width:260px}table{margin:10px auto;border-collapse:collapse;font-size:15px}td{border:1px solid #333;padding:4px 10px}@page{margin:10mm}</style></head><body>'+(qr?'<img src="'+qr+'">':"")+'<h1>'+esc(r0.box)+'</h1><div>'+its.length+' سطر · '+its.reduce((s,x)=>s+(x.qty||0),0)+' قطعة</div><table>'+its.map(x=>'<tr><td dir="ltr">'+esc(x.code)+'</td><td>× '+x.qty+'</td><td>'+esc(x.inv||"")+'</td><td>'+esc(x.ent||"")+'</td></tr>').join("")+'</table><script>setTimeout(function(){window.print()},400)<\/script></body></html>');w.document.close();return;}
     const r=rec(e);if(!r)return;
     if(t.dataset.cam){window.__snap({max:MAXP-r.photos.length,onShot:b=>addP(r,b),onClose:async n=>{if(n){r.ts=Date.now();await put(r);flash("✔ اتحفظ");}draw();}});return;}
-    if(t.classList.contains("kX")){if(confirm("تمسح سطر "+r.code+"؟")){await del(r.id);ALL=ALL.filter(x=>x!==r);draw();}}
+    if(t.classList.contains("kX")){if(confirm("تمسح سطر "+r.code+"؟")){try{window.__bin&&await __bin.add("k",[r]);}catch(e){}await del(r.id);ALL=ALL.filter(x=>x!==r);draw();}}
     else if(t.dataset.rp!==undefined){fixP(r);r.photos.splice(+t.dataset.rp,1);r.pids.splice(+t.dataset.rp,1);r.ts=Date.now();await put(r);draw();}
     else if(t.dataset.big!==undefined){const u=urlOf(r.photos[+t.dataset.big]),o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:#000d;z-index:9999;display:flex;align-items:center;justify-content:center";o.innerHTML='<img src="'+u+'" style="max-width:96%;max-height:96%">';o.onclick=()=>o.remove();document.documentElement.appendChild(o);}});
   /* مسح */
@@ -3881,7 +3914,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.30";
+window.APP_V="9.33";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
@@ -3923,6 +3956,175 @@ window.APP_V="9.30";
   document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches(STRICT+","+DIG))setA(e.target);});
   document.addEventListener("input",e=>{const el=e.target;if(!el.matches||el.type==="number"||el.type==="file")return;const strict=el.matches(STRICT);if(!strict&&!el.matches(DIG))return;
     const v=el.value;let n=cv(v,strict);if(strict&&!/^kQ$/.test(el.id))n=n.toUpperCase();if(n!==v){const p=el.selectionStart,d=v.length-n.length;el.value=n;try{el.setSelectionRange(Math.max(0,p-d),Math.max(0,p-d));}catch(x){}}},true);
+})();
+</script>
+
+<script>
+/* ===== سلة المحذوفات (IDB toyota_bin) ===== */
+(function(){
+  const $=id=>document.getElementById(id),DAY=864e5,KEEP=30*DAY,MAXN=300;
+  const KIND={n:"ترتيب",j:"جرد",s:"نواقص وزوايد",k:"الدمج",a:"البدائل"};
+  let dbp=null;
+  const idb=()=>dbp||(dbp=new Promise((ok,no)=>{const q=indexedDB.open("toyota_bin",1);q.onupgradeneeded=()=>q.result.createObjectStore("b",{keyPath:"id"});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);}));
+  const tx=(m,f)=>idb().then(d=>new Promise((ok,no)=>{const t=d.transaction("b",m),r=f(t.objectStore("b"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);}));
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?"دلوقتي":m<60?"من "+m+" د":m<1440?"من "+Math.round(m/60)+" س":"من "+Math.round(m/1440)+" يوم";};
+  window.__binRestore=window.__binRestore||{};
+  window.__binRestore.n=async(recs,phs)=>{for(const r of recs){if(items.some(x=>x.id===r.id))continue;undelMark("n",r.id);const o=Object.assign({},r,{ts:Date.now()});items.push(o);await dbPut("items",o);const d=phs&&phs[r.id];if(d)await putPhoto(r.id,d);}items.sort((a,b)=>b.ts-a.ts);render();};
+  window.__binRestore.j=async recs=>{for(const r of recs){if(jrows.some(x=>x.id===r.id))continue;undelMark("j",r.id);jrows.push(Object.assign({},r,{ts:Date.now()}));}jrows.sort((a,b)=>b.ts-a.ts);jSave();renderJ();};
+  const all=async()=>{const a=await tx("readonly",s=>s.getAll())||[];return a.sort((x,y)=>y.ts-x.ts);};
+  async function prune(){const a=await all(),old=a.filter((r,i)=>i>=MAXN||Date.now()-r.ts>KEEP);if(old.length)await tx("readwrite",s=>{old.forEach(r=>s.delete(r.id));});}
+  window.__bin={
+    async add(kind,recs,phs){if(!recs||!recs.length)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);await tx("readwrite",s=>s.put({id,kind,ts:Date.now(),recs,phs:phs||null}));prune().catch(()=>{});},
+    async draw(){const box=$("binList");if(!box)return;const a=await all();box.innerHTML=a.length?a.map(e=>{const first=e.recs[0]||{},lab=e.recs.length>1?e.recs.length+" عنصر ("+esc(first.code||"")+" ...)":esc(first.code||"")+(first.qty!=null?" × "+esc(first.qty):"");return '<div style="display:flex;gap:8px;align-items:center;border-bottom:1px solid #eee;padding:6px 0"><div style="flex:1"><b>'+lab+'</b><div class="hint" style="margin:0">'+KIND[e.kind]+" · "+ago(e.ts)+'</div></div><button class="b-white sm" data-bin="'+e.id+'" type="button">↩ استرجاع</button></div>';}).join(""):'<div class="hint">السلة فاضية</div>';},
+    async restore(id){const e=(await tx("readonly",s=>s.get(id))); if(!e)return;const f=window.__binRestore[e.kind];if(!f){alert("مش قادر أرجّع النوع ده");return;}await f(e.recs,e.phs);await tx("readwrite",s=>{s.delete(id);});this.draw();}
+  };
+  document.addEventListener("click",async e=>{const b=e.target.closest("[data-bin]");if(b){b.disabled=true;try{await __bin.restore(b.dataset.bin);}catch(er){alert("الاسترجاع فشل: "+(er&&er.message||er));}b.disabled=false;return;}
+    if(e.target.id==="binEmpty"){if(confirm("تفريغ السلة نهائيًا؟ مش هتقدر ترجّع اللي فيها.")){await tx("readwrite",s=>s.clear());__bin.draw();}}
+    if(e.target.id==="mbB"||(e.target.closest&&e.target.closest("#mbB")))setTimeout(()=>__bin.draw(),50);});
+  setTimeout(()=>{__bin.draw&&__bin.draw();prune().catch(()=>{});},1500);
+})();
+</script>
+
+<script>
+/* ===== استيراد جلسة قديمة + داتا أماكن القطع ===== */
+(function(){
+  const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const say=(t,bad)=>{const e=$("sessImpMsg");e.textContent=t;e.style.color=bad?"#dc2626":"#16a34a";};
+  const LOCNORM=v=>String(v==null?"":v).toUpperCase().replace(/\s+/g,"").replace(/[‐-―−_]/g,"-");
+  const NORMH=v=>String(v==null?"":v).toLowerCase().replace(/[\s_.\-:]/g,"");
+  const HC=["رقمالقطعة","رقمالصنف","الصنف","القطعة","كود","كودالقطعة","الكود","code","partnumber","partno","part","pn","barcode","الباركود","fitemno","itemno"],HL=["المكان","مكان","الرف","الموقع","location","loc","place","shelf","مكانالقطعة","مكانهاالترتيب"],HD=["التاريخ","date"],HT=["الوقت","time"];
+  const toCode=v=>{const a=alnum(v);return(a.length===10||a.length===12)?fmt(a):"";};
+  async function readTable(f){await __x.H.load();const r=await __x.H.readF(f);return __x.H.aoa(r)||[];}
+  function fromTable(a){
+    let hi=-1,ci=-1,li=-1,di=-1,ti=-1;
+    for(let i=0;i<Math.min(a.length,15)&&hi<0;i++){const h=(a[i]||[]).map(NORMH);const c=h.findIndex(x=>HC.includes(x));if(c>=0){hi=i;ci=c;li=h.findIndex(x=>HL.includes(x));di=h.findIndex(x=>HD.includes(x));ti=h.findIndex(x=>HT.includes(x));}}
+    let rows=[];
+    if(hi>=0){if(li<0)return{err:"لقيت عمود رقم القطعة بس مش لاقي عمود «المكان»"};rows=a.slice(hi+1).map(r=>[r[ci],r[li],di>=0?r[di]:"",ti>=0?r[ti]:""]);}
+    else{ // من غير عناوين: خانة فيها رقم قطعة وخانة فيها مكان
+      for(const r of a.slice(0,30)){const c=(r||[]).findIndex(v=>toCode(v));const l=(r||[]).findIndex(v=>/^[A-Z]+\d+-\d{1,3}-\d{1,3}$/.test(LOCNORM(v)));if(c>=0&&l>=0){ci=c;li=l;break;}}
+      if(ci<0)return{err:"مش لاقي عمود رقم القطعة وعمود المكان. لازم عناوين زي «رقم القطعة» و«المكان»"};
+      rows=a.map(r=>[r[ci],r[li],"",""]);
+    }
+    return{rows};
+  }
+  function expandCfg(L){if(!L)return;if(!zones.includes(L.z))zones.push(L.z);stands[L.z]=Math.max(stands[L.z]||1,L.sn);shelfMax=Math.max(shelfMax,L.sh);posMax=Math.max(posMax,L.ps);}
+  async function addSession(list,title){
+    const now=Date.now(),arr=list.map((r,i)=>({id:uid(),ts:now-i,code:r.code,loc:r.loc,date:r.date||"",time:r.time||"",ph:0}));
+    const num=await nextNum("n"),rec={id:uid(),kind:"n",num,title,created:now,ts:now,count:arr.length,days:daysOf(arr),data:{items:arr,zones,stands,shelfMax,posMax,dels:[]}};
+    rec.name=sessTitle(rec);await dbPut("sessions",rec);return rec;
+  }
+  $("sessImp").addEventListener("change",async e=>{
+    const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+    say("⏳ بقرا الملف...");
+    try{
+      const base=f.name.replace(/\.[^.]+$/,"");let list=[],ns=0,notes=[];
+      if(/\.json$/i.test(f.name)){
+        const d=JSON.parse(await f.text());
+        if(d&&Array.isArray(d.sessions)){const r=await bkRestoreExtra(d);ns=r.ns;}
+        else if(d&&d.kind&&d.data){await bkRestoreExtra({sessions:[d]});ns=1;}
+        else if(Array.isArray(d)&&d[0]&&d[0].kind&&d[0].data){const r=await bkRestoreExtra({sessions:d});ns=r.ns;}
+        const src=Array.isArray(d)?d.filter(x=>x&&x.code):(d&&Array.isArray(d.items)?d.items:[]);
+        const have=new Set();(await sessAll()).filter(s=>s.kind==="n").forEach(s=>((s.data&&s.data.items)||[]).forEach(r=>have.add(alnum(r.code)+"|"+r.loc)));
+        src.forEach(r=>{const c=toCode(r.code);if(c&&r.loc&&!have.has(alnum(c)+"|"+r.loc))list.push({code:c,loc:LOCNORM(r.loc),date:r.date||"",time:r.time||""});});
+        if(!src.length&&!ns){say("الملف ده مش فيه جلسات ولا قطع",1);return;}
+      }else{
+        const a=await readTable(f),t=fromTable(a);if(t.err){say(t.err,1);return;}
+        let bad=0;t.rows.forEach(r=>{const c=toCode(r[0]),l=LOCNORM(r[1]);if(!c||!l){if(String(r[0]||"").trim()||String(r[1]||"").trim())bad++;return;}list.push({code:c,loc:l,date:String(r[2]||"").slice(0,10),time:String(r[3]||"").slice(0,8)});});
+        if(bad)notes.push("اتخطّى "+bad+" سطر (رقم مش 10/12 خانة أو من غير مكان)");
+      }
+      let rec=null;
+      if(list.length){list.forEach(r=>expandCfg(parseLoc(r.loc)));saveCfg();rec=await addSession(list,"مستورد: "+base);}
+      histDirty();try{if(typeof refreshZone==="function")refreshZone();}catch(x){}try{await renderSess();}catch(x){}window.__lmBuild&&(window.__lmBuild.dirty=true);
+      say("✅ تمّ: "+(rec?"جلسة جديدة «"+sessTitle(rec)+"» فيها "+list.length+" قطعة":"")+(ns?(rec?" + ":"")+ns+" جلسة من الملف":"")+(notes.length?" · "+notes.join(" · "):""));
+      try{if(typeof syncSoon==="function")syncSoon(2000);}catch(x){}
+    }catch(er){say("الاستيراد فشل: "+(er&&er.message||er),1);}
+  });
+  /* داتا أماكن القطع */
+  let MAP=null;
+  async function lmBuild(){
+    const m=new Map(),add=(r,src)=>{const k=alnum(r.code);if(!k||!r.loc)return;let a=m.get(k);if(!a){a={code:r.code,locs:new Map()};m.set(k,a);}const o=a.locs.get(r.loc);if(!o||(r.ts||0)>o.ts)a.locs.set(r.loc,{ts:r.ts||0,src});};
+    items.forEach(r=>add(r,"الحالي"));
+    (await sessAll()).filter(s=>s.kind==="n").forEach(s=>((s.data&&s.data.items)||[]).forEach(r=>add(r,sessTitle(s))));
+    MAP=m;window.__lmBuild.dirty=false;return m;
+  }
+  window.__lmBuild=lmBuild;window.__lmBuild.dirty=true;
+  window.__lmFind=async code=>{if(!MAP||window.__lmBuild.dirty)await lmBuild();const a=MAP.get(alnum(code));return a?[...a.locs.entries()].sort((x,y)=>y[1].ts-x[1].ts).map(([loc,o])=>({loc,ts:o.ts,src:o.src})):[];};
+  async function lmDraw(){
+    const q=alnum($("lmQ").value);if(!MAP||window.__lmBuild.dirty)await lmBuild();
+    $("lmInfo").textContent="في الداتا "+MAP.size+" قطعة";
+    if(q.length<3){$("lmList").innerHTML="";return;}
+    const out=[...MAP.entries()].filter(([k])=>k.includes(q)).slice(0,40);
+    $("lmList").innerHTML=out.length?out.map(([k,a])=>'<div style="border-bottom:1px solid #eee;padding:6px 0"><b dir="ltr">'+esc(a.code)+'</b>'+[...a.locs.entries()].sort((x,y)=>y[1].ts-x[1].ts).map(([l,o])=>'<div class="hint" style="margin:2px 0">📍 '+esc(l)+' · '+esc(o.src)+'</div>').join("")+'</div>').join(""):'<div class="hint">مفيش قطعة بالرقم ده</div>';
+  }
+  $("lmQ").addEventListener("input",lmDraw);
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#mbB"))setTimeout(()=>{window.__lmBuild.dirty=true;lmDraw();},80);});
+  $("lmXl").onclick=async()=>{
+    try{await __x.H.load();if(!MAP||window.__lmBuild.dirty)await lmBuild();const rows=[...MAP.values()].sort((a,b)=>alnum(a.code)<alnum(b.code)?-1:1).map(a=>{const l=[...a.locs.entries()].sort((x,y)=>y[1].ts-x[1].ts);return[a.code,l[0][0],l.length>1?l.slice(1).map(x=>x[0]).join(" , "):"",l.length];});
+      const H=__x.H;H.dl("أماكن القطع.xlsx",new Blob([H.wbBytes([{name:"أماكن القطع",head:["رقم القطعة","آخر مكان","أماكن تانية","عدد الأماكن"],rows}],"xlsx")],{type:"application/octet-stream"}));
+    }catch(er){alert("التصدير فشل: "+(er&&er.message||er));}
+  };
+  /* تنبيه: القطعة متسجّلة قبل كده في مكان تاني */
+  let lt=null;
+  $("code").addEventListener("input",()=>{clearTimeout(lt);lt=setTimeout(async()=>{try{const a=alnum($("code").value);const h=$("codeHint");if(a.length!==10&&a.length!==12)return;const L=await window.__lmFind(a),cur=LOCNORM($("loc")&&$("loc").value||"");const other=L.filter(x=>x.loc!==cur).slice(0,3);if(other.length){h.textContent+=" · 📍 متسجّلة قبل كده في: "+other.map(x=>x.loc).join(" , ");}}catch(e){}},350);});
+})();
+</script>
+
+<script>
+/* ===== تبويب البدائل (رقم قديم ← جديد): IDB toyota_alt، مزامنة prefix a: ===== */
+(function(){
+  const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const KEY=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const toPart=raw=>{try{const p=partCode(raw);if(p)return p;}catch(e){}const a=KEY(raw);return __okPart(a)?fmt(a):"";};
+  let db=null,ALL=[];
+  const idb=()=>db?Promise.resolve(db):new Promise((ok,no)=>{const q=indexedDB.open("toyota_alt",1);q.onupgradeneeded=()=>q.result.createObjectStore("r",{keyPath:"id"});q.onsuccess=()=>{db=q.result;ok(db);};q.onerror=()=>no(q.error);});
+  const tx=async(m,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction("r",m),r=f(t.objectStore("r"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);});};
+  const loadAll=async()=>{ALL=await tx("readonly",s=>s.getAll())||[];IDX=null;};
+  const rawPut=r=>tx("readwrite",s=>s.put(r)),rawDel=i=>tx("readwrite",s=>s.delete(i));
+  const put=r=>rawPut(r).then(x=>{window.__xs.mark("a:"+r.id,0,r.ts);return x;}),del=i=>rawDel(i).then(x=>{window.__xs.mark("a:"+i,1);return x;});
+  const flash=t=>{$("alSave").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>$("alSave").textContent="",2500);};
+  let IDX=null;
+  const idx=()=>{if(!IDX){IDX=new Map();ALL.forEach(r=>IDX.set(r.id,r));}return IDX;};
+  /* السلسلة: القديم → الجديد → الأحدث ... (مع حماية من الدوران) */
+  function chain(code){const k=KEY(code),m=idx(),out=[],seen=new Set([k]);let cur=m.get(k);while(cur&&out.length<12){out.push(cur.new);const nk=KEY(cur.new);if(seen.has(nk))break;seen.add(nk);cur=m.get(nk);}return out;}
+  window.__altFind=async code=>{if(!ALL.length&&!IDX)await loadAll();return chain(code);};
+  window.__binRestore=window.__binRestore||{};window.__binRestore.a=async recs=>{for(const r of recs)await put(Object.assign({},r,{ts:Date.now()}));await loadAll();if(!$("mvA").hidden)draw();};
+  function draw(){
+    const q=KEY($("alQ").value),all=ALL.slice().sort((a,b)=>a.id<b.id?-1:1),rev=new Map();ALL.forEach(r=>{const k=KEY(r.new);(rev.get(k)||rev.set(k,[]).get(k)).push(r.old);});
+    const a=q?all.filter(r=>r.id.includes(q)||KEY(r.new).includes(q)):all;
+    $("alCnt").textContent=ALL.length?"("+ALL.length+")":"";
+    $("alList").innerHTML=a.length?a.slice(0,300).map(r=>{const ch=chain(r.old);const fin=ch[ch.length-1];return '<div data-id="'+esc(r.id)+'" style="padding:8px;border-bottom:1px solid #eee"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1" dir="ltr"><b>'+esc(r.old)+'</b> ➜ <b style="color:#16a34a">'+esc(r.new)+'</b></div><button class="b-white sm alE" type="button">✏️</button><button class="b-white sm alX" type="button">✕</button></div>'+(ch.length>1?'<div class="hint" style="margin:2px 0" dir="ltr">⛓ آخر رقم: <b>'+esc(fin)+'</b> ('+ch.length+' خطوات)</div>':'')+(r.note?'<div class="hint" style="margin:2px 0">📝 '+esc(r.note)+'</div>':'')+'</div>';}).join("")+(a.length>300?'<div class="hint" style="padding:8px">أول 300 بس - استخدم البحث</div>':''):'<div class="hint" style="padding:8px">'+(q?"مفيش نتيجة":"لسه مفيش بدائل. سجّل أول واحد فوق أو استورد ملف.")+'</div>';
+  }
+  async function add(o,fl){const old=toPart(o.old),nw=toPart(o.new);if(!old||!nw)return{err:"الرقمين لازم يكونوا 10 أو 12 خانة"};if(KEY(old)===KEY(nw))return{err:"القديم والجديد نفس الرقم"};
+    const id=KEY(old),ex=ALL.find(r=>r.id===id),r={id,old,new:nw,note:o.note||"",ts:Date.now(),created:ex?ex.created:Date.now()};await put(r);return{ok:1,upd:!!ex};}
+  $("alAdd").onclick=async()=>{const r=await add({old:$("alOld").value,new:$("alNew").value,note:$("alNote").value.trim()});if(r.err){flash("⚠️ "+r.err);return;}await loadAll();$("alOld").value=$("alNew").value=$("alNote").value="";flash(r.upd?"✔ اتحدّث":"✔ اتحفظ");draw();$("alOld").focus();};
+  $("alQ").oninput=draw;
+  $("alOldScan").onclick=()=>__scan({title:"مسح الرقم القديم",onCode:raw=>{const c=toPart(raw);if(!c)return{ok:false,m:"مش رقم قطعة: "+raw};$("alOld").value=c;return{m:c};}});
+  $("alNewScan").onclick=()=>__scan({title:"مسح الرقم الجديد",onCode:raw=>{const c=toPart(raw);if(!c)return{ok:false,m:"مش رقم قطعة: "+raw};$("alNew").value=c;return{m:c};}});
+  ["alOld","alNew"].forEach(i=>$(i).addEventListener("input",()=>{fmtKeep($(i),v=>fmt(v,12));}));
+  $("alList").addEventListener("click",async e=>{const c=e.target.closest("[data-id]");if(!c)return;const r=ALL.find(x=>x.id===c.dataset.id);if(!r)return;
+    if(e.target.classList.contains("alX")){if(!confirm("تمسح البديل "+r.old+" ➜ "+r.new+"؟"))return;try{window.__bin&&await __bin.add("a",[r]);}catch(x){}await del(r.id);await loadAll();draw();flash("🗑 اتمسح (في السلة)");}
+    else if(e.target.classList.contains("alE")){$("alOld").value=r.old;$("alNew").value=r.new;$("alNote").value=r.note||"";window.scrollTo({top:0,behavior:"smooth"});$("alNew").focus();}});
+  /* تصدير / استيراد */
+  $("alXl").onclick=async()=>{if(!ALL.length){flash("⚠️ مفيش بدائل");return;}try{const H=__x.H;await H.load();H.dl("البدائل.xlsx",new Blob([H.wbBytes([{name:"البدائل",head:["القديم","الجديد","ملاحظة"],rows:ALL.slice().sort((a,b)=>a.id<b.id?-1:1).map(r=>[r.old,r.new,r.note||""])}],"xlsx")],{type:"application/octet-stream"}));}catch(er){alert("التصدير فشل: "+(er&&er.message||er));}};
+  const NH=v=>String(v==null?"":v).toLowerCase().replace(/[\s_.\-:]/g,"");
+  const HO=["القديم","الرقمالقديم","رقمقديم","old","oldpart","from","superseded","الاصلي","الأصلي","قديم"],HN=["الجديد","الرقمالجديد","رقمجديد","new","newpart","to","replacement","البديل","بديل","جديد"],HT=["ملاحظة","ملاحظات","note","notes","ملاحظه"];
+  $("alFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;const say=(t,bad)=>{$("alImpMsg").textContent=t;$("alImpMsg").style.color=bad?"#dc2626":"#16a34a";};say("⏳ بقرا الملف...");
+    try{await __x.H.load();const a=__x.H.aoa(await __x.H.readF(f))||[];let hi=-1,oi=0,ni=1,ti=-1;
+      for(let i=0;i<Math.min(a.length,15)&&hi<0;i++){const h=(a[i]||[]).map(NH),o=h.findIndex(x=>HO.includes(x)),n=h.findIndex(x=>HN.includes(x));if(o>=0&&n>=0){hi=i;oi=o;ni=n;ti=h.findIndex(x=>HT.includes(x));}}
+      const rows=a.slice(hi+1);let nAdd=0,nUp=0,bad=0;
+      await loadAll();
+      for(const r of rows){if(!r||(!r[oi]&&!r[ni]))continue;const x=await add({old:r[oi],new:r[ni],note:ti>=0&&r[ti]!=null?String(r[ti]).trim():""});if(x.ok){x.upd?nUp++:nAdd++;await loadAll();}else bad++;}
+      draw();say("✅ جديد "+nAdd+" · اتحدّث "+nUp+(bad?" · اتخطّى "+bad+" (رقم مش 10/12 خانة أو نفس الرقم)":"")+(hi<0?" · (من غير عناوين: العمود الأول قديم والتاني جديد)":""));
+    }catch(er){say("الاستيراد فشل: "+(er&&er.message||er),1);}});
+  /* تعريف: في الترتيب لو الرقم ليه بديل */
+  let lt=null;$("code").addEventListener("input",()=>{clearTimeout(lt);lt=setTimeout(async()=>{try{const a=KEY($("code").value);if(a.length!==10&&a.length!==12)return;const ch=await window.__altFind(a);if(ch.length)$("codeHint").textContent+=" · 🔁 اتغيّر لـ "+ch[ch.length-1];}catch(e){}},400);});
+  /* التبويب + المزامنة */
+  window.__xs.reg("a",{all:async()=>{await loadAll();return ALL;},get:async id=>{if(!ALL.length)await loadAll();return ALL.find(r=>r.id===id);},ser:r=>JSON.stringify(r),apply:async(ups,dels)=>{await loadAll();for(const o of ups)await rawPut(o);for(const i of dels)await rawDel(i);await loadAll();if(!$("mvA").hidden)draw();}});
+  const btn=$("mbA");
+  btn.onclick=async()=>{document.querySelectorAll('[id^="mv"]').forEach(x=>x.hidden=true);document.querySelectorAll("#mSub button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");$("mvA").hidden=false;await loadAll();draw();};
+  document.querySelectorAll("#mSub button").forEach(b=>{if(b.id!=="mbA")b.addEventListener("click",()=>{$("mvA").hidden=true;btn.classList.remove("on");});});
+  loadAll().catch(()=>{});
 })();
 </script>
 </body>
