@@ -138,7 +138,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 })();
 </script>
 
-<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85">v9.21</small></h1>
+<h1 id="ttl">📦 مستودع تويوتا <small style="font-size:12px;opacity:.85" id="ttlV">v9.28</small></h1>
 <div class="tabs"><button id="tN" class="on">📦 ترتيب الرفوف</button><button id="tJ">📋 جرد</button><button id="tS">🔢 أرقام</button><button id="tT">🚚 النقل</button><button id="tM">🧰 أدواتي</button></div><div hidden><button id="tF"></button><button id="tX"></button><button id="tP"></button><button id="tO"></button></div>
 <div class="sessbar"><select id="sbSel" aria-label="الجلسة"></select><button class="b-white sm" id="sbRen" title="تغيير الاسم">✏️</button><button class="b-white sm" id="sbNew">🆕 جديد</button><button class="b-green sm" id="sbSave">💾 حفظ</button></div>
 <div class="hint" id="sbHint" style="text-align:center;margin:-4px 0 6px"></div>
@@ -389,6 +389,8 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
       <div id="oCamBox" hidden style="position:relative;margin-top:8px"><video id="oVid" playsinline muted style="width:100%;border-radius:10px;background:#000"></video><div style="position:absolute;left:5%;right:5%;top:30%;height:40%;border:3px dashed #fbbf24;border-radius:8px;pointer-events:none"></div>
         <label style="display:flex;gap:6px;margin-top:4px"><input type="checkbox" id="oCrop" checked style="width:auto"> اقرأ اللي جوه المربع بس</label>
         <div style="display:flex;gap:6px"><button class="b-blue" id="oSnap" type="button" style="flex:1">📸 التقط واقرأ</button><button class="b-white" id="oCamOff" type="button">✖ اقفل</button></div></div>
+      <button class="b-green" id="oG" type="button" style="width:100%;margin-top:8px">🔍 اقرأ بمحرك Google (الأدق - محتاج نت)</button>
+      <div class="hint">بيقرا الورق المطبوع (زي تقارير المخزون) ويطلّع «رقم القطعة ↹ الكمية» في سطر لكل قطعة.</div>
       <canvas id="oCv" hidden></canvas><img id="oPrev" style="max-width:100%;border-radius:10px;margin-top:8px" hidden>
       <div class="hint" id="oProg"></div>
       <textarea id="oTxt" rows="7" placeholder="النص هيظهر هنا وتقدر تعدّله" style="margin-top:6px"></textarea>
@@ -3476,13 +3478,31 @@ window.__colsH=function(key,bar,form,onChange){
       await w.setParameters({tessedit_char_whitelist:mode==="code"?"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-":"",tessedit_pageseg_mode:mode==="line"?"7":mode==="code"?"6":"3"});
       const r=await w.recognize(cv);const t=(r.data.text||"").trim();$o("oTxt").value=($o("oTxt").value?$o("oTxt").value.trim()+"\n":"")+t;$o("oProg").textContent=t?"تم ✅ ("+Math.round(r.data.confidence)+"% ثقة) — راجع الأرقام قبل النسخ":"مقدرتش أقرا حاجة، قرّب أكتر أو حسّن الإضاءة";
     }catch(e){say(e.message,1);$o("oProg").textContent="";}busy=false;}
-  function fromFile(f){if(!f)return;const im=$o("oPrev");im.src=URL.createObjectURL(f);im.hidden=false;im.onload=()=>ocr(im,false);}
+  /* نسخة كاملة من آخر صورة (للقراءة بمحرك Google) */
+  let oFull=null;
+  function keepFull(src){const w0=src.videoWidth||src.naturalWidth||src.width,h0=src.videoHeight||src.naturalHeight||src.height;if(!w0||!h0)return;const k=Math.min(1,1800/Math.max(w0,h0)),c=document.createElement("canvas");c.width=Math.round(w0*k);c.height=Math.round(h0*k);c.getContext("2d").drawImage(src,0,0,c.width,c.height);oFull=c;}
+  /* يستخرج من النص أسطر: رقم القطعة + آخر رقم في السطر (الكمية، ممكن سالب) */
+  function gParse(t){const out=[];String(t||"").toUpperCase().split(/\n/).forEach(l=>{const tk=l.replace(/[‐-―−]/g,"-").trim().split(/\s+/);let ci=-1;for(let i=0;i<tk.length;i++){const x=tk[i].replace(/^-+|-+$/g,"");if(/^[A-Z0-9]{3,6}(-[A-Z0-9]{1,6})+$/.test(x)&&x.replace(/-/g,"").length>=8&&/\d/.test(x)){ci=i;tk[i]=x;break;}}if(ci<0)return;const nums=tk.slice(ci+1).filter(x=>/^-?\d+$/.test(x));out.push(tk[ci]+(nums.length?"\t"+nums[nums.length-1]:""));});return out;}
+  $o("oG").onclick=async()=>{
+    if(!oFull){say("صوّر الورقة الأول (كاميرا / صورة) وبعدين دوس القراءة بمحرك Google",1);return;}
+    if(!SYNC){say("محتاج تربط المزامنة الأول (نفس رابط السكربت) عشان القراءة بمحرك Google",1);return;}
+    const b=$o("oG"),t0=b.textContent;b.disabled=true;b.textContent="⏳ جاري القراءة...";$o("oProg").textContent="";
+    try{
+      const blob=await new Promise(r=>oFull.toBlob(r,"image/jpeg",.82)),b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=rej;fr.readAsDataURL(blob);});
+      const r=await syCall({action:"ocr",b64,lang:"en"}),lines=gParse(r.text);
+      const txt=lines.length?lines.join("\n"):String(r.text||"").trim();
+      $o("oTxt").value=($o("oTxt").value?$o("oTxt").value.trim()+"\n":"")+txt;
+      $o("oProg").textContent=lines.length?"تم ✅ "+lines.length+" قطعة (رقم ↹ كمية) — راجع قبل النسخ":(txt?"قريت نص بس ما لقيتش أرقام قطع واضحة":"محرك Google ما لقاش نص - جرّب صورة أوضح");
+    }catch(e){say("القراءة بمحرك Google: "+(e&&e.message||e),1);}
+    b.disabled=false;b.textContent=t0;
+  };
+  function fromFile(f){if(!f)return;const im=$o("oPrev");im.src=URL.createObjectURL(f);im.hidden=false;im.onload=()=>{keepFull(im);ocr(im,false);};}
   $o("oImg").onchange=e=>{fromFile(e.target.files[0]);e.target.value="";};$o("oImg2").onchange=e=>{fromFile(e.target.files[0]);e.target.value="";};
   let stream=null;
   async function camOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}$o("oCamBox").hidden=true;}
   $o("oLive").onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920}},audio:false});const v=$o("oVid");v.srcObject=stream;await v.play();$o("oCamBox").hidden=false;}catch(e){say("الكاميرا مش متاحة: "+e.message,1);}};
   $o("oCamOff").onclick=camOff;
-  $o("oSnap").onclick=async()=>{const v=$o("oVid");await ocr(v,$o("oCrop").checked);};
+  $o("oSnap").onclick=async()=>{const v=$o("oVid");keepFull(v);await ocr(v,$o("oCrop").checked);};
   $o("oCopy").onclick=()=>{const t=$o("oTxt").value;if(!t)return;copy(t);say("اتنسخ ✅");};
   $o("oClr").onclick=()=>{$o("oTxt").value="";$o("oProg").textContent="";$o("oPrev").hidden=true;};
   $o("oCodes").onclick=()=>{const out=[];$o("oTxt").value.toUpperCase().split(/\n/).forEach(line=>{let cur="";const fl=()=>{if(cur.length>=8&&cur.length<=15)out.push(cur.match(/.{1,5}/g).join("-"));cur="";};
@@ -3856,9 +3876,9 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.27";
+window.APP_V="9.29";
 (function(){const $=id=>document.getElementById(id);
-  try{$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
+  try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
   const subs=["mvT","mvM","mvN","mvC","mvS","mvK"];
   $("mbB").onclick=()=>{subs.forEach(i=>$(i)&&($(i).hidden=true));document.querySelectorAll("#mSub button").forEach(b=>b.classList.remove("on"));$("mbB").classList.add("on");$("mvB").hidden=false;};
