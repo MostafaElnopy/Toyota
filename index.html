@@ -207,7 +207,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <input id="jloc" list="jlocs" maxlength="60" autocomplete="off" placeholder="مثال: A1-01-01 أو مخزن الجملة - رف 3" style="font-weight:bold">
   <datalist id="jlocs"></datalist>
   <label>رقم القطعة (امسحه بالكاميرا أو اكتبه)</label>
-  <input id="jcode" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="81551-0K261" style="font-weight:bold" dir="ltr">
+  <div class="row"><input id="jcode" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="81551-0K261" style="font-weight:bold" dir="ltr"><button class="b-white" id="jLast" type="button" title="جيب آخر رقم واعدّل عليه" style="flex:0 0 52px;font-size:20px;font-weight:bold">⬆</button></div>
   <div class="hint" id="jcodeHint"></div>
   <label>العدد</label>
   <input id="jqty" class="big-in" type="text" inputmode="numeric" autocomplete="off" placeholder="اكتب العدد">
@@ -230,6 +230,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <b>رقم القطعة</b>
   <div class="row">
     <input id="code" inputmode="text" enterkeyhint="done" autocapitalize="characters" placeholder="81551-0K261 أو PZ321-60086-A1" autocomplete="off">
+    <button class="b-white" id="btnLast" type="button" title="جيب آخر رقم واعدّل عليه" style="flex:0 0 52px;font-size:20px;font-weight:bold">⬆</button>
     <button class="b-white" id="btn04000" style="flex:0 0 90px">04000-</button>
   </div>
   <div class="hint" id="codeHint">اكتب الرقم، والشرطة هتتحط لوحدها بعد كل 5</div>
@@ -833,6 +834,7 @@ function tokens(raw){return String(raw||"").trim().split(/[\s|,;]+/).map(alnum).
 function partCode(raw){const t=tokens(raw).find(okLen);return t?fmt(t,12):"";}
 /* أقرب نص للرقم لو القراءة مش كاملة (عشان تتعدّل بإيدك بدل ما تكتب من الأول) */
 function bestGuess(raw){const t=tokens(raw);if(!t.length)return"";t.sort((a,b)=>b.length-a.length);return fmt(t[0],20);}
+function fmtKeep(el,fn){const v=el.value,pos=el.selectionStart;let k=0;try{k=v.slice(0,pos).replace(/[^A-Za-z0-9]/g,"").length;}catch(e){}const f=fn(v);if(f===v)return;el.value=f;let i=0,n=0;if(k>0){for(i=0;i<f.length;i++){if(/[A-Za-z0-9]/.test(f[i]))n++;if(n===k){i++;break;}}}try{el.setSelectionRange(i,i);}catch(e){}}
 function check(){
   const f=$("code").value,n=alnum(f).length,h=$("codeHint");
   if(!n){h.textContent="اكتب الرقم (أرقام وحروف)، والشرطة هتتحط لوحدها بعد كل 5";h.className="hint";}
@@ -840,8 +842,25 @@ function check(){
   else if(n>12){h.textContent="⚠️ الرقم فيه "+n+" خانة (أكتر من 12) - غالبًا في حرف زيادة، راجعه";h.className="hint warn";}
   else{h.textContent="⚠️ الرقم ناقص - لازم 10 أو 12 خانة (كتبت "+n+")";h.className="hint warn";}
 }
-$("code").addEventListener("input",()=>{fromBad=false;$("code").value=fmt($("code").value);check();});
+$("code").addEventListener("input",()=>{fromBad=false;fmtKeep($("code"),v=>fmt(v));check();});
 $("btn04000").onclick=()=>{$("code").value="04000";$("code").focus();check();};
+/* ⬆ : لما الرقم ما يتقراش من الصورة، بيجيب آخر رقم اتسجّل (الأحدث) في الخانة وانت تعدّل عليه (غالبًا بيمشوا سريال). الصورة بتفضل زي ما التقطتها. كل ضغطة زيادة بتروح لرقم أقدم */
+let lastIdx=-1;
+$("code").addEventListener("input",()=>{lastIdx=-1;});
+let jLastIdx=-1,upBusy=false;
+$("jcode").addEventListener("input",()=>{if(!upBusy)jLastIdx=-1;});
+$("jLast").onclick=()=>{
+  if(!jrows.length){msg("مفيش أرقام متسجّلة في الجرد قبل كده","warn");return;}
+  jLastIdx=(jLastIdx+1)%Math.min(jrows.length,30);
+  const b=$("jcode");b.value=fmt(jrows[jLastIdx].code,20);upBusy=true;b.dispatchEvent(new Event("input"));upBusy=false;b.focus();try{const n=b.value.length;b.setSelectionRange(n,n);}catch(e){}
+};
+$("btnLast").onclick=()=>{
+  if(!items.length){msg("مفيش أرقام متسجّلة قبل كده","warn");return;}
+  lastIdx=(lastIdx+1)%Math.min(items.length,30);
+  const c=items[lastIdx].code,b=$("code");
+  b.value=fmt(c,20);fromBad=false;check();b.focus();try{const n=b.value.length;b.setSelectionRange(n,n);}catch(e){}
+  msg("⬆ رقم "+(lastIdx?"أقدم (-"+lastIdx+")":"آخر رقم")+": "+b.value+" - عدّل عليه وادوس إضافة");
+};
 
 let fromBad=false;
 $("code").addEventListener("paste",e=>{try{const t=(e.clipboardData||window.clipboardData).getData("text");if(/\s/.test(t.trim())){e.preventDefault();$("code").value=partCode(t)||bestGuess(t);fromBad=false;check();}}catch(x){}});
@@ -1567,7 +1586,7 @@ function jCheck(){const f=$("jcode").value,n=alnum(f).length,h=$("jcodeHint");
   else if(n===10||n===12){h.textContent="✅ رقم كامل "+n+" خانة";h.className="hint ok";}
   else if(n>12){h.textContent="⚠️ الرقم فيه "+n+" خانة (أكتر من 12) - غالبًا في حرف زيادة، راجعه";h.className="hint warn";}
   else{h.textContent="⚠️ الرقم ناقص - لازم 10 أو 12 خانة (كتبت "+n+")";h.className="hint warn";}}
-$("jcode").addEventListener("input",()=>{$("jcode").value=fmt($("jcode").value);jCheck();});
+$("jcode").addEventListener("input",()=>{fmtKeep($("jcode"),v=>fmt(v));jCheck();});
 $("jloc").addEventListener("input",()=>{try{localStorage.setItem("toyota_jloc",$("jloc").value);}catch(e){}updateLocBar();});
 $("jloc").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("jcode").focus();}});
 $("jcode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("jqty").focus();}});
@@ -3837,7 +3856,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.25";
+window.APP_V="9.27";
 (function(){const $=id=>document.getElementById(id);
   try{$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
