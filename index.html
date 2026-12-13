@@ -3483,26 +3483,31 @@ window.__colsH=function(key,bar,form,onChange){
   function keepFull(src){const w0=src.videoWidth||src.naturalWidth||src.width,h0=src.videoHeight||src.naturalHeight||src.height;if(!w0||!h0)return;const k=Math.min(1,1800/Math.max(w0,h0)),c=document.createElement("canvas");c.width=Math.round(w0*k);c.height=Math.round(h0*k);c.getContext("2d").drawImage(src,0,0,c.width,c.height);oFull=c;}
   /* يستخرج من النص أسطر: رقم القطعة + آخر رقم في السطر (الكمية، ممكن سالب) */
   function gParse(t){const out=[];String(t||"").toUpperCase().split(/\n/).forEach(l=>{const tk=l.replace(/[‐-―−]/g,"-").trim().split(/\s+/);let ci=-1;for(let i=0;i<tk.length;i++){const x=tk[i].replace(/^-+|-+$/g,"");if(/^[A-Z0-9]{3,6}(-[A-Z0-9]{1,6})+$/.test(x)&&x.replace(/-/g,"").length>=8&&/\d/.test(x)){ci=i;tk[i]=x;break;}}if(ci<0)return;const nums=tk.slice(ci+1).filter(x=>/^-?\d+$/.test(x));out.push(tk[ci]+(nums.length?"\t"+nums[nums.length-1]:""));});return out;}
-  $o("oG").onclick=async()=>{
-    if(!oFull){say("صوّر الورقة الأول (كاميرا / صورة) وبعدين دوس القراءة بمحرك Google",1);return;}
-    if(!SYNC){say("محتاج تربط المزامنة الأول (نفس رابط السكربت) عشان القراءة بمحرك Google",1);return;}
-    const b=$o("oG"),t0=b.textContent;b.disabled=true;b.textContent="⏳ جاري القراءة...";$o("oProg").textContent="";
+  const gErr=m=>{const e=$o("oProg");e.textContent="⚠️ "+m;e.style.color="#dc2626";};
+  let gBusy=false;
+  async function gRead(){
+    const pr=$o("oProg");pr.style.color="";
+    if(!oFull){gErr("صوّر الورقة الأول (كاميرا / صورة) وبعدين دوس القراءة بمحرك Google");return;}
+    if(!SYNC){gErr("محتاج تربط المزامنة الأول (نفس رابط السكربت) عشان القراءة بمحرك Google");return;}
+    if(gBusy)return;gBusy=true;
+    const b=$o("oG"),t0=b.textContent;b.disabled=true;b.textContent="⏳ جاري القراءة...";pr.textContent="بقرا بمحرك Google... (ممكن ياخد 10-20 ثانية)";
     try{
       const blob=await new Promise(r=>oFull.toBlob(r,"image/jpeg",.82)),b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=rej;fr.readAsDataURL(blob);});
       const r=await syCall({action:"ocr",b64,lang:"en"}),lines=gParse(r.text);
       const txt=lines.length?lines.join("\n"):String(r.text||"").trim();
       $o("oTxt").value=($o("oTxt").value?$o("oTxt").value.trim()+"\n":"")+txt;
       $o("oProg").textContent=lines.length?"تم ✅ "+lines.length+" قطعة (رقم ↹ كمية) — راجع قبل النسخ":(txt?"قريت نص بس ما لقيتش أرقام قطع واضحة":"محرك Google ما لقاش نص - جرّب صورة أوضح");
-    }catch(e){say("القراءة بمحرك Google: "+(e&&e.message||e),1);}
-    b.disabled=false;b.textContent=t0;
-  };
-  function fromFile(f){if(!f)return;const im=$o("oPrev");im.src=URL.createObjectURL(f);im.hidden=false;im.onload=()=>{keepFull(im);ocr(im,false);};}
+    }catch(e){gErr("القراءة بمحرك Google: "+(e&&e.message||e)+" — لو الرسالة عن Drive API، فعّل الخدمة في Apps Script والصق السكربت الجديد وعمل Deploy New version");}
+    b.disabled=false;b.textContent=t0;gBusy=false;
+  }
+  $o("oG").onclick=gRead;
+  function fromFile(f){if(!f)return;const im=$o("oPrev");im.src=URL.createObjectURL(f);im.hidden=false;im.onload=()=>{keepFull(im);if(SYNC)gRead();else ocr(im,false);};}
   $o("oImg").onchange=e=>{fromFile(e.target.files[0]);e.target.value="";};$o("oImg2").onchange=e=>{fromFile(e.target.files[0]);e.target.value="";};
   let stream=null;
   async function camOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}$o("oCamBox").hidden=true;}
   $o("oLive").onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920}},audio:false});const v=$o("oVid");v.srcObject=stream;await v.play();$o("oCamBox").hidden=false;}catch(e){say("الكاميرا مش متاحة: "+e.message,1);}};
   $o("oCamOff").onclick=camOff;
-  $o("oSnap").onclick=async()=>{const v=$o("oVid");keepFull(v);await ocr(v,$o("oCrop").checked);};
+  $o("oSnap").onclick=async()=>{const v=$o("oVid");keepFull(v);if(SYNC&&!$o("oCrop").checked)await gRead();else await ocr(v,$o("oCrop").checked);};
   $o("oCopy").onclick=()=>{const t=$o("oTxt").value;if(!t)return;copy(t);say("اتنسخ ✅");};
   $o("oClr").onclick=()=>{$o("oTxt").value="";$o("oProg").textContent="";$o("oPrev").hidden=true;};
   $o("oCodes").onclick=()=>{const out=[];$o("oTxt").value.toUpperCase().split(/\n/).forEach(line=>{let cur="";const fl=()=>{if(cur.length>=8&&cur.length<=15)out.push(cur.match(/.{1,5}/g).join("-"));cur="";};
@@ -3876,7 +3881,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.29";
+window.APP_V="9.30";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
