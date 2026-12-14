@@ -397,7 +397,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
       <canvas id="oCv" hidden></canvas><img id="oPrev" style="max-width:100%;border-radius:10px;margin-top:8px" hidden>
       <div class="hint" id="oProg"></div>
       <textarea id="oTxt" rows="7" placeholder="النص هيظهر هنا وتقدر تعدّله" style="margin-top:6px"></textarea>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="b-blue sm" id="oCopy" type="button">📋 نسخ</button><button class="b-white sm" id="oCodes" type="button">🔧 طلّع أكواد القطع (بشرطة)</button><button class="b-white sm" id="oClr" type="button">🗑 مسح</button></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="b-blue sm" id="oCopy" type="button">📋 نسخ</button><button class="b-green sm" id="oSh" type="button">📥 ضيف للنواقص والزوايد</button><button class="b-white sm" id="oCodes" type="button">🔧 طلّع أكواد القطع (بشرطة)</button><button class="b-white sm" id="oClr" type="button">🗑 مسح</button></div></div>
   </div>
   <div id="ovV" hidden>
     <div class="card"><b>🎤 تحويل الصوت إلى نص</b>
@@ -595,7 +595,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
     <div id="kXn"></div>
     <label>📷 صور (لحد 5)</label><div style="display:flex;gap:6px"><button class="b-white" id="kCam" type="button" style="flex:1">📷 كاميرا (صوّر أكتر من صورة)</button><button class="b-white" id="kGal" type="button" style="flex:1">🖼 استوديو</button></div><input type="file" id="kImg" accept="image/*" multiple hidden><div id="kPrev" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
     <button id="kAdd" type="button" style="margin-top:8px;width:100%">💾 سجّل</button><button class="b-blue" id="kScanAll" type="button" style="margin-top:6px;width:100%">📷 امسح قطع واحدة ورا التانية (كل مسحة = سطر)</button></div>
-  <div class="card"><div style="display:flex;gap:6px"><input id="kQ" placeholder="🔎 قطعة / فاتورة / إدخال / كارتون / ملاحظة" style="flex:1;min-width:0"><select id="kF" style="width:auto;flex:0 0 40%"><option value="">الكل</option><option value="nb">من غير كارتون</option><option value="ni">من غير فاتورة</option><option value="ne">من غير إدخال</option></select></div>
+  <div class="card"><div style="display:flex;gap:6px"><input id="kQ" placeholder="🔎 قطعة / فاتورة / إدخال / كارتون / ملاحظة" style="flex:1;min-width:0"><select id="kF" style="width:auto;flex:0 0 40%"><option value="">الكل</option><option value="nb">من غير كارتون</option><option value="ni">من غير فاتورة</option><option value="ne">من غير إدخال</option><option value="st1">📨 اتبعت للشركة</option><option value="late">⏰ متأخرة +14 يوم</option><option value="ok">✅ اتعوّض</option></select></div>
     <div style="display:flex;gap:6px;margin-top:6px"><button class="b-white sm" id="kXl" type="button">⬇ Excel</button><button class="b-white sm" id="kClaim" type="button">📎 ملف مطالبة بالصور</button><button class="b-white sm" id="kImp" type="button">⬆ استيراد</button><input type="file" id="kImpF" accept=".xlsx,.xls,.csv" hidden></div>
     <div class="hint" id="kCnt"></div><div id="kList"></div></div>
 </div>
@@ -623,6 +623,13 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
     <div class="hint" id="bkMsg"></div>
     <label>⬆ استرجاع من نسخة (بتتدمج مع الموجود، ومش بتمسح حاجة)</label><input type="file" id="bkFile" accept=".json">
     <div class="hint" id="bkPersist"></div></div>
+  <div class="card"><b>☁️ نسخة احتياطية على Drive</b>
+    <div class="hint">بتحفظ بياناتك (من غير الصور) على Google Drive بتاعك، وآخر 14 نسخة بس. لو التلفون اتكسر أو اتمسح، ترجّعها من هنا.</div>
+    <button class="b-green" id="bkCl" type="button" style="width:100%;margin-top:6px">☁️ احفظ نسخة على Drive دلوقتي</button>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="bkClAuto" style="width:auto;margin:0"> تلقائي: نسخة كل يوم لما أفتح التطبيق (لازم المزامنة تكون شغالة)</label>
+    <div class="hint" id="bkClMsg"></div>
+    <button class="b-white sm" id="bkClList" type="button" style="width:100%">📂 النسخ اللي على Drive</button>
+    <div id="bkClBox" style="max-height:34vh;overflow:auto"></div></div>
   <div class="card"><b>📍 أماكن القطع (داتا)</b>
     <div class="hint">كل مكان سجلته للقطعة في الترتيب (الحالي وكل الجلسات المحفوظة والمستوردة). ابحث برقم القطعة.</div>
     <input id="lmQ" placeholder="🔎 رقم القطعة (3 خانات أو أكتر)" autocomplete="off" dir="ltr" style="margin-top:6px">
@@ -3716,6 +3723,13 @@ window.__xs=(function(){
         if(c!==0&&c!==1)return;
         if(c===0){dup.qty=(dup.qty||0)+r.qty;if(r.n1)dup.n1=dup.n1?dup.n1+" | "+r.n1:r.n1;if(r.n2)dup.n2=dup.n2?dup.n2+" | "+r.n2:r.n2;dup.ts=Date.now();await put(dup);["shCode","shEnt","shC1","shN1","shN2"].forEach(i=>$(i).value="");$("shQty").value=1;$("shNm").textContent="";flash("✔ اتزودت الكمية");draw();return;}}}
     await put(r);ALL.push(r);if(r.sup){$("shSup").value="";}draw();if(r.sup)$("shSupS").value=r.sup,$("shSup").hidden=true;["shCode","shEnt","shC1","shN1","shN2"].forEach(i=>$(i).value="");$("shQty").value=1;$("shNm").textContent="";flash("✔ اتحفظ");draw();};
+  /* إضافة جماعية من قراءة الورق: كمية سالبة = ناقص، موجبة = زيادة. المكرر (نفس القطعة والنوع وما خلصش) بيتخطّى */
+  window.__shBulk=async rows=>{await loadAll();const now=Date.now();let nAdd=0,nDup=0,nBad=0;
+    for(const x of rows){const code=dash(x.code);if(!__okPart(code)){nBad++;continue;}
+      if(ALL.some(r=>r.list==="co"&&KEY(r.code)===KEY(code)&&r.type===x.type&&!r.done)){nDup++;continue;}
+      const r={id:(now+nAdd).toString(36)+Math.random().toString(36).slice(2,6),list:"co",sup:"",code,name:await nameOf(code),qty:x.qty,type:x.type,ent:"",c1:"",rd:"",n1:x.note||"",n2:"",x:{},done:false,created:now,ts:now};
+      await put(r);ALL.push(r);nAdd++;}
+    if(!$("mvS").hidden)draw();return{nAdd,nDup,nBad};};
   const cur=()=>ALL.filter(r=>r.list===L);
   function draw(){const q=KEY($("shQ").value),qt=$("shQ").value.trim().toLowerCase(),f=$("shF").value;
     {const sl=[...new Set(ALL.map(r=>r.sup).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"ar")),cv=$("shSupS").value;$("shSupS").innerHTML='<option value="">➕ مورد جديد (اكتب الاسم تحت)</option>'+sl.map(s=>'<option>'+esc(s)+"</option>").join("");$("shSupS").value=sl.includes(cv)?cv:"";$("shSup").hidden=!!$("shSupS").value;}
@@ -3815,18 +3829,20 @@ window.__xs=(function(){
     if(d.merge){const r=d.merge;r.qty=(r.qty||0)+qty;const nt=$("kNote").value.trim();if(nt)r.note=r.note?r.note+" | "+nt:nt;const room=MAXP-r.photos.length;NEW.slice(0,Math.max(room,0)).forEach(b=>addP(r,b));r.x=Object.assign(r.x||{},C.formVals());r.ts=now;await put(r);flash("✔ اتزودت الكمية");}
     else{const r=await mk({inv:$("kInv").value.trim(),ent:$("kEnt").value.trim(),code,qty,box,reason:$("kRsn").value,note:$("kNote").value.trim(),photos:NEW.slice(0,MAXP),x:C.formVals()},now);ALL.push(r);if(box)dupCheck.ok.add(box);await put(r);flash("✔ اتحفظ");}
     NEW=[];prev();["kCode","kNote"].forEach(i=>$(i).value="");$("kQty").value=1;$("kNm").textContent="";draw();$("kCode").focus();};
+  const dAgo=r=>r.stAt?Math.floor((Date.now()-r.stAt)/864e5):0;
   function draw(){clearUrls();const q=$("kQ").value.trim().toLowerCase(),kq=KEY(q),f=$("kF").value;
-    let a=ALL.filter(r=>(!q||KEY(r.code).startsWith(kq)||[r.inv,r.ent,r.box,r.note,r.name,r.reason].some(v=>String(v||"").toLowerCase().includes(q)))&&(!f||(f==="nb"&&!r.box)||(f==="ni"&&!r.inv)||(f==="ne"&&!r.ent)));
+    let a=ALL.filter(r=>(!q||KEY(r.code).startsWith(kq)||[r.inv,r.ent,r.box,r.note,r.name,r.reason].some(v=>String(v||"").toLowerCase().includes(q)))&&(!f||(f==="nb"&&!r.box)||(f==="ni"&&!r.inv)||(f==="ne"&&!r.ent)||(f==="st1"&&r.st==="📨 اتبعت للشركة")||(f==="late"&&r.st==="📨 اتبعت للشركة"&&dAgo(r)>14)||(f==="ok"&&r.st==="✅ اتعوّض")));
     a.sort((x,y)=>y.created-x.created);LASTA=a;
     $("kCnt").textContent=ALL.length+" سطر · "+ALL.reduce((s,r)=>s+(r.photos||[]).filter(Boolean).length,0)+" صورة"+(a.length!==ALL.length?" · المعروض "+a.length:"");
     const cardFn=r=>'<div class="card" data-id="'+r.id+'" style="margin:6px 0"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1;direction:ltr;text-align:right">'+esc(r.code)+'</b><span>× </span><input class="kF" data-f="qty" type="number" inputmode="decimal" value="'+r.qty+'" style="width:64px"><button class="b-white sm kX" type="button">🗑</button></div>'+(r.name?'<div class="hint" style="margin:2px 0">'+esc(r.name)+'</div>':"")+
       '<div style="display:flex;gap:6px"><input class="kF" data-f="inv" placeholder="فاتورة" value="'+esc(r.inv)+'" style="flex:1;min-width:0"><input class="kF" data-f="ent" placeholder="إدخال" value="'+esc(r.ent)+'" style="flex:1;min-width:0"></div>'+
       '<div style="display:flex;gap:6px"><input class="kF" data-f="box" placeholder="كارتون J&R..." value="'+esc(r.box)+'" style="flex:2;min-width:0"><select class="kF" data-f="reason" style="flex:1;min-width:0">'+["","ناقص","زيادة","تالف","أخرى"].map(o=>'<option'+(o===(r.reason||"")?" selected":"")+'>'+o+'</option>').join("")+'</select></div>'+
+      '<div style="display:flex;gap:6px;align-items:center"><select class="kF" data-f="st" style="flex:1;min-width:0">'+["","🆕 جديد","📨 اتبعت للشركة","✅ اتعوّض","❌ اترفض"].map(o=>'<option'+(o===(r.st||"")?" selected":"")+' value="'+o+'">'+(o||"حالة المطالبة...")+'</option>').join("")+'</select>'+(r.st==="📨 اتبعت للشركة"?'<span class="hint" style="margin:0;color:'+(dAgo(r)>14?"#dc2626":"#64748b")+'">'+(dAgo(r)>14?"⏰ ":"")+'من '+dAgo(r)+' يوم</span>':"")+'</div>'+
       '<input class="kF" data-f="note" placeholder="ملاحظات" value="'+esc(r.note)+'">'+C.fields(r.x)+
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">'+(r.photos||[]).map((p,i)=>!p?'<span style="width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#e2e8f0;border-radius:8px" title="بتتحمّل من النت">⏳</span>':'<span style="position:relative"><img data-big="'+i+'" src="'+urlOf(p)+'" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><button type="button" data-rp="'+i+'" style="position:absolute;top:-6px;left:-6px;width:20px;height:20px;border-radius:10px;padding:0;background:#dc2626;color:#fff;border:0;font-size:11px">✖</button></span>').join("")+
       ((r.photos||[]).length<MAXP?'<button type="button" data-cam="1" style="width:64px;height:64px;border:2px dashed #94a3b8;border-radius:8px;font-size:22px;padding:0;background:#fff">📷</button><label style="width:64px;height:64px;border:2px dashed #94a3b8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0">🖼<input type="file" accept="image/*" multiple hidden data-ap="1"></label>':"")+'</div>'+
       '<div style="display:flex;gap:6px;align-items:center"><span class="hint" style="margin:0;flex:1;font-size:11px">آخر تعديل: '+fmt(r.ts)+'</span>'+'<button class="b-white sm" data-sh="'+esc(r.id)+'" type="button">📤 شارك</button>'+(r.box?'<button class="b-white sm" data-kl="'+esc(r.id)+'" type="button">🏷 ملصق</button>':"")+'</div></div>';
-    $("kList").innerHTML=__grpHtml(a,cardFn,OPENS,{badge:g=>(g.some(r=>r.box)?"📦":"")+((n=>n?" 📷"+n:"")(g.reduce((s,r)=>s+(r.photos||[]).filter(Boolean).length,0)))});}
+    $("kList").innerHTML=__grpHtml(a,cardFn,OPENS,{badge:g=>(g.some(r=>r.st==="📨 اتبعت للشركة")?(g.some(r=>r.st==="📨 اتبعت للشركة"&&dAgo(r)>14)?"⏰":"📨"):g.every(r=>r.st==="✅ اتعوّض")?"✅":"")+(g.some(r=>r.box)?"📦":"")+((n=>n?" 📷"+n:"")(g.reduce((s,r)=>s+(r.photos||[]).filter(Boolean).length,0)))});}
   $("kList").style.cssText="max-height:62vh;overflow-y:auto;border:1px solid #e5e7eb;border-radius:10px;margin:6px 0";
   $("kList").addEventListener("click",e=>{const g=e.target.closest(".gH");if(!g)return;const k=g.dataset.g;if(OPENS.has(k))OPENS.delete(k);else OPENS.add(k);draw();});
   $("kQ").oninput=draw;$("kF").onchange=draw;
@@ -3835,7 +3851,7 @@ window.__xs=(function(){
     if(t.dataset.ap){for(const f of [...t.files]){if(r.photos.length>=MAXP)break;addP(r,await shrink(f));}}
     else if(t.classList.contains("kF")){const k=t.dataset.f;let v=t.value.trim();
       if(k==="box"&&v){const b=__fixBox(v);if(!b){alert("رقم الكارتون لازم يبدأ بـ J&R");t.value=r.box||"";return;}v=b;}
-      if(k==="qty")v=parseFloat(v)||1;r[k]=v;}
+      if(k==="qty")v=parseFloat(v)||1;if(k==="st"&&v!==(r.st||""))r.stAt=Date.now();r[k]=v;}
     else if(t.classList.contains("xc")){r.x=r.x||{};r.x[t.dataset.c]=t.value.trim();}else return;
     r.ts=Date.now();await put(r);flash("✔ اتحفظ");draw();});
   $("kList").addEventListener("click",async e=>{const t=e.target;
@@ -3856,9 +3872,9 @@ window.__xs=(function(){
     window.__scan({title:"امسح القطع (كل مسحة = سطر)",continuous:true,onCode:async raw=>{const c=toPart(raw);if(!c)return{ok:false,m:"مش رقم قطعة (10 أو 12 خانة): "+raw};const was=ALL.some(x=>KEY(x.code)===KEY(c)),now=Date.now();
       const r=await mk({inv:$("kInv").value.trim(),ent:$("kEnt").value.trim(),code:c,qty:parseFloat($("kQty").value)||1,box,reason:$("kRsn").value,note:$("kNote").value.trim(),x:C.formVals()},now);ALL.push(r);if(box)dupCheck.ok.add(box);await put(r);return{m:(was?"⚠️ موجودة قبل كده — اتسجّلت سطر جديد: ":"")+c};},onClose:()=>draw()});};
   /* تصدير / استيراد */
-  const HD=["رقم الفاتورة","رقم الإدخال","رقم القطعة","الاسم","الكمية","رقم الكارتون","السبب","ملاحظات","عدد الصور"];
+  const HD=["رقم الفاتورة","رقم الإدخال","رقم القطعة","الاسم","الكمية","رقم الكارتون","السبب","ملاحظات","عدد الصور","حالة المطالبة","تاريخ الحالة","أيام من الحالة"];
   $("kXl").onclick=async()=>{await __x.H.load();const a=ALL.slice().sort((x,y)=>x.created-y.created);if(!a.length)return;
-    const rows=a.map(r=>[r.inv,r.ent,r.code,r.name,r.qty,r.box,r.reason,r.note,(r.photos||[]).length].concat(C.vals(r.x),[fmt(r.ts),r.id]));
+    const rows=a.map(r=>[r.inv,r.ent,r.code,r.name,r.qty,r.box,r.reason,r.note,(r.photos||[]).length,r.st||"",r.stAt?new Date(r.stAt).toISOString().slice(0,10):"",r.stAt?dAgo(r):""].concat(C.vals(r.x),[fmt(r.ts),r.id]));
     const sm=new Map();a.forEach(r=>{const s=sm.get(r.code)||{n:0,q:0};s.n++;s.q+=r.qty||0;sm.set(r.code,s);});
     __x.H.dl("الدمج.xlsx",new Blob([__x.H.wbBytes([{name:"الدمج",head:HD.concat(C.get(),["آخر تعديل","المعرّف (متمسحوش)"]),rows},{name:"ملخص القطع",head:["رقم القطعة","عدد الأسطر","إجمالي الكمية"],rows:[...sm].map(([c,s])=>[c,s.n,s.q])}],"xlsx")],{type:"application/octet-stream"}));};
   const thumb=async(b,m)=>{const im=await createImageBitmap(b),s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext("2d").drawImage(im,0,0,c.width,c.height);return{url:c.toDataURL("image/jpeg",.8),w:c.width,h:c.height};};
@@ -3875,7 +3891,7 @@ window.__xs=(function(){
   $("kImp").onclick=()=>$("kImpF").click();
   $("kImpF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
     try{await __x.H.load();const r=await __x.H.readF(f),a=__x.H.aoa(r);const nm=v=>String(v==null?"":v).trim().replace(/\s+/g," ");
-      const MAP={"رقم الفاتورة":"inv","الفاتورة":"inv","رقم الإدخال":"ent","رقم الادخال":"ent","الادخال":"ent","رقم القطعة":"code","الرقم":"code","part number":"code","الاسم":"name","الكمية":"qty","رقم الكارتون":"box","الكارتون":"box","السبب":"reason","ملاحظات":"note","ملاحظة":"note","عدد الصور":"_","آخر تعديل":"_","المعرّف (متمسحوش)":"id","المعرف":"id"};
+      const MAP={"رقم الفاتورة":"inv","الفاتورة":"inv","رقم الإدخال":"ent","رقم الادخال":"ent","الادخال":"ent","رقم القطعة":"code","الرقم":"code","part number":"code","الاسم":"name","الكمية":"qty","رقم الكارتون":"box","الكارتون":"box","السبب":"reason","ملاحظات":"note","ملاحظة":"note","عدد الصور":"_","حالة المطالبة":"st","تاريخ الحالة":"_","أيام من الحالة":"_","آخر تعديل":"_","المعرّف (متمسحوش)":"id","المعرف":"id"};
       let hr=a.findIndex(x=>x.some(v=>__hdrKind(nm(v),"k")==="code"));if(hr<0){alert("مش لاقي عمود «رقم القطعة» في الملف");return;}
       const hd=a[hr].map(nm),fld=hd.map(x=>__hdrKind(x,"k"));
       const ex=[...new Set(fld.filter(x=>x.startsWith("x:")).map(x=>x.slice(2)))],cols=C.get(),newc=ex.filter(c=>!cols.includes(c));
@@ -3884,8 +3900,8 @@ window.__xs=(function(){
       for(const x of a.slice(hr+1)){const o={x:{}};fld.forEach((k,i)=>{const v=x[i];if(!k||k==="_"||v==null||v==="")return;if(k.startsWith("x:"))o.x[k.slice(2)]=nm(v);else o[k]=nm(v);});
         if(!o.code)continue;const code=dash(o.code);let box="";if(o.box){box=__fixBox(o.box);if(!box){nBad++;continue;}}if(!__okPart(code)){nBad++;continue;}
         const t=o.id&&ALL.find(y=>y.id===o.id);
-        if(t){Object.assign(t,{inv:o.inv||"",ent:o.ent||"",code,qty:parseFloat(o.qty)||1,box,reason:o.reason||"",note:o.note||"",x:Object.assign(t.x||{},o.x),ts:now});await put(t);nUp++;}
-        else{const rr=await mk({id:o.id,inv:o.inv,ent:o.ent,code,name:o.name,qty:parseFloat(o.qty)||1,box,reason:o.reason,note:o.note,x:o.x},now+nAdd);await put(rr);ALL.push(rr);nAdd++;}}
+        if(t){Object.assign(t,{inv:o.inv||"",ent:o.ent||"",code,qty:parseFloat(o.qty)||1,box,reason:o.reason||"",note:o.note||"",x:Object.assign(t.x||{},o.x),ts:now});if(o.st!==undefined&&o.st!==(t.st||"")){t.st=o.st;t.stAt=now;}await put(t);nUp++;}
+        else{const rr=await mk({id:o.id,inv:o.inv,ent:o.ent,code,name:o.name,qty:parseFloat(o.qty)||1,box,reason:o.reason,note:o.note,x:o.x},now+nAdd);if(o.st){rr.st=o.st;rr.stAt=now;}await put(rr);ALL.push(rr);nAdd++;}}
       flash("✔ جديد "+nAdd+" · اتحدّث "+nUp+(nBad?" · اتخطّى "+nBad+" (قطعة مش 10/12 أو كارتون مش J&R)":""));draw();}catch(er){alert("مشكلة في الاستيراد: "+er.message);}};
   const b64of=b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(",")[1]||"");f.readAsDataURL(b);});
   const upGet=()=>{try{return new Set(JSON.parse(localStorage.getItem("toyota_ph_up")||"[]"));}catch(e){return new Set();}},upSave=s=>{try{localStorage.setItem("toyota_ph_up",JSON.stringify([...s].slice(-5000)));}catch(e){}};
@@ -3914,7 +3930,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.33";
+window.APP_V="9.36";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
@@ -3924,17 +3940,21 @@ window.APP_V="9.33";
   $("bkUpd").onclick=async()=>{if(!confirm("هيمسح كاش التطبيق ويعيد تحميله. بياناتك مش هتتأثر. تكمّل؟"))return;try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();const ks=await caches.keys();for(const k of ks)await caches.delete(k);}catch(e){}location.reload();};
   const rd=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b);});
   const d2b=d=>{const i=d.indexOf(","),m=/data:(.*?);/.exec(d.slice(0,i))[1],bin=atob(d.slice(i+1)),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return new Blob([u],{type:m});};
-  async function enc(v){if(v instanceof Blob)return{$b:await rd(v)};if(v instanceof Date)return{$d:v.toISOString()};if(v instanceof ArrayBuffer)return{$a:(await rd(new Blob([v]))).split(",")[1]};if(ArrayBuffer.isView(v))return{$a:(await rd(new Blob([v.buffer]))).split(",")[1]};
+  let LITE=false;
+  async function enc(v){if(v instanceof Blob)return LITE?null:{$b:await rd(v)};if(v instanceof Date)return{$d:v.toISOString()};if(v instanceof ArrayBuffer)return{$a:(await rd(new Blob([v]))).split(",")[1]};if(ArrayBuffer.isView(v))return{$a:(await rd(new Blob([v.buffer]))).split(",")[1]};
     if(Array.isArray(v)){const o=[];for(const x of v)o.push(await enc(x));return o;}if(v&&typeof v==="object"){const o={};for(const k in v)o[k]=await enc(v[k]);return o;}return v;}
   function dec(v){if(v&&typeof v==="object"){if(v.$b)return d2b(v.$b);if(v.$d)return new Date(v.$d);if(v.$a){const bin=atob(v.$a),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return u.buffer;}if(Array.isArray(v))return v.map(dec);const o={};for(const k in v)o[k]=dec(v[k]);return o;}return v;}
   const openDb=(n,ver)=>new Promise((ok,no)=>{const r=ver?indexedDB.open(n,ver):indexedDB.open(n);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error("blocked"));});
-  async function dumpDb(name){const db=await openDb(name),out={name,version:db.version,stores:{}};for(const sn of [...db.objectStoreNames]){const st=db.transaction(sn).objectStore(sn);
+  async function dumpDb(name){const db=await openDb(name),out={name,version:db.version,stores:{}};for(const sn of [...db.objectStoreNames]){if(LITE&&/^(photos|sphotos)$/.test(sn))continue;const st=db.transaction(sn).objectStore(sn);
       const rows=await new Promise(res=>{const a=[],c=st.openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){a.push([cur.key,cur.value]);cur.continue();}else res(a);};c.onerror=()=>res(a);});
       const o={keyPath:st.keyPath,auto:st.autoIncrement,rows:[]};for(const [k,v] of rows)o.rows.push([st.keyPath?null:k,await enc(v)]);out.stores[sn]=o;}db.close();return out;}
-  $("bkMake").onclick=async()=>{const m=$("bkMsg");m.textContent="⏳ بيجمّع البيانات...";
-    try{const dbs=(indexedDB.databases?await indexedDB.databases():[]).map(d=>d.name).filter(n=>n&&!/^toyota_(xq|pxq)$/.test(n));const out={app:"toyota",v:APP_V,date:new Date().toISOString(),dbs:[],ls:{}};
+  async function collect(lite){LITE=!!lite;try{const dbs=(indexedDB.databases?await indexedDB.databases():[]).map(d=>d.name).filter(n=>n&&!/^toyota_(xq|pxq|bin)$/.test(n));const out={app:"toyota",v:APP_V,date:new Date().toISOString(),dbs:[],ls:{}};
       for(const n of dbs){try{out.dbs.push(await dumpDb(n));}catch(e){}}
-      for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^toyota_/.test(k)&&!/^toyota_(auth|sync|px_last|xs_last|xs_first|px_first)$/.test(k))out.ls[k]=localStorage.getItem(k);}
+      for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^toyota_/.test(k)&&!/^toyota_(auth|sync|px_last|xs_last|xs_first|px_first|bkcl)$/.test(k))out.ls[k]=localStorage.getItem(k);}
+      return out;}finally{LITE=false;}}
+  window.__bkCollect=collect;
+  $("bkMake").onclick=async()=>{const m=$("bkMsg");m.textContent="⏳ بيجمّع البيانات...";
+    try{const out=await collect(false);
       const b=new Blob([JSON.stringify(out)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=uniqName("toyota_backup_"+new Date().toISOString().slice(0,10)+".json");document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
       m.textContent="✔ اتنزّلت نسخة ("+out.dbs.length+" قاعدة بيانات، "+(b.size/1048576).toFixed(1)+" MB)";}catch(e){m.textContent="⚠️ "+e.message;}};
   $("bkFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const m=$("bkMsg");
@@ -4125,6 +4145,55 @@ window.APP_V="9.33";
   btn.onclick=async()=>{document.querySelectorAll('[id^="mv"]').forEach(x=>x.hidden=true);document.querySelectorAll("#mSub button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");$("mvA").hidden=false;await loadAll();draw();};
   document.querySelectorAll("#mSub button").forEach(b=>{if(b.id!=="mbA")b.addEventListener("click",()=>{$("mvA").hidden=true;btn.classList.remove("on");});});
   loadAll().catch(()=>{});
+})();
+</script>
+
+<script>
+/* ===== نسخة احتياطية على Drive ===== */
+(function(){
+  const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const say=(t,bad)=>{const e=$("bkClMsg");e.textContent=t;e.style.color=bad?"#dc2626":"#16a34a";};
+  let busy=false;
+  async function backup(silent){
+    if(busy)return;if(!SYNC){if(!silent)say("اربط المزامنة الأول (رابط السكربت) عشان النسخة على Drive",1);return;}
+    busy=true;if(!silent)say("⏳ بجمّع البيانات وبرفعها...");
+    try{const out=await window.__bkCollect(true),data=JSON.stringify(out),r=await syCall({action:"bkput",data});
+      try{localStorage.setItem("toyota_bkcl",String(Date.now()));}catch(e){}
+      say("✅ اتحفظت على Drive ("+(data.length/1048576).toFixed(1)+" MB) · عندك "+r.kept+" نسخة"+(silent?" (تلقائي)":""));
+    }catch(e){say("⚠️ النسخة فشلت: "+(e&&e.message||e)+(/غير معروف|unknown|أمر/i.test(String(e&&e.message))?" — الصق آخر toyota_sync_ready.gs واعمل Deploy New version":""),1);}
+    busy=false;
+  }
+  $("bkCl").onclick=()=>backup(false);
+  try{$("bkClAuto").checked=localStorage.getItem("toyota_bkauto")==="1";}catch(e){}
+  $("bkClAuto").onchange=()=>{try{localStorage.setItem("toyota_bkauto",$("bkClAuto").checked?"1":"0");}catch(e){}if($("bkClAuto").checked)backup(false);};
+  $("bkClList").onclick=async()=>{
+    if(!SYNC){say("اربط المزامنة الأول",1);return;}
+    $("bkClBox").innerHTML='<div class="hint">⏳...</div>';
+    try{const r=await syCall({action:"bklist"});
+      $("bkClBox").innerHTML=r.list.length?r.list.map(x=>'<div style="display:flex;gap:8px;align-items:center;border-bottom:1px solid #eee;padding:6px 0"><div style="flex:1"><b dir="ltr">'+esc(x.name.replace(/^toyota_backup_|\.json\.gz$/g,""))+'</b><div class="hint" style="margin:0">'+(x.size/1024).toFixed(0)+' KB</div></div><button class="b-white sm" data-bkid="'+esc(x.id)+'" type="button">↩ استرجاع</button></div>').join(""):'<div class="hint">لسه مفيش نسخ على Drive</div>';
+    }catch(e){$("bkClBox").innerHTML='<div class="hint" style="color:#dc2626">⚠️ '+esc(e&&e.message||e)+'</div>';}
+  };
+  $("bkClBox").addEventListener("click",async e=>{
+    const b=e.target.closest("[data-bkid]");if(!b)return;b.disabled=true;say("⏳ بنزّل النسخة...");
+    try{const r=await syCall({action:"bkget",id:b.dataset.bkid}),f=new File([r.data],"cloud.json",{type:"application/json"});
+      say("");$("bkFile").onchange({target:{files:[f],value:""}});
+    }catch(er){say("⚠️ "+(er&&er.message||er),1);}b.disabled=false;
+  });
+  /* تلقائي: مرة كل يوم */
+  setTimeout(()=>{try{if(localStorage.getItem("toyota_bkauto")==="1"&&SYNC&&Date.now()-(+localStorage.getItem("toyota_bkcl")||0)>20*36e5)backup(true);}catch(e){}},9000);
+})();
+</script>
+
+<script>
+/* ===== من قراءة الورقة (رقم ↹ كمية) إلى نواقص وزوايد ===== */
+(function(){const $=id=>document.getElementById(id);
+  $("oSh").onclick=async()=>{
+    const rows=[];$("oTxt").value.split(/\n/).forEach(l=>{const t=l.trim().split(/[\t ]+/);if(t.length<2)return;const q=parseFloat(String(t[t.length-1]).replace(/[^\d.\-]/g,""));if(!isFinite(q)||q===0)return;const c=t[0];if(!c)return;rows.push({code:c,qty:Math.abs(q),type:q<0?"ناقص":"زيادة",note:"من ورقة مقروءة "+new Date().toISOString().slice(0,10)});});
+    const e=$("oProg");if(!rows.length){e.textContent="⚠️ مفيش أسطر «رقم ↹ كمية» في الصندوق. اقرا الورقة الأول.";e.style.color="#dc2626";return;}
+    const nn=rows.filter(r=>r.type==="ناقص").length,nz=rows.length-nn;
+    if(!confirm("هضيف "+rows.length+" قطعة لقايمة الشركة في نواقص وزوايد:\n• "+nn+" ناقص (الكمية السالبة)\n• "+nz+" زيادة (الكمية الموجبة)\nالمكرر (نفس القطعة ونفس النوع ولسه ما خلصش) هيتخطّى. تكمّل؟"))return;
+    try{const r=await window.__shBulk(rows);e.style.color="#16a34a";e.textContent="✅ اتضاف "+r.nAdd+(r.nDup?" · اتخطّى "+r.nDup+" مكرر":"")+(r.nBad?" · "+r.nBad+" رقم مش 10/12 خانة":"")+" — شوفهم في أدواتي ← نواقص وزوايد";}catch(er){e.style.color="#dc2626";e.textContent="⚠️ "+(er&&er.message||er);}
+  };
 })();
 </script>
 </body>
