@@ -302,6 +302,17 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <div id="sessList" style="margin-top:8px"></div>
 </div>
 
+<div class="card" id="myShCard">
+  <b>📍 رفوفي (اللي اشتغلت عليها)</b>
+  <div class="hint">بتعرفك وقفت فين: الرفوف مترتبة من الأحدث. اضغط على رف تشوف اللي جواه.</div>
+  <div class="row"><input type="date" id="myShD" style="flex:1"><button class="b-blue sm" id="myShGo" type="button">🔄 تحديث</button></div>
+  <div id="myShLast" style="margin:6px 0;font-weight:bold"></div>
+  <div id="myShList" style="line-height:2.4"></div>
+  <div id="myShRec" style="margin-top:8px"></div>
+  <div id="myShBox" hidden style="border:2px solid #1d6fe0;border-radius:12px;padding:8px;margin-top:6px;background:#f4f8ff"></div>
+  <div class="row" style="margin-top:6px"><button class="b-white sm" id="myShPr" type="button">🖨 اطبع الرفوف</button><button class="b-white sm" id="myShBin" type="button">🗑 سلة المحذوفات</button></div>
+</div>
+
 <div class="card">
   <b>💾 النسخة الاحتياطية</b>
   <div class="hint">احتفظ بملف عندك بين كل شوية. لو اتمسحت بيانات الموقع أو غيّرت الجهاز، ارجع بالملف ده.</div>
@@ -2108,7 +2119,7 @@ $("fqDup").onclick=async()=>{
 /* محتوى رف */
 async function showShelf(loc,fromReport){
   const box=$("shelfBox");await fqLoad(false);
-  if(fromReport)$("srOut").parentNode.insertBefore(box,$("srOut"));else $("findCard").appendChild(box);
+  if(fromReport&&fromReport.nodeType)fromReport.parentNode.insertBefore(box,fromReport);else if(fromReport)$("srOut").parentNode.insertBefore(box,$("srOut"));else $("findCard").appendChild(box);
   const L=String(loc).toUpperCase(),codes=new Map();
   fqC.N.forEach(r=>{if(String(r.loc||"").toUpperCase()===L){const k=alnum(r.code);if(!codes.has(k))codes.set(k,r.code);}});
   const list=[...codes.values()].sort(codeCmp);
@@ -2118,7 +2129,7 @@ async function showShelf(loc,fromReport){
   box.hidden=false;box.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 document.addEventListener("click",e=>{
-  const sh=e.target.closest("[data-shelf]");if(sh){e.preventDefault();showShelf(sh.dataset.shelf,!!sh.closest("#srOut"));return;}
+  const sh=e.target.closest("[data-shelf]");if(sh){e.preventDefault();showShelf(sh.dataset.shelf,sh.closest("#srOut")?$("srOut"):sh.closest("#drOut")?$("drOut"):false);return;}
   const cd=e.target.closest("#shelfBox [data-code]");if(cd){e.preventDefault();$("fqIn").value=cd.dataset.code;fqRun(cd.dataset.code);return;}
   if(e.target.id==="shelfX"){$("shelfBox").hidden=true;return;}
   if(e.target.id==="shelfLbl"){
@@ -2194,8 +2205,13 @@ async function drShow(){
     "📦 الترتيب: "+nR.length+" رقم على "+nS.size+" رف",
     "📋 الجرد: "+jR.length+" بند ("+parts+" قطعة مختلفة) · مجموع الكميات "+qty+" على "+jS.size+" رف",
     "✅ رفوف اترتّبت واتجردت في اليوم ده: "+both.length];
+  const nL=[...nS].sort(natural),jL=[...jS].sort(natural);
+  if(nL.length)lines.push("","🗂 رفوف الترتيب: "+nL.join(" ، "));
+  if(jL.length)lines.push("","🗂 رفوف الجرد: "+jL.join(" ، "));
   if(!nR.length&&!jR.length)lines.push("","مفيش شغل متسجّل في اليوم ده.");
   $("drOut").innerHTML='<pre style="white-space:pre-wrap;background:#f4f6f8;border-radius:8px;padding:10px;margin:0;font-family:inherit;font-size:15px;line-height:1.8">'+esc(lines.join("\n"))+'</pre><button class="b-white sm" id="drCopy" type="button" style="margin-top:6px">📋 انسخ التقرير</button>';
+  {const ch=a=>a.map(l=>'<a class="chipx" data-shelf="'+esc(l)+'">'+esc(l)+'</a>').join(" ");
+    $("drOut").insertAdjacentHTML("beforeend",(nL.length?'<div class="hint" style="margin-top:8px"><b>اضغط على رف تشوف الأرقام اللي جواه:</b></div><div style="line-height:2.3">'+ch(nL)+'</div>':"")+(jL.length?'<div class="hint"><b>رفوف الجرد:</b></div><div style="line-height:2.3">'+ch(jL)+'</div>':""));}
   $("drCopy").onclick=async()=>{const t=lines.join("\n");try{await navigator.clipboard.writeText(t);msg("اتنسخ التقرير","ok");}catch(e){prompt("انسخ:",t);}};
 }
 $("drDate").value=isoDate();
@@ -3520,7 +3536,19 @@ window.__colsH=function(key,bar,form,onChange){
   let oFull=null;
   function keepFull(src){const w0=src.videoWidth||src.naturalWidth||src.width,h0=src.videoHeight||src.naturalHeight||src.height;if(!w0||!h0)return;const k=Math.min(1,1800/Math.max(w0,h0)),c=document.createElement("canvas");c.width=Math.round(w0*k);c.height=Math.round(h0*k);c.getContext("2d").drawImage(src,0,0,c.width,c.height);oFull=c;}
   /* يستخرج من النص أسطر: رقم القطعة + آخر رقم في السطر (الكمية، ممكن سالب) */
-  function gParse(t){const out=[];String(t||"").toUpperCase().split(/\n/).forEach(l=>{const tk=l.replace(/[‐-―−]/g,"-").trim().split(/\s+/);let ci=-1;for(let i=0;i<tk.length;i++){const x=tk[i].replace(/^-+|-+$/g,"");if(/^[A-Z0-9]{3,6}(-[A-Z0-9]{1,6})+$/.test(x)&&x.replace(/-/g,"").length>=8&&/\d/.test(x)){ci=i;tk[i]=x;break;}}if(ci<0)return;const nums=tk.slice(ci+1).filter(x=>/^-?\d+$/.test(x));out.push(tk[ci]+(nums.length?"\t"+nums[nums.length-1]:""));});return out;}
+  function gParse(t){const out=[],miss=[];
+    String(t||"").toUpperCase().split(/\n/).forEach(l0=>{
+      let l=l0.replace(/[‐-―−–—_]/g,"-").replace(/\s*-\s*/g,"-").replace(/[|\\\/]/g," ").trim();if(!l)return;
+      let code="",rest="";
+      const tk=l.split(/\s+/);let ci=-1;
+      for(let k=0;k<tk.length;k++){const x=tk[k].replace(/^-+|-+$/g,"");if(/^[A-Z0-9]{3,6}(-[A-Z0-9]{1,6})+$/.test(x)&&x.replace(/-/g,"").length>=8&&/\d/.test(x)){ci=k;code=x;break;}}
+      if(ci>=0)rest=tk.slice(ci+1).join(" ");
+      else{const m=l.match(/(?:^|[^A-Z0-9])([A-Z0-9]{5})[\s.,-]?([A-Z0-9]{5})(?:[\s.,-]([A-Z0-9]{2,6}))?(?![A-Z0-9])/);
+        if(m&&/\d/.test(m[1]+m[2])){code=m[1]+"-"+m[2];rest=l.slice(l.indexOf(m[0])+m[0].length);}}
+      if(!code){if(l.replace(/[^A-Z0-9]/g,"").length>=8&&/\d/.test(l))miss.push(l0.trim());return;}
+      const nums=rest.split(/\s+/).filter(x=>/^-?\d+$/.test(x));
+      out.push(code+(nums.length?"\t"+nums[0]:""));});
+    gParse.miss=miss;return out;}
   const gErr=m=>{const e=$o("oProg");e.textContent="⚠️ "+m;e.style.color="#dc2626";};
   let gBusy=false;
   async function gRead(){
@@ -3534,7 +3562,7 @@ window.__colsH=function(key,bar,form,onChange){
       const r=await syCall({action:"ocr",b64,lang:"en"}),lines=gParse(r.text);
       const txt=lines.length?lines.join("\n"):String(r.text||"").trim();
       $o("oTxt").value=($o("oTxt").value?$o("oTxt").value.trim()+"\n":"")+txt;
-      $o("oProg").textContent=lines.length?"تم ✅ "+lines.length+" قطعة (رقم ↹ كمية) — راجع قبل النسخ":(txt?"قريت نص بس ما لقيتش أرقام قطع واضحة":"محرك Google ما لقاش نص - جرّب صورة أوضح");
+      $o("oProg").textContent=lines.length?"تم ✅ "+lines.length+" قطعة (رقم ↹ كمية) — راجع قبل النسخ"+(gParse.miss&&gParse.miss.length?" — ⚠️ "+gParse.miss.length+" سطر مفهمتوش: "+gParse.miss.slice(0,3).join(" | "):""):(txt?"قريت نص بس ما لقيتش أرقام قطع واضحة":"محرك Google ما لقاش نص - جرّب صورة أوضح");
     }catch(e){gErr("القراءة بمحرك Google: "+(e&&e.message||e)+" — لو الرسالة عن Drive API، فعّل الخدمة في Apps Script والصق السكربت الجديد وعمل Deploy New version");}
     b.disabled=false;b.textContent=t0;gBusy=false;
   }
@@ -3930,7 +3958,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.36";
+window.APP_V="9.39";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
@@ -4194,6 +4222,44 @@ window.APP_V="9.36";
     if(!confirm("هضيف "+rows.length+" قطعة لقايمة الشركة في نواقص وزوايد:\n• "+nn+" ناقص (الكمية السالبة)\n• "+nz+" زيادة (الكمية الموجبة)\nالمكرر (نفس القطعة ونفس النوع ولسه ما خلصش) هيتخطّى. تكمّل؟"))return;
     try{const r=await window.__shBulk(rows);e.style.color="#16a34a";e.textContent="✅ اتضاف "+r.nAdd+(r.nDup?" · اتخطّى "+r.nDup+" مكرر":"")+(r.nBad?" · "+r.nBad+" رقم مش 10/12 خانة":"")+" — شوفهم في أدواتي ← نواقص وزوايد";}catch(er){e.style.color="#dc2626";e.textContent="⚠️ "+(er&&er.message||er);}
   };
+})();
+</script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const kind=()=>($("sessKind")&&$("sessKind").textContent.indexOf("جرد")>=0)?"j":"n";
+  let data=[],sig="";
+  async function load(){
+    const k=kind(),d=$("myShD").value||isoDate();
+    const all=(await allRows(k)).filter(r=>r.date===d).sort((a,b)=>(Number(b.ts)||0)-(Number(a.ts)||0)),rows=all.filter(r=>String(r.loc||"").trim());
+    const m=new Map();
+    rows.forEach(r=>{const L=String(r.loc).trim().toUpperCase();let o=m.get(L);if(!o){o={loc:L,ts:0,codes:new Map()};m.set(L,o);}o.ts=Math.max(o.ts,Number(r.ts)||0);const c=alnum(r.code);if(!o.codes.has(c))o.codes.set(c,{code:r.code,qty:0});o.codes.get(c).qty+=Number(r.qty)||0;});
+    data=[...m.values()].sort((a,b)=>b.ts-a.ts);
+    $("myShLast").innerHTML=data.length?'📌 آخر رف: <a class="chipx" data-myshelf="'+esc(data[0].loc)+'" style="font-size:18px">'+esc(data[0].loc)+'</a> — اشتغلت <b>'+data.length+'</b> رف '+(d===isoDate()?"النهاردة":"في اليوم ده"):'<span class="hint">مفيش شغل متسجّل في اليوم ده.</span>';
+    $("myShList").innerHTML=data.map(o=>'<a class="chipx" data-myshelf="'+esc(o.loc)+'">'+esc(o.loc)+' <small>('+o.codes.size+')</small></a>').join(" ");
+    const rc=all.slice(0,25);
+    $("myShRec").innerHTML=rc.length?'<b>🕒 آخر '+rc.length+' '+(k==="j"?"اتجردوا":"اترتّبوا")+' (حتى من غير رف)</b><div style="columns:2;column-gap:12px;margin-top:4px;direction:ltr;text-align:left;font-size:14px">'+rc.map(r=>'<div>'+esc(r.code)+(k==="j"?' <b>× '+(Number(r.qty)||0)+'</b>':'')+(String(r.loc||"").trim()?' <small style="color:#64748b">'+esc(String(r.loc).toUpperCase())+'</small>':'')+'</div>').join("")+'</div>':"";
+    $("myShBox").hidden=true;
+  }
+  function show(loc){
+    const o=data.find(x=>x.loc===loc);if(!o)return;const j=kind()==="j",box=$("myShBox");
+    const l=[...o.codes.values()].sort((a,b)=>codeCmp(a.code,b.code));
+    box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>📦 الرف '+esc(loc)+" — "+l.length+' رقم</b><button class="b-white sm" id="myShX" type="button">✖</button></div><div style="columns:2;column-gap:12px;margin:6px 0;direction:ltr;text-align:left">'+l.map(c=>'<div>'+esc(c.code)+(j?' <b>× '+c.qty+'</b>':'')+'</div>').join("")+'</div>';
+    box.hidden=false;box.scrollIntoView({block:"nearest",behavior:"smooth"});
+  }
+  document.addEventListener("click",e=>{
+    const a=e.target.closest("[data-myshelf]");if(a){e.preventDefault();show(a.dataset.myshelf);return;}
+    if(e.target.id==="myShX"){$("myShBox").hidden=true;return;}
+    if(e.target.id==="myShGo"){load().catch(()=>{});return;}
+    if(e.target.id==="myShBin"){try{setTab("m");$("mbB").click();const b=$("binList");if(b)b.scrollIntoView();}catch(x){alert("افتح أدواتي ثم سلة المحذوفات")}return;}
+    if(e.target.id==="myShPr"){
+      const d=$("myShD").value||isoDate(),j=kind()==="j";
+      const h='<html dir="rtl"><head><meta charset="utf-8"><title>رفوف '+d+'</title><style>body{font-family:Arial;padding:16px}h2{margin:0 0 8px}.s{border:1px solid #888;border-radius:6px;margin:6px 0;padding:6px;page-break-inside:avoid}.c{direction:ltr;text-align:left;columns:3;font-size:13px}</style></head><body><h2>'+(j?"جرد":"ترتيب")+' — '+d+' — '+data.length+' رف</h2>'+data.slice().reverse().map((o,i)=>'<div class="s"><b>'+(i+1)+'. '+esc(o.loc)+'</b> ('+o.codes.size+')<div class="c">'+[...o.codes.values()].sort((a,b)=>codeCmp(a.code,b.code)).map(c=>esc(c.code)+(j?' × '+c.qty:'')).join("<br>")+'</div></div>').join("")+'</body></html>';
+      const w=window.open("","_blank");if(!w){alert("المتصفح منع النافذة — اسمح بالنوافذ المنبثقة");return;}w.document.write(h);w.document.close();setTimeout(()=>{try{w.print()}catch(x){}},400);return;}
+  });
+  $("myShD").value=isoDate();$("myShD").onchange=()=>load().catch(()=>{});
+  setTimeout(()=>load().catch(()=>{}),1200);
+  setInterval(()=>{try{const c=$("myShCard");if(!c||!c.offsetParent||$("myShD").value!==isoDate())return;const s=kind()+items.length+jrows.length+((items[0]||{}).ts||0)+((jrows[0]||{}).ts||0);if(s!==sig){sig=s;load().catch(()=>{});}}catch(e){}},3000);
 })();
 </script>
 </body>
