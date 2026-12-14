@@ -311,6 +311,8 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <div id="myShRec" style="margin-top:8px"></div>
   <div id="myShBox" hidden style="border:2px solid #1d6fe0;border-radius:12px;padding:8px;margin-top:6px;background:#f4f8ff"></div>
   <div class="row" style="margin-top:6px"><button class="b-white sm" id="myShPr" type="button">🖨 اطبع الرفوف</button><button class="b-white sm" id="myShBin" type="button">🗑 سلة المحذوفات</button></div>
+  <button class="b-green" id="myShAllBtn" type="button" style="width:100%;margin-top:8px">📚 كل الرفوف اللي اتسجّلت في الترتيب (للاستكرات)</button>
+  <div id="myShAll" style="margin-top:6px"></div>
 </div>
 
 <div class="card">
@@ -3958,7 +3960,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.39";
+window.APP_V="9.40";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
@@ -4228,7 +4230,7 @@ window.APP_V="9.39";
 (function(){
   const $=id=>document.getElementById(id);
   const kind=()=>($("sessKind")&&$("sessKind").textContent.indexOf("جرد")>=0)?"j":"n";
-  let data=[],sig="";
+  let data=[],sig="",allShelves=[];
   async function load(){
     const k=kind(),d=$("myShD").value||isoDate();
     const all=(await allRows(k)).filter(r=>r.date===d).sort((a,b)=>(Number(b.ts)||0)-(Number(a.ts)||0)),rows=all.filter(r=>String(r.loc||"").trim());
@@ -4250,6 +4252,17 @@ window.APP_V="9.39";
   document.addEventListener("click",e=>{
     const a=e.target.closest("[data-myshelf]");if(a){e.preventDefault();show(a.dataset.myshelf);return;}
     if(e.target.id==="myShX"){$("myShBox").hidden=true;return;}
+    if(e.target.id==="myShAllBtn"){
+      const b=e.target;b.disabled=true;
+      allRows("n").then(rows=>{
+        const m=new Map();rows.forEach(r=>{const L=String(r.loc||"").trim().toUpperCase();if(!L)return;m.set(L,(m.get(L)||new Set()).add(alnum(r.code)));});
+        allShelves=[...m.keys()].sort(natural);
+        $("myShAll").innerHTML='<div class="hint"><b>'+allShelves.length+'</b> رف مسجّل في كل جلسات الترتيب (بالترتيب)</div><div class="row"><button class="b-white sm" id="myShAllCopy" type="button">📋 انسخ الأسماء</button><button class="b-red sm" id="myShAllLbl" type="button">🏷️ اطبع استكرات الرفوف</button></div><div style="line-height:2.3;max-height:320px;overflow:auto;margin-top:4px">'+allShelves.map(l=>'<a class="chipx" data-myshelf="'+esc(l)+'">'+esc(l)+' <small>('+m.get(l).size+')</small></a>').join(" ")+'</div>';
+        data=allShelves.map(l=>({loc:l,ts:0,codes:new Map([...m.get(l)].map(c=>[c,{code:c,qty:0}]))}));
+      }).catch(x=>alert("مشكلة: "+(x&&x.message||x))).then(()=>{b.disabled=false;});
+      return;}
+    if(e.target.id==="myShAllCopy"){const t=allShelves.join("\n");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert("اتنسخ "+allShelves.length+" رف"),()=>prompt("انسخ:",t));return;}
+    if(e.target.id==="myShAllLbl"){try{SS.mode="shelf";SS.rt=allShelves.join("\n");sSave();setTab("s");sToUI();sRender();}catch(x){alert("افتح تبويب أرقام ← ملصقات رفوف والصق الأسماء");}return;}
     if(e.target.id==="myShGo"){load().catch(()=>{});return;}
     if(e.target.id==="myShBin"){try{setTab("m");$("mbB").click();const b=$("binList");if(b)b.scrollIntoView();}catch(x){alert("افتح أدواتي ثم سلة المحذوفات")}return;}
     if(e.target.id==="myShPr"){
