@@ -206,6 +206,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <label>المكان (اكتب أي حاجة بالعربي أو الإنجليزي، أو اختار من الشريط فوق / امسح ملصق الرف)</label>
   <input id="jloc" list="jlocs" maxlength="60" autocomplete="off" placeholder="مثال: A1-01-01 أو مخزن الجملة - رف 3" style="font-weight:bold">
   <datalist id="jlocs"></datalist>
+  <div class="row" style="gap:6px;margin-top:4px"><button class="b-green sm" id="jNewLoc" type="button">➕ رف جديد</button><button class="b-white sm" id="jNextSh" type="button">⏭ الرف اللي بعده</button></div>
   <label>رقم القطعة (امسحه بالكاميرا أو اكتبه)</label>
   <div class="row"><input id="jcode" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="81551-0K261" style="font-weight:bold" dir="ltr"><button class="b-white" id="jLast" type="button" title="جيب آخر رقم واعدّل عليه" style="flex:0 0 52px;font-size:20px;font-weight:bold">⬆</button></div>
   <div class="hint" id="jcodeHint"></div>
@@ -618,14 +619,21 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
     <div style="display:flex;gap:6px;margin-top:6px"><button class="b-white sm" id="kXl" type="button">⬇ Excel</button><button class="b-white sm" id="kClaim" type="button">📎 ملف مطالبة بالصور</button><button class="b-white sm" id="kImp" type="button">⬆ استيراد</button><input type="file" id="kImpF" accept=".xlsx,.xls,.csv" hidden></div>
     <select id="kSes" style="margin-top:6px"></select>
     <select id="kShSel" style="margin-top:6px"><option value="">📍 اختار رف يطلع اللي فيه...</option></select>
+    <button class="b-blue sm" id="kFrOpen" type="button" style="margin-top:6px;width:100%">🔁 بحث واستبدال (غيّر جزء من المكان أو الرقم)</button>
+    <div id="kFrBox" hidden style="border:2px solid #1d6fe0;border-radius:12px;padding:10px;margin:6px 0;background:#f4f8ff">
+      <div style="background:#eef6ff;border-radius:8px;padding:8px;margin-bottom:6px;font-size:13px;line-height:1.6">💡 اكتب جزء من الكلام القديم واكتب اللي مكانه. مثال: دوّر على <b dir="ltr">-16-</b> ← غيّره لـ <b dir="ltr">-01-</b> يخلّي <span dir="ltr">A3-16-02</span> تبقى <span dir="ltr">A3-01-02</span>.</div>
+      <label>1️⃣ هتغيّر في إيه؟</label><select id="kFrF"><option value="loc">📍 المكان</option><option value="code">🔢 رقم القطعة</option><option value="box">📦 الكارتون</option><option value="inv">🧾 الفاتورة</option><option value="ent">الإدخال</option><option value="note">📝 الملاحظات</option></select>
+      <label>2️⃣ دوّر على (الجزء القديم)</label><input id="kFrA" dir="ltr" autocomplete="off" placeholder="مثال: -16-">
+      <label>3️⃣ غيّره لـ (الجزء الجديد — فاضي = يتمسح)</label><input id="kFrB" dir="ltr" autocomplete="off" placeholder="مثال: -01-">
+      <label>4️⃣ على أنهي سطور؟</label><select id="kFrS"><option value="sel">اللي علّمت عليهم</option><option value="view">اللي ظاهرين دلوقتي (حسب البحث/الرف/الجلسة)</option><option value="all">كل السطور</option></select>
+      <div id="kFrPv" style="margin:8px 0;padding:8px;border:1px dashed #999;border-radius:8px;font-size:13px;line-height:1.7">اكتب اللي تدوّر عليه وهتشوف المعاينة هنا</div>
+      <div class="row"><button class="b-green" id="kFrGo" type="button">✅ نفّذ الاستبدال</button><button class="b-white" id="kFrUn" type="button" hidden>↩ تراجع</button><button class="b-white" id="kFrX" type="button">✖ إغلاق</button></div>
+    </div>
     <div id="kBulk" hidden style="border:2px solid #1d6fe0;border-radius:12px;padding:8px;margin:6px 0;background:#f4f8ff;position:sticky;top:0;z-index:5">
       <div style="display:flex;justify-content:space-between;align-items:center"><b>☑ <span id="kBc">0</span> محدد</b><button class="b-white sm" id="kBx" type="button">إلغاء التحديد</button></div>
       <div class="row" style="gap:4px;margin-top:4px"><input id="kBNote" placeholder="➕ ملاحظة للمحدد" style="flex:1"><button class="b-blue sm" id="kBN" type="button">أضف</button></div><div id="kBQn" style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0"></div>
       <div class="row" style="gap:4px;margin-top:4px"><input id="kBLoc" dir="ltr" placeholder="📍 مكان جديد للمحدد" style="flex:1;text-transform:uppercase"><button class="b-green sm" id="kBA" type="button">✅ طبّق</button><button class="b-white sm" id="kBD" type="button" style="color:#dc2626">🗑 حذف</button></div>
-      <details style="margin-top:6px"><summary style="font-weight:bold;cursor:pointer">🔍 بحث واستبدال (زي الإكسيل)</summary>
-        <div class="row" style="gap:4px"><div><label style="font-size:11px">في</label><select id="kFrF"><option value="loc">المكان</option><option value="code">رقم القطعة</option><option value="box">الكارتون</option><option value="inv">الفاتورة</option><option value="ent">الإدخال</option><option value="note">الملاحظات</option></select></div><div><label style="font-size:11px">على</label><select id="kFrS"><option value="sel">المحدد</option><option value="view">المعروض (حسب البحث)</option><option value="all">الكل</option></select></div></div>
-        <div class="row" style="gap:4px"><div><label style="font-size:11px">دوّر على</label><input id="kFrA" dir="ltr" placeholder="مثال: -16-"></div><div><label style="font-size:11px">استبدله بـ</label><input id="kFrB" dir="ltr" placeholder="مثال: -01-"></div></div>
-        <div class="row" style="margin-top:6px"><button class="b-blue sm" id="kFrGo" type="button">🔁 استبدل</button><button class="b-white sm" id="kFrUn" type="button" hidden>↩ تراجع</button></div></details>
+
       <details style="margin-top:6px"><summary style="font-weight:bold;cursor:pointer">🔃 اعكس اتجاه الترقيم للمحدد</summary>
         <div class="row" style="gap:4px"><div><select id="kRvP"><option value="sh">الرف</option><option value="ps">المكان</option><option value="sn">الاستند</option></select></div><div><button class="b-blue sm" id="kRvGo" type="button">🔃 اعكس</button></div></div></details>
     </div>
@@ -700,6 +708,14 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
 <div id="pS" hidden>
   <div class="card">
     <div class="row"><button class="b-blue sm" id="sModeS" type="button">📋 ورقة أرقام</button><button class="b-white sm" id="sModeL" type="button">🏷️ باركود أرقام</button><button class="b-white sm" id="sModeR" type="button">🧱 ملصقات رفوف</button><button class="b-white sm" id="sModeB" type="button">📄 ورقة كبيرة (طبلية)</button></div>
+    <div style="margin-top:8px;border:2px solid #0a7d3b;border-radius:12px;padding:8px;background:#f2fbf5">
+      <b>🖨️ طابعة Xprinter XP-420B (حرارية)</b>
+      <div class="hint" style="margin:2px 0 6px">اختار نوع الشغل والستيكر، وبعدها «اختار ملف واطبع» — المقاس والتصميم بيتظبطوا لوحدهم.</div>
+      <div class="row" style="gap:6px"><button class="b-white sm" data-pp="shelf,100,50" type="button">🧱 رفوف 100×50</button><button class="b-white sm" data-pp="shelf,40,30" type="button">🧱 رفوف 40×30</button></div>
+      <div class="row" style="gap:6px;margin-top:6px"><button class="b-white sm" data-pp="labels,100,50" type="button">🔢 أرقام 100×50</button><button class="b-white sm" data-pp="labels,40,30" type="button">🔢 أرقام 40×30</button></div>
+      <div id="sPpCur" class="hint" style="margin:6px 0 0;font-weight:bold"></div>
+      <button class="b-green" id="sPpGo" type="button" style="width:100%;margin-top:6px">📂 اختار ملف واطبع على طول</button>
+    </div>
     <div class="row" id="sOriRow" style="margin-top:6px"><div><label>الورقة (طولي / عرضي)</label><select id="sOri"><option value="p">طولي</option><option value="l">عرضي</option></select></div></div>
     <div style="margin-top:8px;border:2px solid #7c3aed;border-radius:12px;padding:8px;background:#faf7ff">
       <b style="color:#7c3aed">📥 هات الأرقام من الرف</b>
@@ -743,6 +759,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sGrid" style="width:auto;margin:0"> خطوط الجدول</label>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sNum" style="width:auto;margin:0"> ترقيم العناصر</label>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sTbc" style="width:auto;margin:0"> باركود تحت العنوان</label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sNbc" style="width:auto;margin:0"> 📊 باركود تحت كل رقم</label>
     </div>
     <div id="sBigCtl" hidden>
       <label for="sBtext">الأرقام والوصف <small id="sBcnt"></small></label>
@@ -761,9 +778,16 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
       <label for="sLtext">الأرقام <small id="sLcnt"></small></label>
       <textarea id="sLtext" rows="7" placeholder="ألصق عمود الأرقام هنا، كل رقم في سطر" style="width:100%;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:16px;font-family:inherit"></textarea>
       <button class="b-white sm" id="sLclr" type="button" style="margin:4px 0">مسح الكل</button>
-      <div class="row">
+      <label for="sLtarget">الطباعة على</label>
+      <select id="sLtarget"><option value="p">📄 ورقة A4 (اختار كام ملصق في الورقة)</option><option value="l">🏷️ طابعة ملصقات/باركود حرارية (مقاس مخصص)</option></select>
+      <div id="sLprn" hidden><label for="sLpre">مقاس الملصق (عرض × ارتفاع بالمم)</label>
+        <select id="sLpre"><option value="25,15">25 × 15 مم</option><option value="30,20">30 × 20 مم</option><option value="38,25">38 × 25 مم</option><option value="40,30">40 × 30 مم</option><option value="50,30">50 × 30 مم</option><option value="50,25">50 × 25 مم</option><option value="60,40">60 × 40 مم</option><option value="75,50">75 × 50 مم</option><option value="100,50">100 × 50 مم</option><option value="100,70">100 × 70 مم</option><option value="0">مقاس تاني…</option></select>
+        <div class="row"><div><label for="sLw">العرض (مم)</label><input id="sLw" type="number" min="15" max="300" inputmode="numeric"></div><div><label for="sLh">الارتفاع (مم)</label><input id="sLh" type="number" min="10" max="300" inputmode="numeric"></div></div>
+        <small style="color:#666">كل رقم = ملصق لوحده بمقاس الطابعة، والتصميم بيتظبط على المقاس.</small></div>
+      <div class="row" id="sLpaper">
         <div><label>الملصقات في الورقة</label><select id="sLgrid"><option value="0">تلقائي</option><option value="1x1">1 (كبير)</option><option value="1x2">2</option><option value="2x2">4</option><option value="2x3">6</option><option value="2x4">8</option><option value="2x5">10</option><option value="3x7">21</option><option value="3x8">24</option><option value="4x10">40 (صغير)</option></select></div>
       </div>
+      <small id="sLgridSz" style="display:block;color:#0a58ca;margin:4px 0"></small>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sLnum" style="width:auto;margin:0"> الرقم مكتوب كبير فوق الباركود</label>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sLborder" style="width:auto;margin:0"> خطوط القص</label>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sLhead" style="width:auto;margin:0"> اسم الرف + باركوده في أول كل ورقة</label>
@@ -879,7 +903,7 @@ function updateLocBar(){
 function applyLoc(){$("loc").value=curLoc();try{localStorage.setItem("toyota_loc",$("loc").value);}catch(e){}try{$("jloc").value=$("loc").value;localStorage.setItem("toyota_jloc",$("jloc").value);}catch(e){}updateLocBar();}
 /* التنقل بين الأماكن: العين التالية ← الرف التالي ← الاستند التالي */
 function stepLoc(d){
-  const L=parseLoc($("loc").value)||parseLoc(curLoc());if(!L)return;
+  const L=parseLoc(tab==="j"?$("jloc").value:$("loc").value)||parseLoc($("loc").value)||parseLoc(curLoc());if(!L)return;
   let{z,sn,sh,ps}=L;ps+=d;
   if(ps>posMax){ps=1;sh++;}else if(ps<1){ps=posMax;sh--;}
   if(sh>shelfMax){sh=1;sn++;}else if(sh<1){sh=shelfMax;sn--;}
@@ -1620,13 +1644,14 @@ const toEn=s=>String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
 try{jrows=JSON.parse(localStorage.getItem("toyota_jard_v1")||"[]");}catch(e){}
 function jSave(){try{localStorage.setItem("toyota_jard_v1",JSON.stringify(jrows));return true;}catch(e){alert("التخزين ممتلئ! صدّر الجرد دلوقتي وابدأ جرد جديد.");return false;}}
 function setTab(t){
+  try{if(tab==='t'&&t!=='t')window.__jn&&window.__jn.close();}catch(e){}
   try{if(window.toyPerm&&!toyPerm.ok(t)){const f=["n","j","s","t","m","x","p","f","o"].find(k=>toyPerm.ok(k));if(f&&f!==t)t=f;}}catch(e){}
   try{if(t==="n"||t==="j")setTimeout(()=>xSched(t),0);}catch(e){}
   try{if(tab!=="s")flushSave(tab);}catch(e){}
   tab=t;document.body.setAttribute("data-t",t);
   $("tN").className=t==="n"?"on":"";$("tJ").className=t==="j"?"on":"";$("tS").className=t==="s"?"on":"";$("tM").className=(t==="m"||t==="x"||t==="p"||t==="o"||t==="f")?"on":"";document.querySelectorAll(".toolsNav button").forEach(b=>b.classList.toggle("on",b.dataset.go===t));
   $("tX").className=t==="x"?"on":"";$("tP").className=t==="p"?"on":"";$("pP").hidden=t!=="p";$("pF").hidden=t!=="f";$("pT").hidden=t!=="t";$("tT").className=t==="t"?"on":"";$("pO").hidden=t!=="o";$("tF").className=t==="f"?"on":"";$("tO").className=t==="o"?"on":"";$("pS").hidden=t!=="s";$("pM").hidden=t!=="m";$("pX").hidden=t!=="x";
-  if(t==="t"){$("ttl").firstChild.textContent="🚚 النقل ";document.title="النقل";try{localStorage.setItem("toyota_tab","n");}catch(e){}try{window.__jn.open();}catch(e){console.error(e);}window.scrollTo(0,0);return;}
+  if(t==="t"){$("ttl").firstChild.textContent="🚚 النقل ";document.title="النقل";try{localStorage.setItem("toyota_tab","n");}catch(e){}try{Promise.resolve(stopAll()).catch(()=>{}).then(()=>setTimeout(()=>{try{window.__jn.open();}catch(e){console.error(e);}},250));}catch(e){try{window.__jn.open();}catch(x){}}window.scrollTo(0,0);return;}
   if(t==="f"){$("ttl").firstChild.textContent="📤 نقل ملفات ";document.title="نقل ملفات";try{localStorage.setItem("toyota_tab","n");}catch(e){}try{window.__fx.open();}catch(e){console.error(e);}window.scrollTo(0,0);return;}
   if(t==="o"){$("ttl").firstChild.textContent="🛠 أدوات ";document.title="أدوات";try{localStorage.setItem("toyota_tab","n");}catch(e){}try{window.__ot.open();}catch(e){console.error(e);}window.scrollTo(0,0);return;}
   if(t==="p"){$("ttl").firstChild.textContent="💰 داتا الأسعار ";document.title="أسعار";try{localStorage.setItem("toyota_tab","n");}catch(e){}try{window.__px.open();}catch(e){console.error(e);}window.scrollTo(0,0);return;}
@@ -1730,10 +1755,7 @@ function bulkMarkup(p,txt){
   +'<div class="row" style="gap:4px"><div style="min-width:0"><label style="font-size:11px">المنطقة</label><input id="bz'+p+'" maxlength="3" placeholder="A" autocapitalize="characters"></div><div style="min-width:0"><label style="font-size:11px">الاستند</label><input id="bs'+p+'" inputmode="numeric" maxlength="3" placeholder="1"></div><div style="min-width:0"><label style="font-size:11px">الرف</label><input id="bh'+p+'" inputmode="numeric" maxlength="3" placeholder="01"></div><div style="min-width:0"><label style="font-size:11px">المكان</label><input id="bp'+p+'" inputmode="numeric" maxlength="3" placeholder="01"></div></div>'
   +(txt?'<label>أو مكان كامل بالنص (يحل محل المكان القديم للمحدد كله)</label><input id="bt'+p+'" maxlength="60" placeholder="مثال: مخزن الجملة - رف 3">':'')
   +'<div class="row" style="margin-top:6px"><button class="b-green" id="ba'+p+'">✅ طبّق على المحدد</button><button class="b-white" id="bd'+p+'" style="color:#dc2626">🗑 حذف المحدد</button></div>'
-  +'<details style="margin-top:8px"><summary style="font-weight:bold;cursor:pointer">🔍 بحث واستبدال (زي الإكسيل)</summary>'
-  +'<div class="row" style="gap:4px"><div><label style="font-size:11px">في</label><select id="frF'+p+'"><option value="loc">المكان</option><option value="code">رقم القطعة</option></select></div><div><label style="font-size:11px">على</label><select id="frS'+p+'"><option value="sel">المحدد</option><option value="view">المعروض (حسب البحث)</option><option value="all">الكل</option></select></div></div>'
-  +'<div class="row" style="gap:4px"><div><label style="font-size:11px">دوّر على</label><input id="frA'+p+'" dir="ltr" placeholder="مثال: -16-"></div><div><label style="font-size:11px">استبدله بـ</label><input id="frB'+p+'" dir="ltr" placeholder="مثال: -01-"></div></div>'
-  +'<div class="row" style="margin-top:6px"><button class="b-blue sm" id="frGo'+p+'" type="button">🔁 استبدل</button><button class="b-white sm" id="frUn'+p+'" type="button" hidden>↩ تراجع</button></div></details>'
+  +'<button class="b-blue" id="frOpen'+p+'" type="button" style="margin-top:8px;width:100%">🔁 بحث واستبدال (غيّر جزء من المكان أو الرقم)</button>'
   +'<details style="margin-top:6px"><summary style="font-weight:bold;cursor:pointer">🔃 اعكس اتجاه الترقيم للمحدد</summary>'
   +'<div class="hint">بيقلب الأرقام جوه المحدد (مثلاً الرف 01..16 يبقى 16..01) والباقي زي ما هو.</div>'
   +'<div class="row" style="gap:4px"><div><select id="rvP'+p+'"><option value="sh">الرف</option><option value="ps">المكان</option><option value="sn">الاستند</option></select></div><div><button class="b-blue sm" id="rvGo'+p+'" type="button">🔃 اعكس</button></div></div></details>'
@@ -2337,15 +2359,16 @@ $("search").addEventListener("input",()=>{xShown.n=60;xSched("n");});
 $("jsearch").addEventListener("input",()=>{xShown.j=60;xSched("j");});
 
 /* ============ تبويب الأرقام: ورقة أرقام + ملصقات باركود (طباعة / إكسيل) ============ */
-const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,src:["n"],rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true,bt:"",bper:"1",bbc:true,bsz:"m",bfix:false,bfr:false,bcp:1,bper1:false,bnum:false};
+const SS={mode:"sheet",title:"",text:"",cols:0,fs:0,ori:"p",dir:"rtl",grid:true,num:false,lt:"",lgrid:"0",lnum:true,lborder:true,lhead:true,tbc:false,src:["n"],rt:"",rtarget:"p",rgrid:"2x2",rw:50,rh:30,rfont:"a",rbc:true,rborder:true,ltarget:"p",lw:50,lh:30,nbc:false,bt:"",bper:"1",bbc:true,bsz:"m",bfix:false,bfr:false,bcp:1,bper1:false,bnum:false};
 try{Object.assign(SS,JSON.parse(localStorage.getItem("toyota_sheet_v1")||"{}"));}catch(e){}
 const sSave=()=>{try{localStorage.setItem("toyota_sheet_v1",JSON.stringify(SS));}catch(e){}};
 const SW=793,SH=1122,SPAD=40,SLPAD=30,SFONT='"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif';
 const sMc=document.createElement("canvas").getContext("2d");
 const sEm=s=>{sMc.font="700 100px "+SFONT;return sMc.measureText(s).width/100;};
 const MMPX=96/25.4;
-const sDims=()=>(SS.mode==="shelf"&&SS.rtarget==="l")?{W:Math.round(SS.rw*MMPX),H:Math.round(SS.rh*MMPX)}:(SS.ori==="l"?{W:SH,H:SW}:{W:SW,H:SH});
-const sPageCss=()=>(SS.mode==="shelf"&&SS.rtarget==="l")?"@page{size:"+SS.rw+"mm "+SS.rh+"mm;margin:0}":"@page{size:A4 "+(SS.ori==="l"?"landscape":"portrait")+";margin:0}";
+const sThL=()=>SS.mode==="labels"&&SS.ltarget==="l";
+const sDims=()=>sThL()?{W:Math.round(SS.lw*MMPX),H:Math.round(SS.lh*MMPX)}:(SS.mode==="shelf"&&SS.rtarget==="l")?{W:Math.round(SS.rw*MMPX),H:Math.round(SS.rh*MMPX)}:(SS.ori==="l"?{W:SH,H:SW}:{W:SW,H:SH});
+const sPageCss=()=>sThL()?"@page{size:"+SS.lw+"mm "+SS.lh+"mm;margin:0}":(SS.mode==="shelf"&&SS.rtarget==="l")?"@page{size:"+SS.rw+"mm "+SS.rh+"mm;margin:0}":"@page{size:A4 "+(SS.ori==="l"?"landscape":"portrait")+";margin:0}";
 /* ملصقات الرفوف: اسم الرف كبير + باركود */
 function sShelfInner(x,cw,ch){
   const fac={a:1,l:.8,m:.62,s:.45}[SS.rfont]||1,bc=SS.rbc,em=Math.max(.5,sEm(x));
@@ -2380,15 +2403,15 @@ function sLayout(){
   const first=ch-th,other=ch-42,em=Math.max(.5,it.reduce((m,x)=>Math.max(m,sEm(x)),0));
   const cands=SS.cols?[SS.cols]:[1,2,3,4,5,6,7,8],man=SS.fs;let best=null;
   for(const c of cands){
-    const fsW=(cw/c-16)/em*.93,rows=Math.max(1,Math.ceil(n/c)),fsH=(first/rows)/1.9;
+    const fsW=(cw/c-16)/em*.93,rows=Math.max(1,Math.ceil(n/c)),fsH=(first/rows)/(SS.nbc?3.3:1.9);
     const fs=man?Math.min(man,fsW):Math.min(fsW,fsH,48);
     if(!best||fs>best.fs+.01)best={c,fs};
   }
   if(!man&&best.fs<16){let pick=0;for(const c of cands){if((cw/c-16)/em*.93>=16)pick=c;}best=pick?{c:pick,fs:16}:{c:cands[0],fs:Math.max(8,(cw/cands[0]-16)/em*.93)};}
-  const fs=Math.floor(best.fs*10)/10,c=best.c;let rowH=fs*1.9;
+  const fs=Math.floor(best.fs*10)/10,c=best.c;let rowH=fs*(SS.nbc?3.3:1.9);
   const rf=Math.max(1,Math.floor(first/rowH)),ro=Math.max(1,Math.floor(other/rowH));
   const pages=[it.slice(0,rf*c)];let i=rf*c;while(i<n){pages.push(it.slice(i,i+ro*c));i+=ro*c;}
-  if(pages.length===1){const rows=Math.max(1,Math.ceil(n/c));rowH=Math.max(rowH,Math.min(first/rows,fs*2.8));}
+  if(pages.length===1){const rows=Math.max(1,Math.ceil(n/c));rowH=Math.max(rowH,Math.min(first/rows,fs*(SS.nbc?4:2.8)));}
   const bases=[];let b=0;pages.forEach(p=>{bases.push(b);b+=p.length;});
   return{c,fs,rowH,pages,bases,tfs,n};
 }
@@ -2398,7 +2421,7 @@ function sPageHTML(pg,idx,total,L){
   if(idx===0){if(t)h+='<div class="sttl" style="font-size:'+L.tfs+'px">'+esc(t)+(SS.tbc?'<div style="margin-top:8px">'+sBc(t,56)+'</div>':'')+'</div>';}
   else h+='<div class="scont">'+esc(t)+' — '+(idx+1)+'/'+total+'</div>';
   h+='<div class="sgr" style="grid-template-columns:repeat('+L.c+',1fr);grid-auto-rows:'+L.rowH+'px;font-size:'+L.fs+'px">';
-  pg.forEach((x,k)=>{h+='<div class="scl">'+(SS.num?'<i>'+(L.bases[idx]+k+1)+'</i>':'')+'<span>'+esc(x)+'</span></div>';});
+  pg.forEach((x,k)=>{h+='<div class="scl">'+(SS.num?'<i>'+(L.bases[idx]+k+1)+'</i>':'')+(SS.nbc?'<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:3px"><span>'+esc(x)+'</span>'+sBc(x,Math.round(L.rowH*.36))+'</div>':'<span>'+esc(x)+'</span>')+'</div>';});
   if(SS.grid&&pg.length){for(let k=(L.c-pg.length%L.c)%L.c;k>0;k--)h+='<div class="scl"></div>';}
   h+='</div>';
   if(!L.n&&idx===0)h+='<div class="sempty noprint">اكتب الأرقام وهتظهر هنا</div>';
@@ -2407,11 +2430,11 @@ function sPageHTML(pg,idx,total,L){
 }
 function sLabLayout(){
   const {W,H}=sDims(),it=sSplit(SS.lt),n=it.length;
-  let g=SS.lgrid;if(g==="0")g=n<=1?"1x1":n<=2?"1x2":n<=4?"2x2":n<=6?"2x3":n<=8?"2x4":n<=10?"2x5":"3x8";
-  let [c,r]=g.split("x").map(Number);if(SS.ori==="l"){const t=c;c=r;r=t;}
-  const hh=(SS.lhead&&SS.title.trim())?(SS.ori==="l"?120:160):0;
+  const TH=sThL(),P=TH?4:SLPAD;let g=TH?"1x1":SS.lgrid;if(g==="0")g=n<=1?"1x1":n<=2?"1x2":n<=4?"2x2":n<=6?"2x3":n<=8?"2x4":n<=10?"2x5":"3x8";
+  let [c,r]=g.split("x").map(Number);if(SS.ori==="l"&&!TH){const t=c;c=r;r=t;}
+  const hh=(!TH&&SS.lhead&&SS.title.trim())?(SS.ori==="l"?120:160):0;
   const per=c*r,pages=[];for(let i=0;i<n;i+=per)pages.push(it.slice(i,i+per));if(!pages.length)pages.push([]);
-  return{c,r,per,pages,n,hh,cw:(W-SLPAD*2)/c,ch:(H-SLPAD*2-hh)/r};
+  return{c,r,per,pages,n,hh,cw:(W-P*2)/c,ch:(H-P*2-hh)/r,P,TH};
 }
 function sBc(text,hpx){
   try{
@@ -2426,16 +2449,16 @@ function sLabPageHTML(pg,idx,total,L){
   const {W,H}=sDims();
   const t=SS.title.trim();let hd="";
   if(L.hh&&t){const tf=Math.floor(Math.max(24,Math.min(L.hh*.42,(W-80)*.9/Math.max(.5,sEm(t)),90)));hd='<div class="slhd" style="height:'+L.hh+'px"><div class="sln" style="font-size:'+tf+'px">'+esc(t)+'</div>'+sBc(t,Math.round(L.hh*.38))+'</div>';}
-  let h='<div class="spage slpage" dir="ltr" style="width:'+W+'px;height:'+H+'px">'+hd+'<div class="slgr" style="grid-template-columns:repeat('+L.c+',1fr);grid-auto-rows:'+L.ch+'px">';
+  let h='<div class="spage slpage" dir="ltr" style="width:'+W+'px;height:'+H+'px;padding:'+L.P+'px">'+hd+'<div class="slgr" style="grid-template-columns:repeat('+L.c+',1fr);grid-auto-rows:'+L.ch+'px">';
   const cls="slb"+(SS.lborder?"":" snb"),barH=Math.round(L.ch*(SS.lnum?.44:.7));
   pg.forEach(x=>{
-    const fs=Math.floor(Math.max(10,Math.min((L.cw-16)*.88/Math.max(.5,sEm(x)),L.ch*.3,80)));
+    const fs=Math.floor(Math.max(L.TH?6:10,Math.min((L.cw-16)*.88/Math.max(.5,sEm(x)),L.ch*.3,80)));
     h+='<div class="'+cls+'">'+(SS.lnum?'<div class="sln" style="font-size:'+fs+'px">'+esc(x)+'</div>':'')+sBc(x,barH)+'</div>';
   });
   for(let k=L.per-pg.length;k>0&&pg.length;k--)h+='<div class="'+cls+'"></div>';
   h+='</div>';
   if(!L.n)h+='<div class="sempty noprint">ألصق الأرقام وهتظهر الملصقات هنا</div>';
-  if(total>1)h+='<div class="spn" style="bottom:8px">'+(idx+1)+' / '+total+'</div>';
+  if(total>1&&!L.TH)h+='<div class="spn" style="bottom:8px">'+(idx+1)+' / '+total+'</div>';
   return h+'</div>';
 }
 const sBigItems=()=>{
@@ -2509,7 +2532,9 @@ function sRender(){
   const sh=SS.mode==="shelf";
   $("sSheetCtl").hidden=lab||sh||big;$("sLabCtl").hidden=!lab;$("sShelfCtl").hidden=!sh;$("sBigCtl").hidden=!big;$("sBcnt").textContent=big&&B.n?"("+B.n+")":"";$("sModeB").className=big?"b-blue sm":"b-white sm";
   $("sModeS").className=SS.mode==="sheet"?"b-blue sm":"b-white sm";$("sModeL").className=lab?"b-blue sm":"b-white sm";$("sModeR").className=sh?"b-blue sm":"b-white sm";
-  $("sRpaper").hidden=SS.rtarget==="l";$("sRprn").hidden=SS.rtarget!=="l";$("sOriRow").hidden=sh&&SS.rtarget==="l";
+  $("sLprn").hidden=SS.ltarget!=="l";$("sLpaper").hidden=SS.ltarget==="l";$("sOriRow").hidden=(sh&&SS.rtarget==="l")||sThL();
+  try{if(lab){const L=sLabLayout();$("sLgridSz").textContent=L.TH?"📐 ملصق "+SS.lw+" × "+SS.lh+" مم · "+L.n+" ملصق (كل واحد صفحة)":"📐 كل ملصق ≈ "+Math.round(L.cw/MMPX)+" × "+Math.round(L.ch/MMPX)+" مم (عرض × ارتفاع) — "+L.per+" في الورقة";}}catch(e){}
+  $("sRpaper").hidden=SS.rtarget==="l";$("sRprn").hidden=SS.rtarget!=="l";
   $("sXlsx").hidden=sh||big;$("sRcnt").textContent=sh&&B.n?"("+B.n+")":"";
   $("sCnt").textContent=!lab&&!big&&sSplit(SS.text).length?"("+sSplit(SS.text).length+")":"";
   $("sLcnt").textContent=lab&&B.n?"("+B.n+")":"";
@@ -2517,7 +2542,8 @@ function sRender(){
 function sToUI(){
   $("sTitle").value=SS.title;$("sText").value=SS.text;$("sCols").value=String(SS.cols);$("sFs").value=String(SS.fs);
   $("sOri").value=SS.ori;$("sDir").value=SS.dir;$("sGrid").checked=SS.grid;$("sNum").checked=SS.num;$("sTbc").checked=SS.tbc;$("sLhead").checked=SS.lhead;$("sTitleL").value=SS.title;
-  $("sLtext").value=SS.lt;$("sLgrid").value=SS.lgrid;$("sLnum").checked=SS.lnum;$("sLborder").checked=SS.lborder;
+  $("sLtext").value=SS.lt;$("sLgrid").value=SS.lgrid;$("sLnum").checked=SS.lnum;$("sLborder").checked=SS.lborder;$("sNbc").checked=!!SS.nbc;$("sLtarget").value=SS.ltarget||"p";$("sLw").value=SS.lw;$("sLh").value=SS.lh;
+  {const pv=SS.lw+","+SS.lh;$("sLpre").value=[...$("sLpre").options].some(o=>o.value===pv)?pv:"0";}
   $("sBtext").value=SS.bt;$("sBper").value=SS.bper;$("sBbc").checked=SS.bbc!==false;$("sBfix").checked=!!SS.bfix;$("sBfr").checked=!!SS.bfr;$("sBper1").checked=!!SS.bper1;$("sBnum").checked=!!SS.bnum;$("sBcp").value=SS.bcp||1;
   $("sRtext").value=SS.rt;$("sRtarget").value=SS.rtarget;$("sRgrid").value=SS.rgrid;$("sRw").value=SS.rw;$("sRh").value=SS.rh;$("sRfont").value=SS.rfont;$("sRbc").checked=SS.rbc;$("sRborder").checked=SS.rborder;
   const pv=SS.rw+","+SS.rh;$("sRpre").value=[...$("sRpre").options].some(o=>o.value===pv)?pv:"0";
@@ -2525,16 +2551,18 @@ function sToUI(){
 function sFromUI(src){
   SS.title=(src==="sTitleL")?$("sTitleL").value:$("sTitle").value;if(src==="sTitleL")$("sTitle").value=SS.title;else $("sTitleL").value=SS.title;SS.text=$("sText").value;SS.cols=+$("sCols").value;SS.fs=+$("sFs").value;
   SS.ori=$("sOri").value;SS.dir=$("sDir").value;SS.grid=$("sGrid").checked;SS.num=$("sNum").checked;SS.tbc=$("sTbc").checked;SS.lhead=$("sLhead").checked;
-  SS.lt=$("sLtext").value;SS.lgrid=$("sLgrid").value;SS.lnum=$("sLnum").checked;SS.lborder=$("sLborder").checked;
+  SS.lt=$("sLtext").value;SS.lgrid=$("sLgrid").value;SS.lnum=$("sLnum").checked;SS.lborder=$("sLborder").checked;SS.nbc=$("sNbc").checked;SS.ltarget=$("sLtarget").value;SS.lw=Math.min(300,Math.max(15,+$("sLw").value||50));SS.lh=Math.min(300,Math.max(10,+$("sLh").value||30));
   SS.bt=$("sBtext").value;SS.bper=$("sBper").value;SS.bbc=$("sBbc").checked;SS.bfix=$("sBfix").checked;SS.bfr=$("sBfr").checked;SS.bper1=$("sBper1").checked;SS.bnum=$("sBnum").checked;SS.bcp=Math.max(1,Math.min(50,+$("sBcp").value||1));
   SS.rt=$("sRtext").value;SS.rtarget=$("sRtarget").value;SS.rgrid=$("sRgrid").value;SS.rfont=$("sRfont").value;SS.rbc=$("sRbc").checked;SS.rborder=$("sRborder").checked;
   SS.rw=Math.min(300,Math.max(15,+$("sRw").value||50));SS.rh=Math.min(300,Math.max(10,+$("sRh").value||30));sSave();
 }
 let sTm=null;
-["sBtext","sBper","sBbc","sBfix","sBfr","sBper1","sBnum","sBcp","sTitle","sTitleL","sText","sLtext","sCols","sFs","sOri","sDir","sGrid","sNum","sTbc","sLgrid","sLnum","sLborder","sLhead","sRtext","sRtarget","sRgrid","sRw","sRh","sRfont","sRbc","sRborder"].forEach(id=>{
-  const txt=id==="sBtext"||id==="sTitle"||id==="sTitleL"||id==="sText"||id==="sLtext"||id==="sRtext"||id==="sRw"||id==="sRh";
+["sBtext","sBper","sBbc","sBfix","sBfr","sBper1","sBnum","sBcp","sTitle","sTitleL","sText","sLtext","sCols","sFs","sOri","sDir","sGrid","sNum","sTbc","sLgrid","sLnum","sLborder","sLhead","sNbc","sLtarget","sLw","sLh","sRtext","sRtarget","sRgrid","sRw","sRh","sRfont","sRbc","sRborder"].forEach(id=>{
+  const txt=id==="sBtext"||id==="sTitle"||id==="sTitleL"||id==="sText"||id==="sLtext"||id==="sRtext"||id==="sRw"||id==="sRh"||id==="sLw"||id==="sLh";
   $(id).addEventListener(txt?"input":"change",()=>{sFromUI(id);clearTimeout(sTm);sTm=setTimeout(sRender,txt?200:0);});
 });
+$("sLpre").onchange=()=>{const v=$("sLpre").value;if(v==="0")return;const [w,h]=v.split(",").map(Number);$("sLw").value=w;$("sLh").value=h;sFromUI();sRender();};
+["sLw","sLh"].forEach(i=>$(i).addEventListener("input",()=>{const pv=$("sLw").value+","+$("sLh").value;$("sLpre").value=[...$("sLpre").options].some(o=>o.value===pv)?pv:"0";}));
 $("sRpre").onchange=()=>{const v=$("sRpre").value;if(v==="0")return;const [w,h]=v.split(",").map(Number);$("sRw").value=w;$("sRh").value=h;sFromUI();sRender();};
 $("sRw").addEventListener("input",()=>{const pv=$("sRw").value+","+$("sRh").value;$("sRpre").value=[...$("sRpre").options].some(o=>o.value===pv)?pv:"0";});
 $("sRh").addEventListener("input",()=>{const pv=$("sRw").value+","+$("sRh").value;$("sRpre").value=[...$("sRpre").options].some(o=>o.value===pv)?pv:"0";});
@@ -2554,6 +2582,8 @@ const sFixLines=(id,field,big)=>$(id).addEventListener("blur",()=>{
   if(v!==$(id).value){$(id).value=v;sFromUI(id);sRender();}
 });
 sFixLines("sText","text");sFixLines("sLtext","lt");sFixLines("sBtext","bt",true);
+document.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>{const [m,w,h]=b.dataset.pp.split(",");SS.mode=m;if(m==="shelf"){SS.rtarget="l";SS.rw=+w;SS.rh=+h;}else{SS.ltarget="l";SS.lw=+w;SS.lh=+h;}sSave();sToUI();sRender();$("sPpCur").textContent="✅ "+(m==="shelf"?"رفوف":"أرقام")+" "+w+"×"+h+" مم على الطابعة الحرارية";});
+$("sPpGo").onclick=()=>{if(SS.mode!=="shelf"&&SS.mode!=="labels"){alert("اختار الأول نوع الشغل (رفوف أو أرقام) من الأزرار اللي فوق");return;}window.__sAuto=true;$("sFile").click();};
 $("sModeR").onclick=()=>{SS.mode="shelf";sSave();sToUI();sRender();};
 $("sClr").onclick=()=>{if(!SS.title&&!SS.text)return;if(confirm("تمسح العنوان والأرقام؟")){SS.title="";SS.text="";sSave();sToUI();sRender();}};
 $("sLclr").onclick=()=>{if(!SS.lt)return;if(confirm("تمسح كل الأرقام؟")){SS.lt="";sSave();sToUI();sRender();}};
@@ -2689,7 +2719,7 @@ $("sFile").addEventListener("change",async e=>{
       sApplyRows((await f.text()).split(/\r?\n/).map(l=>l.split(/[\t;,،]/)));
     }else alert("الصيغة دي مش مدعومة. استخدم xlsx أو csv.");
   }catch(err){alert("مقدرتش أقرأ الملف: "+(err&&err.message||err));}
-  e.target.value="";
+  e.target.value="";if(window.__sAuto){window.__sAuto=false;setTimeout(()=>{try{$("sPrint").click()}catch(x){}},500);}
 });
 
 (async()=>{
@@ -3659,7 +3689,9 @@ window.__colsH=function(key,bar,form,onChange){
   const op=document.getElementById("tOpen");op.href=URL_JN;
   function load(){if(!navigator.onLine){document.getElementById("tHint").textContent="· محتاج نت";return;}document.getElementById("tHint").textContent="";f.src=URL_JN;loaded=true;}
   document.getElementById("tRef").onclick=load;
-  window.__jn={open(){if(!loaded)load();}};
+  const post=m=>{try{f.contentWindow.postMessage({jn:m},URL_JN)}catch(e){}};
+  window.__jn={open(){if(!loaded)load();else setTimeout(()=>post("shown"),450);},close(){if(loaded)post("hidden");}};
+  document.addEventListener("visibilitychange",()=>{if(!loaded||document.getElementById("pT").hidden)return;post(document.hidden?"hidden":"shown");});
   window.addEventListener("online",()=>{if(!loaded&&!document.getElementById("pT").hidden)load();});
 })();
 
@@ -3876,7 +3908,7 @@ window.__xs=(function(){
   const addP=(r,b)=>{fixP(r);r.photos.push(b);r.pids.push(pidNew());};
   const mk=async(o,now)=>({id:o.id||now.toString(36)+Math.random().toString(36).slice(2,5),pids:(o.photos||[]).map(pidNew),inv:o.inv||"",ent:o.ent||"",code:o.code,name:o.name||await nameOf(o.code),qty:o.qty||1,box:o.box||"",loc:String(o.loc||"").trim().toUpperCase(),sn:o.sn||curS(),reason:o.reason||"",note:o.note||"",photos:o.photos||[],x:o.x||{},created:now,ts:now});
   /* تنبيه التكرار: يرجع {go:false} للإلغاء أو {go:true,merge:rec|null} */
-  async function dupCheck(code,box,qty){const same=ALL.filter(r=>snOf(r)===curS()&&KEY(r.code)===KEY(code)),inBox=box?ALL.filter(r=>snOf(r)===curS()&&r.box===box):[];
+  async function dupCheck(code,box,qty){const same=ALL.filter(r=>KEY(r.code)===KEY(code)),inBox=box?ALL.filter(r=>r.box===box):[];
     if(!same.length&&!(inBox.length&&!dupCheck.ok.has(box)))return{go:true,merge:null};
     const L=[];if(same.length){const l=same.slice().sort((a,b)=>b.created-a.created)[0];L.push("القطعة "+code+" موجودة قبل كده ("+same.length+" سطر، آخرها × "+l.qty+(l.inv?" — فاتورة "+l.inv:"")+(l.ent?" — إدخال "+l.ent:"")+(l.box?" — "+l.box:"")+")");}
     if(inBox.length&&!dupCheck.ok.has(box))L.push("الكارتون "+box+" موجود قبل كده ("+inBox.length+" سطر)");
@@ -3931,7 +3963,7 @@ window.__xs=(function(){
   $("kBoxScan").onclick=()=>window.__scan({title:"مسح رقم الكارتون",onCode:raw=>{const b=boxOf(raw);if(!b)return{ok:false,m:"مش كارتون (لازم يبدأ بـ J&R): "+String(raw).slice(0,30)};$("kBox").value=b;return{m:b};}});
   $("kCodeScan").onclick=()=>window.__scan({title:"مسح رقم القطعة",onCode:raw=>{const c=toPart(raw);if(!c)return{ok:false,m:"مش رقم قطعة (10 أو 12 خانة): "+raw};$("kCode").value=c;$("kCode").oninput();return{m:c};}});
   $("kScanAll").onclick=async()=>{let box="";if($("kBox").value.trim()){box=__fixBox($("kBox").value);if(!box){alert("رقم الكارتون لازم يبدأ بـ J&R");return;}$("kBox").value=box;}await loadAllK();
-    window.__scan({title:"امسح القطع (كل مسحة = سطر)",continuous:true,onCode:async raw=>{const c=toPart(raw);if(!c)return{ok:false,m:"مش رقم قطعة (10 أو 12 خانة): "+raw};const was=ALL.some(x=>KEY(x.code)===KEY(c)&&snOf(x)===curS()),now=Date.now();
+    window.__scan({title:"امسح القطع (كل مسحة = سطر)",continuous:true,onCode:async raw=>{const c=toPart(raw);if(!c)return{ok:false,m:"مش رقم قطعة (10 أو 12 خانة): "+raw};const was=ALL.some(x=>KEY(x.code)===KEY(c)),now=Date.now();
       const r=await mk({inv:$("kInv").value.trim(),ent:$("kEnt").value.trim(),code:c,qty:await (async()=>{let q=parseFloat($("kQty").value);if(q>0)return q;const v=prompt("الكمية لـ "+c+" ؟",scanQ.last||"1");q=parseFloat(toEnK(v||""));if(!(q>0))return 0;scanQ.last=String(q);return q;})(),box,reason:$("kRsn").value,note:$("kNote").value.trim(),x:C.formVals()},now);if(!r.qty)return{ok:false,m:"اتلغت (مفيش كمية): "+c};ALL.push(r);if(box)dupCheck.ok.add(box);await put(r);return{m:(was?"⚠️ موجودة قبل كده — اتسجّلت سطر جديد: ":"")+c};},onClose:()=>draw()});};
   /* تصدير / استيراد */
   const HD=["الجلسة","رقم الفاتورة","رقم الإدخال","رقم القطعة","الاسم","الكمية","رقم الكارتون","المكان","السبب","ملاحظات","عدد الصور","حالة المطالبة","تاريخ الحالة","أيام من الحالة"];
@@ -4041,6 +4073,12 @@ window.__xs=(function(){
     try{window.__bin&&await __bin.add("k",l.map(r=>Object.assign({},r)));}catch(e){}
     for(const r of l)await del(r.id);const ids=new Set(l.map(r=>r.id));ALL=ALL.filter(r=>!ids.has(r.id));SELK.clear();draw();flash("🗑 اتحذف "+l.length);};
   let frUndoK=null;
+  const frPv=()=>{const f=$("kFrF").value,a0=toEnK($("kFrA").value).trim(),b0=toEnK($("kFrB").value).trim(),el=$("kFrPv");if(!a0){el.textContent="اكتب اللي تدوّر عليه وهتشوف المعاينة هنا";return;}
+    const up=f==="code"||f==="box"||f==="loc",a=up?a0.toUpperCase():a0,b=up?b0.toUpperCase():b0,re=new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),sc=frScope(),l=sc.filter(r=>{re.lastIndex=0;return re.test(String(r[f]||""));});
+    el.innerHTML=l.length?"✅ هيتغيّر <b>"+l.length+"</b> سطر من "+sc.length+"<br>"+l.slice(0,5).map(r=>'<span dir="ltr">'+esc(r[f])+" ← <b>"+esc(String(r[f]).replace(re,()=>b))+"</b></span>").join("<br>"):"⚠️ مفيش حاجة فيها «"+esc(a)+"» في النطاق ده";};
+  ["kFrF","kFrA","kFrB","kFrS"].forEach(i=>{$(i).addEventListener("input",frPv);$(i).addEventListener("change",frPv);});
+  $("kFrOpen").onclick=()=>{const b=$("kFrBox");b.hidden=!b.hidden;if(!b.hidden){if(!SELK.size)$("kFrS").value="view";frPv();b.scrollIntoView({block:"nearest"});}};
+  $("kFrX").onclick=()=>{$("kFrBox").hidden=true;};
   const frScope=()=>{const v=$("kFrS").value;return v==="all"?ALL.slice():v==="view"?LASTA.slice():selRows();};
   $("kFrGo").onclick=async()=>{
     const f=$("kFrF").value,a0=toEnK($("kFrA").value).trim(),b0=toEnK($("kFrB").value).trim();if(!a0){alert("اكتب اللي عايز تدوّر عليه");return;}
@@ -4082,7 +4120,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.44";
+window.APP_V="9.47";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
@@ -4405,18 +4443,52 @@ window.APP_V="9.44";
     let undo=null;
     const done=async(list)=>{ if(k==="n"){for(const r of list)await dbPut("items",r);}else jSave(); try{histDirty()}catch(e){} S.clear?0:0; k==="n"?render():renderJ(); try{updateLocBar()}catch(e){} };
     const scope=()=>{const v=$("frS"+p).value;return v==="all"?rows().slice():v==="view"?bFilt(k):rows().filter(r=>S.has(r.id));};
-    $("frGo"+p).onclick=async()=>{
-      const f=$("frF"+p).value,a=toEn($("frA"+p).value).trim().toUpperCase(),b=toEn($("frB"+p).value).trim().toUpperCase();
-      if(!a){msg("اكتب اللي عايز تدوّر عليه","warn");return;}
-      const re=new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"),list=scope().filter(r=>{re.lastIndex=0;return re.test(String(r[f]||"").toUpperCase());});
-      if(!list.length){msg("مفيش حاجة فيها «"+a+"» في النطاق ده","warn");return;}
-      const ex=list[0],sample=String(ex[f]).toUpperCase().replace(re,b);
-      if(!confirm("هستبدل «"+a+"» بـ «"+b+"» في "+list.length+" "+(k==="n"?"قطعة":"بند")+"\nمثال: "+ex[f]+" ← "+sample+"\nتكمّل؟"))return;
-      undo=list.map(r=>({id:r.id,f,v:r[f]}));
-      list.forEach(r=>{r[f]=String(r[f]).toUpperCase().replace(re,b);});
-      await done(list);$("frUn"+p).hidden=false;msg("✅ اتبدّل في "+list.length,"ok");
+    $("frUn"+p)&&0;
+    const frUnDo=async()=>{if(!undo)return;const m=new Map(rows().map(r=>[r.id,r])),list=[];undo.forEach(u=>{const r=m.get(u.id);if(r){r[u.f]=u.v;list.push(r);}});undo=null;await done(list);msg("↩ اتراجع","ok");};
+    window["__frUndo"+p]=frUnDo;
+    const openFr=()=>{
+      let ov=$("frOv");if(ov)ov.remove();
+      const nSel=S.size;
+      ov=document.createElement("div");ov.id="frOv";ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center";
+      ov.innerHTML='<div dir="rtl" style="background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px;box-sizing:border-box">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">🔁 بحث واستبدال</b><button id="frX" type="button" class="b-white sm">✖ إغلاق</button></div>'
+      +'<div style="background:#eef6ff;border-radius:8px;padding:8px;margin:8px 0;font-size:13px;line-height:1.6">💡 <b>إزاي؟</b> اكتب جزء من الكلام اللي عايز تغيّره، واكتب اللي عايزه مكانه. مثال: دوّر على <b dir="ltr">-16-</b> ← غيّره لـ <b dir="ltr">-01-</b> يخلّي <span dir="ltr">A3-16-02</span> تبقى <span dir="ltr">A3-01-02</span>.</div>'
+      +'<label>1️⃣ هتغيّر في إيه؟</label><select id="frF"><option value="loc">📍 المكان (الرف)</option><option value="code">🔢 رقم القطعة</option></select>'
+      +'<label>2️⃣ دوّر على (الجزء القديم)</label><input id="frA" dir="ltr" autocomplete="off" placeholder="مثال: -16-">'
+      +'<label>3️⃣ غيّره لـ (الجزء الجديد — سيبه فاضي لو عايز تمسحه)</label><input id="frB" dir="ltr" autocomplete="off" placeholder="مثال: -01-">'
+      +'<label>4️⃣ على أنهي بنود؟</label><select id="frS"><option value="sel">اللي علّمت عليهم ('+nSel+')</option><option value="view">اللي ظاهرين دلوقتي (حسب البحث/الرف)</option><option value="all">كل البنود</option></select>'
+      +'<div id="frPv" style="margin:10px 0;padding:8px;border:1px dashed #999;border-radius:8px;font-size:13px;line-height:1.7">اكتب اللي تدوّر عليه وهتشوف المعاينة هنا</div>'
+      +'<div class="row"><button class="b-green" id="frGo" type="button">✅ نفّذ الاستبدال</button><button class="b-white" id="frUn" type="button"'+(undo?'':' hidden')+'>↩ تراجع آخر استبدال</button></div></div>';
+      document.body.appendChild(ov);
+      const g=i=>ov.querySelector("#"+i);
+      if(!nSel)g("frS").value="view";
+      const scope=()=>{const v=g("frS").value;return v==="all"?rows().slice():v==="view"?bFilt(k):rows().filter(r=>S.has(r.id));};
+      const calc=()=>{
+        const f=g("frF").value,a=toEn(g("frA").value).trim().toUpperCase(),b=toEn(g("frB").value).trim().toUpperCase();
+        if(!a)return{a,b,f,list:[]};
+        const re=new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g");
+        return{a,b,f,re,list:scope().filter(r=>{re.lastIndex=0;return re.test(String(r[f]||"").toUpperCase());})};
+      };
+      const pv=()=>{const c=calc(),el=g("frPv");
+        if(!c.a){el.innerHTML="اكتب اللي تدوّر عليه وهتشوف المعاينة هنا";return;}
+        if(!c.list.length){el.innerHTML="⚠️ مفيش حاجة فيها «<b dir=\"ltr\">"+esc(c.a)+"</b>» في النطاق ده";return;}
+        el.innerHTML="✅ هيتغيّر <b>"+c.list.length+"</b> بند من "+scope().length+"<br>"+c.list.slice(0,5).map(r=>"<span dir=\"ltr\" style=\"display:inline-block\">"+esc(r[c.f])+" ← <b>"+esc(String(r[c.f]).toUpperCase().replace(c.re,c.b))+"</b></span>").join("<br>");};
+      ["frF","frA","frB","frS"].forEach(i=>{g(i).addEventListener("input",pv);g(i).addEventListener("change",pv);});
+      g("frX").onclick=()=>ov.remove();
+      g("frUn").onclick=async()=>{await frUnDo();ov.remove();};
+      g("frGo").onclick=async()=>{
+        const c=calc();
+        if(!c.a){msg("اكتب اللي عايز تدوّر عليه","warn");return;}
+        if(!c.list.length){msg("مفيش حاجة فيها «"+c.a+"» في النطاق ده","warn");return;}
+        if(!confirm("هغيّر «"+c.a+"» لـ «"+c.b+"» في "+c.list.length+" بند.\nتكمّل؟"))return;
+        undo=c.list.map(r=>({id:r.id,f:c.f,v:r[c.f]}));
+        c.list.forEach(r=>{r[c.f]=String(r[c.f]).toUpperCase().replace(c.re,c.b);});
+        await done(c.list);ov.remove();msg("✅ اتغيّر في "+c.list.length+" — ممكن ترجع من زرار «تراجع»","ok");
+      };
+      g("frA").focus();
     };
-    $("frUn"+p).onclick=async()=>{if(!undo)return;const m=new Map(rows().map(r=>[r.id,r])),list=[];undo.forEach(u=>{const r=m.get(u.id);if(r){r[u.f]=u.v;list.push(r);}});undo=null;$("frUn"+p).hidden=true;await done(list);msg("↩ اتراجع","ok");};
+    window["__frOpen"+p]=openFr;
+    document.addEventListener("click",e=>{if(e.target&&e.target.id==="frOpen"+p)openFr();});
     $("rvGo"+p).onclick=async()=>{
       const part=$("rvP"+p).value,list=rows().filter(r=>S.has(r.id)).map(r=>({r,L:parseLoc(r.loc)})).filter(x=>x.L);
       if(!list.length){msg("المحدد مفيهوش أماكن بصيغة رف زي A1-01-01","warn");return;}
@@ -4425,13 +4497,13 @@ window.APP_V="9.44";
       if(!confirm("هعكس "+({sh:"الرف",ps:"المكان",sn:"الاستند"})[part]+" من "+mn+".."+mx+" لـ "+mx+".."+mn+" في "+list.length+" عنصر. تكمّل؟"))return;
       undo=list.map(x=>({id:x.r.id,f:"loc",v:x.r.loc}));
       list.forEach(x=>{const N=Object.assign({},x.L);N[part]=mn+mx-x.L[part];x.r.loc=N.z+N.sn+"-"+pad(N.sh)+"-"+pad(N.ps);try{eLocRegister(N)}catch(e){}});
-      await done(list.map(x=>x.r));$("frUn"+p).hidden=false;msg("✅ اتعكس ترقيم "+list.length,"ok");
+      await done(list.map(x=>x.r));msg("✅ اتعكس ترقيم "+list.length+" (ممكن ترجع من بحث واستبدال ← تراجع)","ok");
     };
   });
   /* قائمة منسدلة للرفوف */
   [["search","n"],["jsearch","j"]].forEach(([id,k])=>{
     const q=$(id);if(!q)return;
-    q.insertAdjacentHTML("afterend",'<select id="shSel_'+k+'" style="margin-top:6px"><option value="">📍 اختار رف يطلع اللي فيه...</option></select>');
+    q.insertAdjacentHTML("afterend",'<div class="row" style="gap:6px;margin-top:6px"><select id="shSel_'+k+'" style="flex:1;min-width:0"><option value="">📍 اختار رف يطلع اللي فيه...</option></select><button class="b-blue sm" id="frTop_'+k+'" type="button" style="flex:0 0 auto">🔁 بحث واستبدال</button></div>');$("frTop_"+k).onclick=()=>window["__frOpen"+(k==="n"?"N":"J")]();
     const sel=$("shSel_"+k);
     const fill=()=>{const cur=sel.value,set=new Set();(k==="n"?items:jrows).forEach(r=>{const L=String(r.loc||"").trim().toUpperCase();if(L)set.add(L);});
       sel.innerHTML='<option value="">📍 اختار رف يطلع اللي فيه... ('+set.size+' رف)</option>'+[...set].sort(natural).map(l=>'<option>'+esc(l)+'</option>').join("");sel.value=set.has(cur)?cur:"";};
@@ -4439,6 +4511,21 @@ window.APP_V="9.44";
     sel.onchange=()=>{q.value=sel.value;q.dispatchEvent(new Event("input",{bubbles:true}));};
     q.addEventListener("input",()=>{if(q.value!==sel.value)sel.value="";});
   });
+})();
+
+(function(){
+  const $=id=>document.getElementById(id);
+  $("jNewLoc").onclick=()=>{
+    const cur=$("jloc").value.trim(),L=parseLoc(cur);
+    let sug=cur;if(L){const q=Object.assign({},L);q.sh++;q.ps=1;sug=q.z+q.sn+"-"+pad(q.sh)+"-"+pad(q.ps);}
+    const v=prompt("اكتب اسم/مكان الرف الجديد (مثال: A3-05-01 أو مخزن الجملة - رف 3):",sug);if(v===null)return;
+    const n=toEn(v).trim().toUpperCase().slice(0,60);if(!n)return;
+    const P=parseLoc(n);
+    if(P&&gotoLoc(P)){}else{$("jloc").value=n;}
+    $("jloc").value=n;try{localStorage.setItem("toyota_jloc",n);}catch(e){}try{updateLocBar()}catch(e){}
+    msg("📍 رف جديد: "+n+" — ابدأ جرده","ok");try{$("jcode").focus()}catch(e){}
+  };
+  $("jNextSh").onclick=()=>{const L=parseLoc($("jloc").value);if(!L){msg("اكتب مكان بصيغة A1-01-01 الأول","warn");return;}const q=Object.assign({},L);q.sh++;q.ps=1;if(gotoLoc(q)){const n=q.z+q.sn+"-"+pad(q.sh)+"-"+pad(q.ps);$("jloc").value=n;try{localStorage.setItem("toyota_jloc",n);}catch(e){}try{updateLocBar()}catch(e){}msg("📍 "+n,"ok");}};
 })();
 </script>
 </body>
