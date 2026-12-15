@@ -622,7 +622,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
     <button class="b-blue sm" id="kFrOpen" type="button" style="margin-top:6px;width:100%">🔁 بحث واستبدال (غيّر جزء من المكان أو الرقم)</button>
     <div id="kFrBox" hidden style="border:2px solid #1d6fe0;border-radius:12px;padding:10px;margin:6px 0;background:#f4f8ff">
       <div style="background:#eef6ff;border-radius:8px;padding:8px;margin-bottom:6px;font-size:13px;line-height:1.6">💡 اكتب جزء من الكلام القديم واكتب اللي مكانه. مثال: دوّر على <b dir="ltr">-16-</b> ← غيّره لـ <b dir="ltr">-01-</b> يخلّي <span dir="ltr">A3-16-02</span> تبقى <span dir="ltr">A3-01-02</span>.</div>
-      <label>1️⃣ هتغيّر في إيه؟</label><select id="kFrF"><option value="loc">📍 المكان</option><option value="code">🔢 رقم القطعة</option><option value="box">📦 الكارتون</option><option value="inv">🧾 الفاتورة</option><option value="ent">الإدخال</option><option value="note">📝 الملاحظات</option></select>
+      <label>1️⃣ هتغيّر في إيه؟</label><select id="kFrF"><option value="loc">📍 المكان كله (A3-16-01)</option><option value="sn">🏢 الاستاند بس (الجزء الأول A3)</option><option value="sh">🗄 الرف بس (الجزء الأوسط 16)</option><option value="ps">📌 المكان بس (الجزء الأخير 01)</option><option value="code">🔢 رقم القطعة</option><option value="box">📦 الكارتون</option><option value="inv">🧾 الفاتورة</option><option value="ent">الإدخال</option><option value="note">📝 الملاحظات</option></select>
       <label>2️⃣ دوّر على (الجزء القديم)</label><input id="kFrA" dir="ltr" autocomplete="off" placeholder="مثال: -16-">
       <label>3️⃣ غيّره لـ (الجزء الجديد — فاضي = يتمسح)</label><input id="kFrB" dir="ltr" autocomplete="off" placeholder="مثال: -01-">
       <label>4️⃣ على أنهي سطور؟</label><select id="kFrS"><option value="sel">اللي علّمت عليهم</option><option value="view">اللي ظاهرين دلوقتي (حسب البحث/الرف/الجلسة)</option><option value="all">كل السطور</option></select>
@@ -913,6 +913,9 @@ function stepLoc(d){
 $("lbNext").onclick=()=>stepLoc(1);$("lbPrev").onclick=()=>stepLoc(-1);
 $("applyLoc").onclick=()=>{applyLoc();msg("تم تثبيت المكان: "+curLoc()+" - جاهز تمسح أو تكتب القطع","ok");$("code").focus();};
 /* مكان جاي من مسح ملصق رف: A1-01-01 */
+const SEGI={sn:0,sh:1,ps:2};
+const segGet=(r,f)=>{if(!(f in SEGI)){return String(r[f]==null?"":r[f]);}const p=String(r.loc||"").trim().split("-");return p.length===3?p[SEGI[f]]:"";};
+const segSet=(r,f,v)=>{if(!(f in SEGI)){r[f]=v;return;}const p=String(r.loc||"").trim().split("-");if(p.length===3){p[SEGI[f]]=v;r.loc=p.join("-");}};
 function parseLoc(raw){const m=/^([A-Z]+)(\d+)-(\d{1,3})-(\d{1,3})$/.exec(String(raw).trim().toUpperCase());return m?{z:m[1],sn:+m[2],sh:+m[3],ps:+m[4]}:null;}
 function gotoLoc(L){
   if(L.sn<1||L.sn>200||L.sh<1||L.sh>300||L.ps<1||L.ps>300)return false;
@@ -1262,7 +1265,7 @@ async function handleCode(raw){
   if(tab==="j"){
     const jc=partCode(raw);
     if(!jc){beep(200,.2,"square");const g=bestGuess(raw);if(g&&!$("jcode").value)$("jcode").value=g;msg("✏️ القراءة ["+String(raw).slice(0,40)+"] مش 10 أو 12 خانة - اتحطت في خانة الرقم، عدّل عليها","warn");return;}
-    if($("jcode").value.trim()&&!jEdit)return; /* لسه في قطعة مستنية العدد */
+    if($("jcode").value.trim()&&!jEdit){if(alnum($("jcode").value)!==alnum(jc)){beep(200,.2,"square");msg("⏸ القطعة "+$("jcode").value+" لسه مستنية العدد — اكتب العدد وضيفها الأول (الرقم "+jc+" ماتسجّلش)","warn");}return;} /* لسه في قطعة مستنية العدد */
     $("jcode").value=jc;scanBeep();try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}
     msg("اكتب العدد للقطعة: "+jc,"ok");$("jqty").focus();return;
   }
@@ -3729,11 +3732,23 @@ window.__okPart=c=>{const a=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"")
 window.__fixBox=b=>{b=String(b||"").trim().toUpperCase().replace(/\s+/g,"");return /^J&R./.test(b)?b:"";};
 window.__scan=function(opt){
   opt=opt||{};const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:#000;z-index:10000;display:flex;flex-direction:column";
-  ov.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:10px;color:#fff"><b style="flex:1" class="sT"></b><span class="sC"></span><button type="button" class="sTor" style="padding:8px 12px">🔦</button><button type="button" class="sX" style="padding:8px 14px;background:#dc2626;color:#fff;border:0;border-radius:8px">✖ قفل</button></div><div style="flex:1;position:relative;min-height:0"><video playsinline muted style="width:100%;height:100%;object-fit:cover"></video><div class="sR" style="display:none;width:100%;height:100%;min-height:60vh"></div><div style="position:absolute;inset:25% 10%;border:3px solid #22c55e88;border-radius:14px;pointer-events:none"></div></div><div class="sM" style="color:#fff;padding:10px;text-align:center;min-height:44px">وجّه الكاميرا على الباركود / QR</div>';
+  ov.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:10px;color:#fff"><b style="flex:1" class="sT"></b><span class="sC"></span><button type="button" class="sZm" style="padding:8px 12px">🔍 1x</button><button type="button" class="sSw" style="padding:8px 12px">🔄</button><button type="button" class="sTor" style="padding:8px 12px">🔦</button><button type="button" class="sX" style="padding:8px 14px;background:#dc2626;color:#fff;border:0;border-radius:8px">✖ قفل</button></div><div style="flex:1;position:relative;min-height:0"><video playsinline muted style="width:100%;height:100%;object-fit:cover"></video><div class="sR" style="display:none;width:100%;height:100%;min-height:60vh"></div><div style="position:absolute;inset:25% 10%;border:3px solid #22c55e88;border-radius:14px;pointer-events:none"></div></div><div class="sM" style="color:#fff;padding:10px;text-align:center;min-height:44px">وجّه الكاميرا على الباركود / QR</div>';
   document.documentElement.appendChild(ov);const q=s=>ov.querySelector(s),V=q("video");q(".sT").textContent=opt.title||"مسح";
   let stream=null,h5=null,stop=false,last="",lastT=0,n=0,det=null,tor=false;
   const msg=(t,c)=>{q(".sM").textContent=t;q(".sM").style.color=c||"#fff";};
   const beep=(f)=>{try{const A=new(window.AudioContext||window.webkitAudioContext)(),o=A.createOscillator();o.frequency.value=f||880;o.connect(A.destination);o.start();setTimeout(()=>{o.stop();A.close();},110);}catch(e){}try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}};
+  let zi=0,devs=[],di=0;
+  async function openS(devId){
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    const tries=devId?[{video:{deviceId:{exact:devId},width:{ideal:1920},height:{ideal:1080}}}]:[{video:{facingMode:{exact:"environment"},width:{ideal:1920},height:{ideal:1080}}},{video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}},{video:true}];
+    let st=null,le=null;for(const c of tries){if(st)break;try{st=await navigator.mediaDevices.getUserMedia(Object.assign({audio:false},c));}catch(e){le=e;if(e&&e.name==="NotAllowedError")break;}}
+    if(!st)throw le||new Error("camera");stream=st;V.srcObject=st;V.muted=true;await V.play().catch(()=>{});
+    try{const t=st.getVideoTracks()[0],cp=t.getCapabilities?t.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes("continuous"))await t.applyConstraints({advanced:[{focusMode:"continuous"}]});}catch(e){}
+    try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");const cur=st.getVideoTracks()[0].getSettings().deviceId;const k=devs.findIndex(d=>d.deviceId===cur);if(k>=0)di=k;}catch(e){}
+    zi=0;q(".sZm").textContent="🔍 1x";tor=false;
+  }
+  q(".sSw").onclick=async()=>{try{if(devs.length>1){di=(di+1)%devs.length;await openS(devs[di].deviceId);}else{const f=(stream.getVideoTracks()[0].getSettings().facingMode==="user")?"environment":"user";if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:f}},audio:false});V.srcObject=stream;await V.play().catch(()=>{});}}catch(e){msg("مفيش كاميرا تانية","#fbbf24");try{await openS();}catch(x){}}};
+  q(".sZm").onclick=async()=>{const t=stream&&stream.getVideoTracks()[0];if(!t)return;try{const cp=t.getCapabilities();if(!cp.zoom){msg("الزوم مش مدعوم","#fbbf24");return;}const steps=[1,2,3].map(x=>Math.min(cp.zoom.max,Math.max(cp.zoom.min,x)));zi=(zi+1)%steps.length;await t.applyConstraints({advanced:[{zoom:steps[zi]}]});q(".sZm").textContent="🔍 "+(zi+1)+"x";}catch(e){msg("الزوم مش مدعوم","#fbbf24");}};
   async function close(){stop=true;try{if(h5){await h5.stop();h5.clear();}}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());ov.remove();opt.onClose&&opt.onClose(n);}
   q(".sX").onclick=close;
   q(".sTor").onclick=async()=>{const t=stream&&stream.getVideoTracks()[0];if(!t)return;tor=!tor;try{await t.applyConstraints({advanced:[{torch:tor}]});}catch(e){tor=false;msg("الفلاش مش مدعوم","#fbbf24");}};
@@ -3746,8 +3761,11 @@ window.__scan=function(opt){
     if("BarcodeDetector" in window){
       let fm=["qr_code","code_128","code_39","ean_13","ean_8","upc_a","itf","data_matrix"];try{const s=await BarcodeDetector.getSupportedFormats();fm=fm.filter(f=>s.includes(f));}catch(e){}
       det=new BarcodeDetector({formats:fm});
-      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});V.srcObject=stream;await V.play();
-      const loop=async()=>{if(stop)return;try{if(V.videoWidth){const c=await det.detect(V);if(c.length)await got(c[0].rawValue);}}catch(e){}setTimeout(loop,120);};loop();
+      await openS();
+      let pend=null;
+      const loop=async()=>{if(stop)return;try{if(V.videoWidth){const c=await det.detect(V);if(c.length){const raw=String(c[0].rawValue||"").trim(),t=Date.now();
+        /* قراءتين متطابقتين قبل القبول (زي الترتيب والجرد) عشان مانقبلش قراءة غلط */
+        if(pend&&pend.c===raw&&t-pend.t<1600){pend=null;await got(raw);}else pend={c:raw,t};}}}catch(e){}setTimeout(loop,110);};loop();
     }else{
       V.style.display="none";const R=q(".sR");R.style.display="block";R.id="scanR"+Date.now();h5=new Html5Qrcode(R.id,{verbose:false});
       await h5.start({facingMode:"environment"},{fps:12,qrbox:(w,h)=>({width:Math.max(80,Math.floor(w*.8)),height:Math.max(80,Math.floor(Math.min(h,w*.7)*.8))})},t=>got(t),()=>{});
@@ -3970,7 +3988,19 @@ window.__xs=(function(){
   $("kXl").onclick=async()=>{await __x.H.load();const sv0=$("kSes").value||"cur",scopeN=sv0==="all"?0:(sv0==="cur"?curS():+sv0),a=ALL.filter(r=>!scopeN||snOf(r)===scopeN).sort((x,y)=>x.created-y.created);if(!a.length)return;
     const rows=a.map(r=>["دمج "+snOf(r),r.inv,r.ent,r.code,r.name,r.qty,r.box,r.loc||"",r.reason,r.note,(r.photos||[]).length,r.st||"",r.stAt?new Date(r.stAt).toISOString().slice(0,10):"",r.stAt?dAgo(r):""].concat(C.vals(r.x),[fmt(r.ts),r.id]));
     const sm=new Map();a.forEach(r=>{const s=sm.get(r.code)||{n:0,q:0};s.n++;s.q+=r.qty||0;sm.set(r.code,s);});
-    __x.H.dl(scopeN?"دمج_"+scopeN+".xlsx":"الدمج.xlsx",new Blob([__x.H.wbBytes([{name:"الدمج",head:HD.concat(C.get(),["آخر تعديل","المعرّف (متمسحوش)"]),rows},{name:"ملخص القطع",head:["رقم القطعة","عدد الأسطر","إجمالي الكمية"],rows:[...sm].map(([c,s])=>[c,s.n,s.q])}],"xlsx")],{type:"application/octet-stream"}));};
+    const fname=scopeN?"دمج_"+scopeN+".xlsx":"الدمج.xlsx",head=HD.concat(C.get(),["آخر تعديل","المعرّف (متمسحوش)"]);
+    const plain=()=>__x.H.dl(fname,new Blob([__x.H.wbBytes([{name:"الدمج",head,rows},{name:"ملخص القطع",head:["رقم القطعة","عدد الأسطر","إجمالي الكمية"],rows:[...sm].map(([c,s])=>[c,s.n,s.q])}],"xlsx")],{type:"application/octet-stream"}));
+    if(!a.some(r=>(r.photos||[]).some(Boolean))||typeof ExcelJS==="undefined"||!ExcelJS.Workbook){plain();return;}
+    try{flash("⏳ بيجهّز الملف بالصور...");
+      const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("الدمج",{views:[{rightToLeft:true}]}),NP=3;
+      ws.columns=head.map(t=>({header:t,width:/الاسم|ملاحظات|سبب/.test(t)?24:16})).concat([1,2,3].map(i=>({header:"صورة "+i,width:16})));
+      ws.getRow(1).font={bold:true};ws.getRow(1).alignment={horizontal:"center"};
+      for(let i=0;i<a.length;i++){const r=a[i],row=ws.addRow(rows[i]);row.alignment={vertical:"middle",wrapText:true,horizontal:"center"};
+        const ph=(r.photos||[]).filter(Boolean);if(ph.length)row.height=84;
+        for(let k=0;k<ph.length&&k<NP;k++){try{const t=await thumb(ph[k],320),kk=Math.min(104/t.w,104/t.h),id=wb.addImage({base64:t.url,extension:"jpeg"});ws.addImage(id,{tl:{col:head.length+k+.05,row:row.number-1+.05},ext:{width:Math.round(t.w*kk),height:Math.round(t.h*kk)},editAs:"oneCell"});}catch(e){}}}
+      const w2=wb.addWorksheet("ملخص القطع",{views:[{rightToLeft:true}]});w2.addRow(["رقم القطعة","عدد الأسطر","إجمالي الكمية"]).font={bold:true};[...sm].forEach(([c,s])=>w2.addRow([c,s.n,s.q]));w2.columns=[{width:20},{width:14},{width:16}];
+      __x.H.dl(fname,new Blob([await wb.xlsx.writeBuffer()],{type:"application/octet-stream"}));flash("✔ الملف جاهز بالصور");
+    }catch(er){plain();}};
   const thumb=async(b,m)=>{const im=await createImageBitmap(b),s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext("2d").drawImage(im,0,0,c.width,c.height);return{url:c.toDataURL("image/jpeg",.8),w:c.width,h:c.height};};
   $("kClaim").onclick=async()=>{const a=LASTA.slice().sort((x,y)=>x.created-y.created);if(!a.length){alert("مفيش أسطر معروضة. استخدم البحث/الفلتر لاختيار اللي عايز تطالب بيه");return;}
     $("kSave").textContent="⏳ بيجهّز الملف...";
@@ -4074,23 +4104,23 @@ window.__xs=(function(){
     for(const r of l)await del(r.id);const ids=new Set(l.map(r=>r.id));ALL=ALL.filter(r=>!ids.has(r.id));SELK.clear();draw();flash("🗑 اتحذف "+l.length);};
   let frUndoK=null;
   const frPv=()=>{const f=$("kFrF").value,a0=toEnK($("kFrA").value).trim(),b0=toEnK($("kFrB").value).trim(),el=$("kFrPv");if(!a0){el.textContent="اكتب اللي تدوّر عليه وهتشوف المعاينة هنا";return;}
-    const up=f==="code"||f==="box"||f==="loc",a=up?a0.toUpperCase():a0,b=up?b0.toUpperCase():b0,re=new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),sc=frScope(),l=sc.filter(r=>{re.lastIndex=0;return re.test(String(r[f]||""));});
-    el.innerHTML=l.length?"✅ هيتغيّر <b>"+l.length+"</b> سطر من "+sc.length+"<br>"+l.slice(0,5).map(r=>'<span dir="ltr">'+esc(r[f])+" ← <b>"+esc(String(r[f]).replace(re,()=>b))+"</b></span>").join("<br>"):"⚠️ مفيش حاجة فيها «"+esc(a)+"» في النطاق ده";};
+    const up=f==="code"||f==="box"||f==="loc"||f in SEGI,a=up?a0.toUpperCase():a0,b=up?b0.toUpperCase():b0,re=new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),sc=frScope(),l=sc.filter(r=>{re.lastIndex=0;return re.test(segGet(r,f));});
+    el.innerHTML=l.length?"✅ هيتغيّر <b>"+l.length+"</b> سطر من "+sc.length+"<br>"+l.slice(0,5).map(r=>{const t=Object.assign({},r);segSet(t,f,segGet(r,f).replace(re,()=>b));return '<span dir="ltr">'+esc(f in SEGI?r.loc:r[f])+" ← <b>"+esc(f in SEGI?t.loc:t[f])+"</b></span>";}).join("<br>"):"⚠️ مفيش حاجة فيها «"+esc(a)+"» في النطاق ده";};
   ["kFrF","kFrA","kFrB","kFrS"].forEach(i=>{$(i).addEventListener("input",frPv);$(i).addEventListener("change",frPv);});
   $("kFrOpen").onclick=()=>{const b=$("kFrBox");b.hidden=!b.hidden;if(!b.hidden){if(!SELK.size)$("kFrS").value="view";frPv();b.scrollIntoView({block:"nearest"});}};
   $("kFrX").onclick=()=>{$("kFrBox").hidden=true;};
   const frScope=()=>{const v=$("kFrS").value;return v==="all"?ALL.slice():v==="view"?LASTA.slice():selRows();};
   $("kFrGo").onclick=async()=>{
     const f=$("kFrF").value,a0=toEnK($("kFrA").value).trim(),b0=toEnK($("kFrB").value).trim();if(!a0){alert("اكتب اللي عايز تدوّر عليه");return;}
-    const up=f==="code"||f==="box"||f==="loc",a=up?a0.toUpperCase():a0,b=up?b0.toUpperCase():b0,re=new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
-    const list=frScope().filter(r=>{re.lastIndex=0;return re.test(String(r[f]||""));});
+    const up=f==="code"||f==="box"||f==="loc"||f in SEGI,a=up?a0.toUpperCase():a0,b=up?b0.toUpperCase():b0,re=new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
+    const list=frScope().filter(r=>{re.lastIndex=0;return re.test(segGet(r,f));});
     if(!list.length){alert("مفيش حاجة فيها «"+a+"» في النطاق ده");return;}
-    const nv=r=>String(r[f]||"").replace(re,()=>b),ex=list[0];
+    const nv=r=>segGet(r,f).replace(re,()=>b),ex=list[0],SG=f in SEGI,ff=SG?"loc":f,nvf=r=>{if(!SG)return nv(r);const t=Object.assign({},r);segSet(t,f,nv(r));return t.loc;};
     if(f==="box"){const bad=list.find(r=>{const x=nv(r);return x&&!__fixBox(x);});if(bad){alert("الناتج «"+nv(bad)+"» مش رقم كارتون صحيح (لازم يبدأ بـ J&R)");return;}}
     if(f==="code"){const bad=list.find(r=>!__okPart(nv(r)));if(bad){alert("الناتج «"+nv(bad)+"» مش رقم قطعة 10 أو 12 خانة");return;}}
-    if(!confirm("هستبدل «"+a+"» بـ «"+b+"» في "+list.length+" سطر\nمثال: "+(ex[f]||"")+"  ←  "+nv(ex)+"\nتكمّل؟"))return;
-    frUndoK=list.map(r=>({id:r.id,f,v:r[f]}));
-    list.forEach(r=>{let x=nv(r);if(f==="code")x=dash(x);if(f==="box")x=__fixBox(x)||x;r[f]=x;});
+    if(!confirm("هستبدل «"+a+"» بـ «"+b+"» في "+list.length+" سطر\nمثال: "+(ex[ff]||"")+"  ←  "+nvf(ex)+"\nتكمّل؟"))return;
+    frUndoK=list.map(r=>({id:r.id,f:ff,v:r[ff]}));
+    list.forEach(r=>{let x=nv(r);if(f==="code")x=dash(x);if(f==="box")x=__fixBox(x)||x;segSet(r,f,x);});
     await saveMany(list);$("kFrUn").hidden=false;flash("✔ اتبدّل في "+list.length);};
   $("kFrUn").onclick=async()=>{if(!frUndoK)return;const m=new Map(ALL.map(r=>[r.id,r])),l=[];frUndoK.forEach(u=>{const r=m.get(u.id);if(r){r[u.f]=u.v;l.push(r);}});frUndoK=null;$("kFrUn").hidden=true;await saveMany(l);flash("↩ اتراجع");};
   $("kRvGo").onclick=async()=>{const part=$("kRvP").value,l=selRows().map(r=>({r,L:parseL(r.loc)})).filter(x=>x.L);
@@ -4120,7 +4150,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.47";
+window.APP_V="9.48";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
@@ -4453,7 +4483,7 @@ window.APP_V="9.47";
       ov.innerHTML='<div dir="rtl" style="background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px;box-sizing:border-box">'
       +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">🔁 بحث واستبدال</b><button id="frX" type="button" class="b-white sm">✖ إغلاق</button></div>'
       +'<div style="background:#eef6ff;border-radius:8px;padding:8px;margin:8px 0;font-size:13px;line-height:1.6">💡 <b>إزاي؟</b> اكتب جزء من الكلام اللي عايز تغيّره، واكتب اللي عايزه مكانه. مثال: دوّر على <b dir="ltr">-16-</b> ← غيّره لـ <b dir="ltr">-01-</b> يخلّي <span dir="ltr">A3-16-02</span> تبقى <span dir="ltr">A3-01-02</span>.</div>'
-      +'<label>1️⃣ هتغيّر في إيه؟</label><select id="frF"><option value="loc">📍 المكان (الرف)</option><option value="code">🔢 رقم القطعة</option></select>'
+      +'<label>1️⃣ هتغيّر في إيه؟</label><select id="frF"><option value="loc">📍 المكان كله (A3-16-01)</option><option value="sn">🏢 الاستاند بس (الجزء الأول A3)</option><option value="sh">🗄 الرف بس (الجزء الأوسط 16)</option><option value="ps">📌 المكان بس (الجزء الأخير 01)</option><option value="code">🔢 رقم القطعة</option></select>'
       +'<label>2️⃣ دوّر على (الجزء القديم)</label><input id="frA" dir="ltr" autocomplete="off" placeholder="مثال: -16-">'
       +'<label>3️⃣ غيّره لـ (الجزء الجديد — سيبه فاضي لو عايز تمسحه)</label><input id="frB" dir="ltr" autocomplete="off" placeholder="مثال: -01-">'
       +'<label>4️⃣ على أنهي بنود؟</label><select id="frS"><option value="sel">اللي علّمت عليهم ('+nSel+')</option><option value="view">اللي ظاهرين دلوقتي (حسب البحث/الرف)</option><option value="all">كل البنود</option></select>'
@@ -4467,12 +4497,12 @@ window.APP_V="9.47";
         const f=g("frF").value,a=toEn(g("frA").value).trim().toUpperCase(),b=toEn(g("frB").value).trim().toUpperCase();
         if(!a)return{a,b,f,list:[]};
         const re=new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g");
-        return{a,b,f,re,list:scope().filter(r=>{re.lastIndex=0;return re.test(String(r[f]||"").toUpperCase());})};
+        return{a,b,f,re,list:scope().filter(r=>{re.lastIndex=0;return re.test(segGet(r,f).toUpperCase());})};
       };
       const pv=()=>{const c=calc(),el=g("frPv");
         if(!c.a){el.innerHTML="اكتب اللي تدوّر عليه وهتشوف المعاينة هنا";return;}
         if(!c.list.length){el.innerHTML="⚠️ مفيش حاجة فيها «<b dir=\"ltr\">"+esc(c.a)+"</b>» في النطاق ده";return;}
-        el.innerHTML="✅ هيتغيّر <b>"+c.list.length+"</b> بند من "+scope().length+"<br>"+c.list.slice(0,5).map(r=>"<span dir=\"ltr\" style=\"display:inline-block\">"+esc(r[c.f])+" ← <b>"+esc(String(r[c.f]).toUpperCase().replace(c.re,c.b))+"</b></span>").join("<br>");};
+        el.innerHTML="✅ هيتغيّر <b>"+c.list.length+"</b> بند من "+scope().length+"<br>"+c.list.slice(0,5).map(r=>"<span dir=\"ltr\" style=\"display:inline-block\">"+esc(r.loc&&c.f in SEGI?r.loc:segGet(r,c.f))+" ← <b>"+esc(c.f in SEGI?(()=>{const t=Object.assign({},r);segSet(t,c.f,segGet(r,c.f).toUpperCase().replace(c.re,c.b));return t.loc;})():segGet(r,c.f).toUpperCase().replace(c.re,c.b))+"</b></span>").join("<br>");};
       ["frF","frA","frB","frS"].forEach(i=>{g(i).addEventListener("input",pv);g(i).addEventListener("change",pv);});
       g("frX").onclick=()=>ov.remove();
       g("frUn").onclick=async()=>{await frUnDo();ov.remove();};
@@ -4481,8 +4511,8 @@ window.APP_V="9.47";
         if(!c.a){msg("اكتب اللي عايز تدوّر عليه","warn");return;}
         if(!c.list.length){msg("مفيش حاجة فيها «"+c.a+"» في النطاق ده","warn");return;}
         if(!confirm("هغيّر «"+c.a+"» لـ «"+c.b+"» في "+c.list.length+" بند.\nتكمّل؟"))return;
-        undo=c.list.map(r=>({id:r.id,f:c.f,v:r[c.f]}));
-        c.list.forEach(r=>{r[c.f]=String(r[c.f]).toUpperCase().replace(c.re,c.b);});
+        undo=c.list.map(r=>({id:r.id,f:c.f in SEGI?"loc":c.f,v:r[c.f in SEGI?"loc":c.f]}));
+        c.list.forEach(r=>{segSet(r,c.f,segGet(r,c.f).toUpperCase().replace(c.re,c.b));});
         await done(c.list);ov.remove();msg("✅ اتغيّر في "+c.list.length+" — ممكن ترجع من زرار «تراجع»","ok");
       };
       g("frA").focus();
