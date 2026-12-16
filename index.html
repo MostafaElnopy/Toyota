@@ -673,7 +673,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <div class="card" id="hrRes" hidden><b>📊 النتيجة</b>
     <input id="hrQ" placeholder="🔍 بحث بالاسم أو رقم الهوية" style="margin-top:6px">
     <div id="hrSum" style="overflow:auto;max-height:50vh;margin-top:6px"></div>
-    <div class="row" style="gap:6px;margin-top:8px"><button class="b-green sm" id="hrXl" type="button">⬇ تصدير Excel كامل</button><button class="b-white sm" id="hrXlE" type="button" hidden>⬇ تقرير الموظف المحدد</button></div>
+    <div class="row" style="gap:6px;margin-top:8px"><button class="b-green sm" id="hrXl" type="button">⬇ Excel: ورقة لكل موظف</button><button class="b-white sm" id="hrXlA" type="button">⬇ Excel: جدول واحد</button><button class="b-white sm" id="hrXlE" type="button" hidden>⬇ تقرير الموظف المحدد</button></div>
     <div id="hrDet" style="overflow:auto;max-height:50vh;margin-top:8px"></div>
   </div>
   </div>
@@ -4187,7 +4187,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.51";
+window.APP_V="9.52";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
@@ -5194,7 +5194,18 @@ return api;
   const sheetRows=(rows,cols)=>({head:cols,rows:rows.map(r=>cols.map(c=>r[c]))});
   const ALLC=["رقم الهوية","الاسم","رقم الموظف","الفرع","التاريخ","اليوم","فرع الدخول 1","In1","مجدول دخول 1","فرع الخروج 1","Out1","مجدول خروج 1","تأخير 1","خروج مبكر 1","فرع الدخول 2","In2","مجدول دخول 2","فرع الخروج 2","Out2","مجدول خروج 2","تأخير 2","خروج مبكر 2","OT (ساعة:دقيقة)","OT (دقيقة)","إجمالي التأخير (دقيقة)"];
   const SUMC=["رقم الهوية","اسم الموظف","رقم الموظف","عدد الفروع","الفروع التي داوم فيها","أيام الحضور","أيام الغياب","عدد جمع الحضور","إجمالي التأخير (دقيقة)","متوسط التأخير اليومي","إجمالي OT (دقيقة، بدون الجمعة)","الصافي (اضافى − تأخير)"];
-  $("hrXl").onclick=async()=>{if(!RES)return;await __x.H.load();const a=sheetRows(RES.summary,SUMC),b=sheetRows(RES.rows,ALLC);
+  $("hrXl").onclick=async()=>{if(!RES)return;await __x.H.load();
+    const wb=XLSX.utils.book_new(),used=new Set(),S=RES.summary,sa=sheetRows(S,SUMC);
+    const nm=n=>{let b=String(n||"موظف").replace(/[\\\/?*\[\]:]/g,"").trim().slice(0,31)||"موظف",k=b,i=1;while(used.has(k.toLowerCase())){const suf="_"+(++i);k=b.slice(0,31-suf.length)+suf;}used.add(k.toLowerCase());return k;};
+    const w0=XLSX.utils.aoa_to_sheet([sa.head].concat(sa.rows));w0["!cols"]=sa.head.map(h=>({wch:Math.max(10,String(h).length+2)}));XLSX.utils.book_append_sheet(wb,w0,nm("ملخص الموظفين"));
+    const EC=["التاريخ","اليوم","رقم الموظف","الفرع","In1","مجدول دخول 1","Out1","مجدول خروج 1","تأخير 1","خروج مبكر 1","In2","مجدول دخول 2","Out2","مجدول خروج 2","تأخير 2","خروج مبكر 2","OT (ساعة:دقيقة)","إجمالي التأخير (دقيقة)"];
+    const by=new Map();RES.rows.forEach(r=>{const k=HR.normId(r["رقم الهوية"])||("n|"+r["الاسم"]);(by.get(k)||by.set(k,[]).get(k)).push(r);});
+    S.forEach(sm=>{const k=HR.normId(sm["رقم الهوية"])||("n|"+sm["اسم الموظف"]),rows=(by.get(k)||[]).slice().sort((x,y)=>x["التاريخ"]<y["التاريخ"]?-1:1);
+      const info=[["رقم الهوية",sm["رقم الهوية"],"الاسم",sm["اسم الموظف"],"الفروع",sm["الفروع التي داوم فيها"]],["أيام الحضور",sm["أيام الحضور"],"أيام الغياب",sm["أيام الغياب"],"جمع الحضور",sm["عدد جمع الحضور"]],["إجمالي التأخير (دقيقة)",sm["إجمالي التأخير (دقيقة)"],"إجمالي OT (دقيقة)",sm["إجمالي OT (دقيقة، بدون الجمعة)"],"الصافي",sm["الصافي (اضافى − تأخير)"]],[]];
+      const ws=XLSX.utils.aoa_to_sheet(info.concat([EC],rows.map(r=>EC.map(c=>r[c]))));ws["!cols"]=EC.map(c=>({wch:Math.max(11,String(c).length+2)}));ws["!views"]=[{rightToLeft:true}];
+      XLSX.utils.book_append_sheet(wb,ws,nm(sm["اسم الموظف"]||sm["رقم الهوية"]));});
+    __x.H.dl("حضور_موظفين_"+new Date().toISOString().slice(0,10)+".xlsx",new Blob([new Uint8Array(XLSX.write(wb,{bookType:"xlsx",type:"array"}))],{type:"application/octet-stream"}));};
+  $("hrXlA").onclick=async()=>{if(!RES)return;await __x.H.load();const a=sheetRows(RES.summary,SUMC),b=sheetRows(RES.rows,ALLC);
     __x.H.dl("حضور_"+new Date().toISOString().slice(0,10)+".xlsx",new Blob([__x.H.wbBytes([{name:"ملخص الموظفين",head:a.head,rows:a.rows},{name:"تفاصيل يومية",head:b.head,rows:b.rows}],"xlsx")],{type:"application/octet-stream"}));};
   $("hrXlE").onclick=async()=>{if(!SEL)return;await __x.H.load();const rows=RES.rows.filter(r=>String(r["رقم الهوية"])===SEL.id&&r["الاسم"]===SEL.n),b=sheetRows(rows,ALLC);
     __x.H.dl("حضور_"+SEL.n.replace(/[\\\/:*?"<>|]/g,"-")+".xlsx",new Blob([__x.H.wbBytes([{name:"تفاصيل",head:b.head,rows:b.rows}],"xlsx")],{type:"application/octet-stream"}));};
