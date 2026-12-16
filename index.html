@@ -660,15 +660,34 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <div id="mvH" hidden>
   <div class="card"><b>👥 الحضور والانصراف من ملفات البصمة</b>
     <div class="hint">بيشتغل من غير نت، وكل الملفات بتتقرا على جهازك بس ومش بتتبعت لأي مكان. نفس منطق برنامج الموظفين (ورديتين، بصمة بعد منتصف الليل، الجمعة OT، فروع متعددة).</div>
-    <label>1️⃣ ملف إعداد الفروع (إكسل: كود الفرع، اسم الفرع، الدخول، الخروج، الدخول 2، الخروج 2، سماح دخول، سماح خروج)</label>
-    <input type="file" id="hrBr" accept=".xlsx,.xls,.csv">
+    <b>1️⃣ الفروع ومواعيدها</b>
     <div class="hint" id="hrBrSt"></div>
-    <button class="b-white sm" id="hrTpl" type="button">⬇ نموذج ملف الفروع</button>
+    <div id="hrBrList"></div>
+    <div class="row" style="gap:6px;margin-top:6px"><button class="b-green sm" id="hrBrAdd" type="button">➕ فرع جديد</button><button class="b-white sm" id="hrBrAuto" type="button">🪄 أنشئ الفروع من ملفات البصمة</button></div>
+    <details style="margin-top:6px"><summary style="cursor:pointer">📂 استيراد/تصدير الفروع من إكسل</summary>
+      <input type="file" id="hrBr" accept=".xlsx,.xls,.csv" style="margin-top:6px"><div class="hint">الأعمدة: كود الفرع، اسم الفرع، الدخول، الخروج، الدخول 2، الخروج 2، سماح دخول، سماح خروج، أسماء مشابهة.</div>
+      <button class="b-white sm" id="hrTpl" type="button">⬇ نموذج / تصدير الفروع الحالية</button></details>
     <label style="margin-top:8px">2️⃣ ملفات البصمة (اختار ملف أو أكتر)</label>
-    <input type="file" id="hrFp" accept=".xlsx,.xls,.csv" multiple>
+    <input type="file" id="hrFp" multiple>
+    <div class="hint">لو التليفون مارضيش يختار أكتر من ملف مرة واحدة، اختار ملف ملف — كل مرة بتتضاف للقايمة.</div>
+    <div id="hrFl" class="hint" style="font-weight:bold"></div>
+    <button class="b-white sm" id="hrFc" type="button" hidden>🗑 امسح القايمة</button>
     <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="hrFull" checked style="width:auto;margin:0"> شهر كامل (الأيام اللي مفيهاش بصمة تتحسب غياب)</label>
     <button class="b-green" id="hrGo" type="button" style="width:100%;margin-top:8px">⚙ احسب الحضور</button>
     <div class="hint" id="hrMsg"></div>
+  </div>
+  <div class="card"><b>🗄️ قاعدة بيانات الحضور (كل الشهور)</b>
+    <div class="hint">بعد ما تحسب شهر، احفظه هنا. بعدها تقدر تختار موظف أو الكل، وشهر أو أكتر (أو كل الشهور) وتطلّع حضورهم مجمّع.</div>
+    <button class="b-green sm" id="hrSave" type="button" disabled>💾 احفظ النتيجة الحالية في القاعدة</button>
+    <div class="hint" id="hrDbSt"></div>
+    <label>الموظف</label><input id="hrQEmp" list="hrEmpDl" placeholder="سيبه فاضي = كل الموظفين، أو اكتب اسم/رقم هوية" autocomplete="off"><datalist id="hrEmpDl"></datalist>
+    <label>الشهور <label style="display:inline;font-weight:normal"><input type="checkbox" id="hrAllM" style="width:auto;margin:0 4px" checked>كل الشهور</label></label><div id="hrMonths" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    <div class="row" style="gap:6px;margin-top:8px"><button class="b-blue sm" id="hrQGo" type="button">📊 اعرض من القاعدة</button><button class="b-white sm" id="hrDelM" type="button">🗑 امسح الشهور المحددة</button></div>
+  </div>
+  <div class="card"><b>👤 بيانات الموظفين</b>
+    <div class="hint">رقم الهوية، الاسم، الفرع، الوظيفة، الراتب، الجوال. بتتحفظ على الجهاز.</div>
+    <div class="row" style="gap:6px"><button class="b-white sm" id="hrEmpFromRes" type="button">➕ أضف موظفين من النتيجة/القاعدة</button><button class="b-white sm" id="hrEmpNew" type="button">➕ موظف جديد</button><button class="b-white sm" id="hrEmpXl" type="button">⬇ Excel</button></div>
+    <input id="hrEmpQ" placeholder="🔍 بحث" style="margin-top:6px"><div id="hrEmpList" style="max-height:40vh;overflow:auto;margin-top:6px"></div>
   </div>
   <div class="card" id="hrRes" hidden><b>📊 النتيجة</b>
     <input id="hrQ" placeholder="🔍 بحث بالاسم أو رقم الهوية" style="margin-top:6px">
@@ -4187,7 +4206,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.52";
+window.APP_V="9.54";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
@@ -5136,6 +5155,7 @@ function parseShiftCell(raw){
 }
 function importBranches(rows){
   if(!rows||!rows.length)return {};
+  for(var hi=0;hi<Math.min(rows.length,15);hi++){if(rows[hi].some(function(c){return /كود|code/i.test(String(c));})&&rows[hi].some(function(c){return /دخول|in/i.test(String(c));})){rows=rows.slice(hi);break;}}
   var cols=rows[0].map(function(c){return String(c==null?"":c).trim();}),branches={};
   function ex(){for(var i=0;i<arguments.length;i++)if(cols.indexOf(arguments[i])>=0)return arguments[i];return null;}
   function pa(keys,excl){excl=excl||[];for(var k=0;k<keys.length;k++)for(var i=0;i<cols.length;i++){if(cols[i].indexOf(keys[k])>=0&&!excl.some(function(e){return cols[i].indexOf(e)>=0;}))return cols[i];}return null;}
@@ -5158,7 +5178,7 @@ function importBranches(rows){
   }
   return branches;
 }
-var api={CFG:CFG,smartDate:smartDate,parseCell:parseCell,loadFpSheets:loadFpSheets,buildReport:buildReport,processDay:processDay,importBranches:importBranches,parseShiftCell:parseShiftCell,resolveBranchCode:resolveBranchCode,normId:normId,dkey:dkey,fmtT:fmtT,P:P,DAYS_AR:DAYS_AR,PRAYER_AR2EN:PRAYER_AR2EN};
+var api={buildSummary:buildSummary,CFG:CFG,smartDate:smartDate,parseCell:parseCell,loadFpSheets:loadFpSheets,buildReport:buildReport,processDay:processDay,importBranches:importBranches,parseShiftCell:parseShiftCell,resolveBranchCode:resolveBranchCode,normId:normId,dkey:dkey,fmtT:fmtT,P:P,DAYS_AR:DAYS_AR,PRAYER_AR2EN:PRAYER_AR2EN};
 return api;
 })();
 
@@ -5167,20 +5187,55 @@ return api;
   const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   let BR=null,RES=null;
   try{BR=JSON.parse(localStorage.getItem("toyota_hr_br")||"null");}catch(e){}
-  const brSt=()=>{$("hrBrSt").textContent=BR&&Object.keys(BR).length?"✅ "+Object.keys(BR).length+" فرع محفوظ على الجهاز: "+Object.keys(BR).slice(0,8).map(k=>k+"="+BR[k].name).join("، ")+(Object.keys(BR).length>8?" ...":""):"⚠️ لسه ما اترفعش ملف الفروع";};brSt();
+  const brSt_old=()=>{$("hrBrSt").textContent=BR&&Object.keys(BR).length?"✅ "+Object.keys(BR).length+" فرع محفوظ على الجهاز: "+Object.keys(BR).slice(0,8).map(k=>k+"="+BR[k].name).join("، ")+(Object.keys(BR).length>8?" ...":""):"⚠️ لسه ما اترفعش ملف الفروع";};
   async function sheetsOf(file){await __x.H.load();const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:false});
     return wb.SheetNames.map(n=>({name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:""})}));}
-  $("hrBr").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const sh=await sheetsOf(f),b=HR.importBranches(sh[0].rows);if(!Object.keys(b).length){alert("مش لاقي فروع في الملف. لازم عمود «كود الفرع»");return;}BR=b;localStorage.setItem("toyota_hr_br",JSON.stringify(b));brSt();}catch(er){alert("تعذّر قراءة الملف: "+er.message);}e.target.value="";};
-  $("hrTpl").onclick=async()=>{await __x.H.load();__x.H.dl("نموذج_الفروع.xlsx",new Blob([__x.H.wbBytes([{name:"الفروع",head:["كود الفرع","اسم الفرع","الدخول","الخروج","الدخول 2","الخروج 2","سماح دخول","سماح خروج","أسماء مشابهة"],rows:[["1","الرئيسي","08:00","12:00","16:00","22:00",3,3,""],["2","فرع تاني","08:00","17:00","","",3,3,""]]}],"xlsx")],{type:"application/octet-stream"}));};
+  const saveBR=()=>{localStorage.setItem("toyota_hr_br",JSON.stringify(BR||{}));};
+  const mm2t=m=>m==null?"":String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  const t2mm=v=>{v=String(v||"").trim();if(!v)return null;const r=HR.parseShiftCell(v);return r[0];};
+  function brDraw(){BR=BR||{};const ks=Object.keys(BR);$("hrBrList").innerHTML=ks.map(k=>{const b=BR[k];return '<div style="border:1px solid #ddd;border-radius:10px;padding:6px;margin-top:6px"><div style="display:flex;gap:6px;align-items:center"><b style="flex:1">'+esc(k)+' — '+esc(b.name)+'</b><button class="b-white sm" data-be="'+esc(k)+'" type="button">✏️ تعديل</button><button class="b-white sm" data-bd="'+esc(k)+'" type="button">🗑</button></div><div class="hint" style="margin:2px 0">'+(b.shift1_in!=null?mm2t(b.shift1_in)+" → "+mm2t(b.shift1_out):"—")+(b.shift2_in!=null?" | "+mm2t(b.shift2_in)+" → "+mm2t(b.shift2_out):"")+' · سماح '+b.tol_in+"/"+b.tol_out+'</div></div>';}).join("");
+    $("hrBrSt").textContent=ks.length?"✅ "+ks.length+" فرع محفوظ على الجهاز":"⚠️ مفيش فروع. اضغط «فرع جديد» أو «أنشئ الفروع من ملفات البصمة»";}
+  function brEdit(code){const b=code&&BR[code]?BR[code]:{name:"",aliases:[],city:"",country:"Saudi Arabia",shift1_in:480,shift1_out:1020,shift2_in:null,shift2_out:null,tol_in:3,tol_out:3};
+    const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center";
+    const f=(id,l,v,ph)=>'<label>'+l+'</label><input id="'+id+'" dir="ltr" value="'+esc(v)+'" placeholder="'+(ph||"")+'" autocomplete="off">';
+    ov.innerHTML='<div dir="rtl" style="background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px;box-sizing:border-box"><b style="font-size:17px">'+(code?"✏️ تعديل فرع":"➕ فرع جديد")+'</b>'
+      +f("beC","كود الفرع (الرقم اللي في ملف البصمة)",code||"","مثال: 1")+f("beN","اسم الفرع (لازم يطابق اسم الشيت/الملف لو مفيش عمود فرع)",b.name,"")
+      +f("beA","أسماء مشابهة (مفصولة بفاصلة)",(b.aliases||[]).join("، "),"")
+      +'<div class="row"><div>'+f("be1","دخول 1",mm2t(b.shift1_in),"08:00")+'</div><div>'+f("be2","خروج 1",mm2t(b.shift1_out),"17:00")+'</div></div>'
+      +'<div class="row"><div>'+f("be3","دخول 2 (اختياري)",mm2t(b.shift2_in),"16:00")+'</div><div>'+f("be4","خروج 2",mm2t(b.shift2_out),"22:00")+'</div></div>'
+      +'<div class="row"><div>'+f("be5","سماح دخول (دقيقة)",b.tol_in,"3")+'</div><div>'+f("be6","سماح خروج",b.tol_out,"3")+'</div></div>'
+      +'<div class="hint">اكتب الوقت 08:00 أو 8:00 AM. ممكن اسم صلاة (الظهر أو العصر+30) لكن مواعيد الصلاة من الإنترنت مش مدعومة هنا.</div>'
+      +'<div class="row" style="margin-top:8px"><button class="b-green" id="beOk" type="button">💾 حفظ</button><button class="b-white" id="beX" type="button">إلغاء</button></div></div>';
+    $("mvH").appendChild(ov);const g=i=>ov.querySelector("#"+i);g("beX").onclick=()=>ov.remove();
+    g("beOk").onclick=()=>{const c=g("beC").value.trim();if(!c){alert("اكتب كود الفرع");return;}
+      const i1=t2mm(g("be1").value),o1=t2mm(g("be2").value);if(i1==null||o1==null){alert("اكتب دخول وخروج الوردية 1 بصيغة 08:00");return;}
+      const i2=t2mm(g("be3").value),o2=t2mm(g("be4").value);if((i2==null)!==(o2==null)){alert("الوردية 2 لازم دخول وخروج معًا أو سيبهم فاضيين");return;}
+      if(code&&code!==c)delete BR[code];
+      BR[c]={name:g("beN").value.trim()||c,aliases:g("beA").value.split(/[,،;؛|\n]+/).map(x=>x.trim()).filter(Boolean),city:"",country:"Saudi Arabia",shift1_in:i1,shift1_out:o1,shift2_in:i2,shift2_out:o2,tol_in:parseInt(g("be5").value,10)||0,tol_out:parseInt(g("be6").value,10)||0};
+      saveBR();brDraw();ov.remove();};}
+  $("hrBrList").onclick=e=>{const b=e.target.closest("[data-be],[data-bd]");if(!b)return;if(b.dataset.be)brEdit(b.dataset.be);else if(confirm("تمسح الفرع "+b.dataset.bd+"؟")){delete BR[b.dataset.bd];saveBR();brDraw();}};
+  $("hrBrAdd").onclick=()=>brEdit(null);
+  $("hrBrAuto").onclick=async()=>{const fs=FL.slice();if(!fs.length){alert("اختار ملفات البصمة الأول (خطوة 2)");return;}BR=BR||{};let n=0;
+    for(const f of fs){const sh=await sheetsOf(f);for(const s of sh){const fn=f.name.replace(/\.[^.]+$/,"").trim();let nm=s.name.trim();if(/^(sheet|ورقة)\s*\d*$/i.test(nm))nm=fn;if(HR.resolveBranchCode(nm,BR)||HR.resolveBranchCode(fn,BR))continue;
+      let c=1;while(BR[String(c)])c++;BR[String(c)]={name:nm,aliases:[],city:"",country:"Saudi Arabia",shift1_in:480,shift1_out:1020,shift2_in:null,shift2_out:null,tol_in:3,tol_out:3};n++;}}
+    saveBR();brDraw();alert(n?"اتضاف "+n+" فرع بوردية افتراضية 08:00 → 17:00. عدّل مواعيد كل فرع بزرار «تعديل».":"كل الفروع موجودة فعلاً");};
+  $("hrBr").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const sh=await sheetsOf(f);let b={};for(const s of sh){b=HR.importBranches(s.rows);if(Object.keys(b).length)break;}
+    if(!Object.keys(b).length){alert("مش لاقي فروع في الملف. لازم يكون فيه عمود «كود الفرع» وأعمدة الدخول/الخروج. لو ده ملف بصمة، استخدم «أنشئ الفروع من ملفات البصمة».");return;}
+    BR=Object.assign(BR||{},b);saveBR();brDraw();}catch(er){alert("تعذّر قراءة الملف: "+er.message);}e.target.value="";};
+  $("hrTpl").onclick=async()=>{await __x.H.load();const ks=Object.keys(BR||{}),rows=ks.length?ks.map(k=>{const b=BR[k];return[k,b.name,mm2t(b.shift1_in),mm2t(b.shift1_out),mm2t(b.shift2_in),mm2t(b.shift2_out),b.tol_in,b.tol_out,(b.aliases||[]).join("، ")];}):[["1","الرئيسي","08:00","12:00","16:00","22:00",3,3,""]];__x.H.dl("الفروع.xlsx",new Blob([__x.H.wbBytes([{name:"الفروع",head:["كود الفرع","اسم الفرع","الدخول","الخروج","الدخول 2","الخروج 2","سماح دخول","سماح خروج","أسماء مشابهة"],rows}],"xlsx")],{type:"application/octet-stream"}));};
+  let FL=[];
+  const flDraw=()=>{$("hrFl").textContent=FL.length?"📎 "+FL.length+" ملف: "+FL.map(f=>f.name).join("، "):"";$("hrFc").hidden=!FL.length;};
+  $("hrFp").onchange=e=>{[...e.target.files].forEach(f=>{if(!FL.some(x=>x.name===f.name&&x.size===f.size))FL.push(f);});e.target.value="";flDraw();};
+  $("hrFc").onclick=()=>{FL=[];flDraw();};
   $("hrGo").onclick=async()=>{
-    const fs=[...$("hrFp").files];if(!BR||!Object.keys(BR).length){alert("ارفع ملف الفروع الأول");return;}if(!fs.length){alert("اختار ملفات البصمة");return;}
+    const fs=FL.slice();if(!BR||!Object.keys(BR).length){alert("ضيف الفروع الأول (فرع جديد، أو أنشئها من ملفات البصمة)");return;}if(!fs.length){alert("اختار ملفات البصمة");return;}
     $("hrMsg").textContent="⏳ بيقرا ويحسب...";await new Promise(r=>setTimeout(r,30));
     try{const recs=[],logs=[];
       for(const f of fs){const sh=await sheetsOf(f);HR.loadFpSheets(sh,m=>logs.push(m),f.name.replace(/\.[^.]+$/,"").trim()).forEach(r=>recs.push(r));}
       if(!recs.length){$("hrMsg").textContent="⚠️ مفيش بصمات اتقرت من الملفات";return;}
       RES=HR.buildReport(recs,BR,{fullMonth:$("hrFull").checked,log:m=>logs.push(m)});
       $("hrMsg").innerHTML="✅ "+recs.length+" بصمة، "+RES.summary.length+" موظف، "+RES.rows.length+" صف"+(logs.length?"<br>"+logs.map(esc).join("<br>"):"");
-      $("hrRes").hidden=false;draw();
+      $("hrRes").hidden=false;$("hrSave").disabled=false;draw();
     }catch(er){$("hrMsg").textContent="❌ "+er.message;}};
   const SC=["رقم الهوية","اسم الموظف","الفروع التي داوم فيها","أيام الحضور","أيام الغياب","إجمالي التأخير (دقيقة)","إجمالي OT (دقيقة، بدون الجمعة)","الصافي (اضافى − تأخير)"];
   let SEL=null;
@@ -5209,6 +5264,56 @@ return api;
     __x.H.dl("حضور_"+new Date().toISOString().slice(0,10)+".xlsx",new Blob([__x.H.wbBytes([{name:"ملخص الموظفين",head:a.head,rows:a.rows},{name:"تفاصيل يومية",head:b.head,rows:b.rows}],"xlsx")],{type:"application/octet-stream"}));};
   $("hrXlE").onclick=async()=>{if(!SEL)return;await __x.H.load();const rows=RES.rows.filter(r=>String(r["رقم الهوية"])===SEL.id&&r["الاسم"]===SEL.n),b=sheetRows(rows,ALLC);
     __x.H.dl("حضور_"+SEL.n.replace(/[\\\/:*?"<>|]/g,"-")+".xlsx",new Blob([__x.H.wbBytes([{name:"تفاصيل",head:b.head,rows:b.rows}],"xlsx")],{type:"application/octet-stream"}));};
+
+  /* ===== قاعدة بيانات الحضور + بيانات الموظفين (IndexedDB) ===== */
+  const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open("toyota_hr",1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore("m");d.createObjectStore("e");};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});
+  const idbDo=async(st,mode,fn)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction(st,mode),s=t.objectStore(st),r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);});};
+  const mGetAll=async()=>{const d=await idb();return new Promise((ok,no)=>{const o={};const c=d.transaction("m").objectStore("m").openCursor();c.onsuccess=()=>{const x=c.result;if(x){o[x.key]=x.value;x.continue();}else ok(o);};c.onerror=()=>no(c.error);});};
+  const eGetAll=async()=>{const d=await idb();return new Promise((ok,no)=>{const o=[];const c=d.transaction("e").objectStore("e").openCursor();c.onsuccess=()=>{const x=c.result;if(x){o.push(x.value);x.continue();}else ok(o);};c.onerror=()=>no(c.error);});};
+  let MON={},EMP=[];
+  async function dbRefresh(){MON=await mGetAll();EMP=await eGetAll();
+    const ks=Object.keys(MON).sort();
+    $("hrDbSt").textContent=ks.length?"المحفوظ: "+ks.length+" شهر ("+ks[0]+" → "+ks[ks.length-1]+")":"القاعدة فاضية";
+    $("hrMonths").innerHTML=ks.map(k=>'<label style="display:inline-flex;gap:4px;align-items:center;border:1px solid #ccc;border-radius:8px;padding:4px 8px;font-weight:normal"><input type="checkbox" class="hrMc" value="'+k+'" style="width:auto;margin:0">'+k+' <small>('+MON[k].length+')</small></label>').join("");
+    const m=new Map();Object.values(MON).forEach(rs=>rs.forEach(r=>{const k=HR.normId(r["رقم الهوية"]);if(k&&!m.has(k))m.set(k,r["الاسم"]);}));EMP.forEach(e=>m.set(e.id,e.name||m.get(e.id)||""));
+    $("hrEmpDl").innerHTML=[...m].map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join("");
+    empDraw();}
+  function selMonths(){return $("hrAllM").checked?Object.keys(MON).sort():[...document.querySelectorAll(".hrMc:checked")].map(x=>x.value).sort();}
+  document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("hrMc"))$("hrAllM").checked=false;});
+  $("hrAllM").onchange=()=>{if($("hrAllM").checked)document.querySelectorAll(".hrMc").forEach(x=>x.checked=false);};
+  $("hrSave").onclick=async()=>{if(!RES||!RES.rows.length)return;const by={};RES.rows.forEach(r=>{const k=String(r["التاريخ"]).slice(0,7);(by[k]=by[k]||[]).push(r);});
+    const ks=Object.keys(by).sort();let n=0;
+    for(const k of ks){const old=MON[k]||[];const ids=new Set(by[k].map(r=>HR.normId(r["رقم الهوية"])+"|"+r["التاريخ"]));
+      const keep=old.filter(r=>!ids.has(HR.normId(r["رقم الهوية"])+"|"+r["التاريخ"]));
+      const all=keep.concat(by[k]);await idbDo("m","readwrite",s=>s.put(JSON.parse(JSON.stringify(all)),k));n+=by[k].length;}
+    await dbRefresh();$("hrMsg").innerHTML+="<br>💾 اتحفظ "+n+" صف في "+ks.length+" شهر";};
+  $("hrQGo").onclick=()=>{const ms=selMonths();if(!ms.length){alert("اختار شهر أو أكتر (أو كل الشهور)");return;}
+    const q=$("hrQEmp").value.trim(),qid=HR.normId(q),ql=q.toLowerCase();let rows=[];ms.forEach(k=>rows=rows.concat(MON[k]));
+    if(q)rows=rows.filter(r=>(qid&&HR.normId(r["رقم الهوية"])===qid)||String(r["الاسم"]).toLowerCase().includes(ql));
+    if(!rows.length){$("hrMsg").textContent="⚠️ مفيش بيانات للاختيار ده";return;}
+    rows.sort((a,b)=>a["التاريخ"]<b["التاريخ"]?-1:a["التاريخ"]>b["التاريخ"]?1:0);
+    RES={rows:rows,summary:HR.buildSummary(rows,BR||{})};
+    $("hrMsg").textContent="📊 من القاعدة: "+ms.length+" شهر ("+ms[0]+(ms.length>1?" → "+ms[ms.length-1]:"")+")، "+RES.summary.length+" موظف، "+rows.length+" صف";
+    $("hrRes").hidden=false;draw();$("hrRes").scrollIntoView({block:"start"});};
+  $("hrDelM").onclick=async()=>{const ms=$("hrAllM").checked?[]:selMonths();if(!ms.length){alert("علّم الشهور اللي عايز تمسحها (مش «كل الشهور»)");return;}
+    if(!confirm("تمسح "+ms.join("، ")+" من القاعدة؟"))return;for(const k of ms)await idbDo("m","readwrite",s=>s.delete(k));await dbRefresh();};
+  /* employees */
+  const EF=[["id","رقم الهوية"],["name","الاسم"],["branch","الفرع"],["job","الوظيفة"],["hire","تاريخ التعيين"],["salary","الراتب الأساسي"],["allow","البدلات"],["phone","الجوال"],["bank","الحساب البنكي"],["status","الحالة"],["notes","ملاحظات"]];
+  function empDraw(){const q=($("hrEmpQ").value||"").trim().toLowerCase(),l=EMP.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
+    $("hrEmpList").innerHTML=l.length?'<table style="border-collapse:collapse;font-size:12px;width:100%"><tr>'+["الهوية","الاسم","الفرع","الوظيفة","الراتب"].map(c=>'<th style="border:1px solid #ccc;padding:3px;background:#eef">'+c+'</th>').join("")+'</tr>'+l.map(e=>'<tr data-eid="'+esc(e.id)+'" style="cursor:pointer">'+["id","name","branch","job","salary"].map(k=>'<td style="border:1px solid #ddd;padding:3px">'+esc(e[k])+'</td>').join("")+'</tr>').join("")+'</table>':'<div class="hint">لسه مفيش موظفين.</div>';}
+  $("hrEmpQ").oninput=empDraw;
+  function empEdit(id){const e=EMP.find(x=>x.id===id)||{};const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center";
+    ov.innerHTML='<div dir="rtl" style="background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px;box-sizing:border-box"><b style="font-size:17px">👤 بيانات موظف</b>'+EF.map(([k,l])=>'<label>'+l+'</label><input data-k="'+k+'" value="'+esc(e[k]||"")+'" autocomplete="off"'+(k==="id"&&id?" readonly":"")+'>').join("")+'<div class="row" style="margin-top:8px"><button class="b-green" id="eOk" type="button">💾 حفظ</button><button class="b-white" id="eDel" type="button">🗑 حذف</button><button class="b-white" id="eX" type="button">إلغاء</button></div></div>';
+    $("mvH").appendChild(ov);ov.querySelector("#eX").onclick=()=>ov.remove();
+    ov.querySelector("#eDel").onclick=async()=>{if(id&&confirm("تحذف الموظف؟")){await idbDo("e","readwrite",s=>s.delete(id));ov.remove();dbRefresh();}else if(!id)ov.remove();};
+    ov.querySelector("#eOk").onclick=async()=>{const o={};ov.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=i.value.trim());o.id=HR.normId(o.id)||o.id;if(!o.id){alert("اكتب رقم الهوية");return;}await idbDo("e","readwrite",s=>s.put(o,o.id));ov.remove();dbRefresh();};}
+  $("hrEmpNew").onclick=()=>empEdit(null);
+  $("hrEmpList").onclick=e=>{const t=e.target.closest("tr[data-eid]");if(t)empEdit(t.dataset.eid);};
+  $("hrEmpFromRes").onclick=async()=>{const m=new Map();const add=rs=>rs.forEach(r=>{const k=HR.normId(r["رقم الهوية"]);if(k&&!m.has(k))m.set(k,r);});if(RES)add(RES.rows);Object.values(MON).forEach(add);
+    let n=0;for(const [k,r] of m){if(EMP.some(e=>e.id===k))continue;const br=String(r["الفرع"]).split("+")[0];await idbDo("e","readwrite",s=>s.put({id:k,name:r["الاسم"],branch:(BR&&BR[br]&&BR[br].name)||"",status:"على رأس العمل"},k));n++;}
+    await dbRefresh();alert("اتضاف "+n+" موظف");};
+  $("hrEmpXl").onclick=async()=>{await __x.H.load();__x.H.dl("بيانات_الموظفين.xlsx",new Blob([__x.H.wbBytes([{name:"الموظفين",head:EF.map(x=>x[1]),rows:EMP.map(e=>EF.map(x=>e[x[0]]||""))}],"xlsx")],{type:"application/octet-stream"}));};
+  dbRefresh().catch(()=>{});brDraw();
   $("mbH").onclick=()=>{document.querySelectorAll('[id^="mv"]').forEach(p=>{if(p.id!=="mvH")p.hidden=true;});document.querySelectorAll("#mSub button").forEach(b=>b.classList.remove("on"));$("mbH").classList.add("on");$("mvH").hidden=false;};
   document.querySelectorAll("#mSub button").forEach(b=>{if(b.id!=="mbH")b.addEventListener("click",()=>{$("mvH").hidden=true;$("mbH").classList.remove("on");});});
 })();
