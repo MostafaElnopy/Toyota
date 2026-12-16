@@ -1670,10 +1670,11 @@ $("exportPhotosBtn").onclick=async()=>{
 };
 
 /* ============ نسخة احتياطية واسترجاع (بالصور) ============ */
-async function importList(list){
-  await dbClear();items=[];
+async function importList(list,merge){
+  if(!merge){await dbClear();items=[];}
+  const have=merge?new Set(items.map(x=>x.id)):null;
   for(let i=0;i<list.length;i++){
-    const r=list[i],it={id:r.id||uid(),ts:r.ts||Date.now()-i,code:String(r.code||""),loc:String(r.loc||""),date:r.date||"",time:r.time||"",th:"",ph:0};
+    const r=list[i];if(merge&&r.id&&have.has(r.id))continue;const it={id:r.id||uid(),ts:r.ts||Date.now()-i,code:String(r.code||""),loc:String(r.loc||""),date:r.date||"",time:r.time||"",th:"",ph:0};
     if(r.photo){try{const im=await loadImg(r.photo);it.th=shrink(im,im.naturalWidth,im.naturalHeight,120,.6);it.ph=1;await putPhoto(it.id,r.photo);}catch(e){}}
     items.push(it);await dbPut("items",it);
   }
@@ -1705,9 +1706,32 @@ async function bkRestoreExtra(data){
 async function doBackup(withPh,b){
   busy(b,true);
   try{
-    const arr=[];for(const r of items){const o={id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time};o.photo=withPh&&r.ph?await getPhoto(r.id):"";arr.push(o);}
-    const ex=await bkExtra(withPh);
-    downloadBlob(JSON.stringify({v:3,app:"toyota",exportedAt:new Date().toISOString(),items:arr,jard:jrows,zones,stands,shelfMax,posMax,sessions:ex.sessions,sphotos:ex.sphotos,ls:ex.ls}),outName(withPh?"toyota_backup":"toyota_backup_lite","json"),"application/json");
+    const ex=await bkExtra(false),CAP=60*1048576,stamp=new Date().toISOString().slice(0,10),base=withPh?"toyota_backup":"toyota_backup_lite";
+    let part=1,its=[],sps=[],size=0,files=0;const total=items.length;
+    const flush=async(last)=>{
+      const head={v:3,app:"toyota",exportedAt:new Date().toISOString(),part:part};
+      let json;
+      if(part===1)json=JSON.stringify(Object.assign(head,{jard:jrows,zones,stands,shelfMax,posMax,sessions:ex.sessions,ls:ex.ls})).slice(0,-1)+',"items":['+its.join(",")+'],"sphotos":['+sps.join(",")+']}';
+      else json=JSON.stringify(head).slice(0,-1)+',"items":['+its.join(",")+'],"sphotos":['+sps.join(",")+']}';
+      const nm=(last&&part===1)?outName(base,"json"):outName(base+"_part"+part,"json");
+      downloadBlob(json,nm,"application/json");files++;
+      its=[];sps=[];size=0;part++;json=null;
+      await new Promise(r=>setTimeout(r,900));
+    };
+    for(let i=0;i<items.length;i++){const r=items[i];
+      const o={id:r.id,ts:r.ts,code:r.code,loc:r.loc,date:r.date,time:r.time};o.photo=withPh&&r.ph?await getPhoto(r.id):"";
+      const t=JSON.stringify(o);its.push(t);size+=t.length;
+      if(i%50===0)b.textContent="⏳ "+(i+1)+"/"+total;
+      if(size>CAP&&i<items.length-1)await flush(false);}
+    if(withPh&&db){
+      let keys=[];try{keys=await rq("sphotos","readonly",t=>t.objectStore("sphotos").getAllKeys());}catch(e){}
+      for(let k=0;k<keys.length;k++){const x=await dbGet("sphotos",keys[k]);if(!x)continue;const t=JSON.stringify(x);sps.push(t);size+=t.length;
+        if(k%50===0)b.textContent="⏳ صور "+(k+1)+"/"+keys.length;
+        if(size>CAP&&k<keys.length-1)await flush(false);}
+    }
+    await flush(true);
+    msg(files>1?"✅ اتنزّلت "+files+" ملفات (النسخة متقسّمة). استرجعهم كلهم واحد ورا التاني.":"✅ اتنزّلت النسخة","ok");
+    if(files>1)alert("النسخة اتقسّمت على "+files+" ملفات صغيرة (عشان حجم الصور كبير).\nلو عايز ترجّع: ارفع الملفات واحد ورا التاني، الأول هو الأساسي والباقي بيتضافوا.\nلو المتصفح سأل «السماح بتنزيلات متعددة» اختار سماح.");
   }catch(e){alert("فشلت النسخة الاحتياطية: "+e.message);}
   busy(b,false);
 }
@@ -1744,11 +1768,12 @@ $("restoreFile").addEventListener("change",e=>{
     let data;try{data=JSON.parse(rd.result);}catch(err){alert("الملف ده مش ملف نسخة احتياطية سليم.");e.target.value="";return;}
     if(!data||!Array.isArray(data.items)){alert("الملف ده مش ملف نسخة احتياطية سليم.");e.target.value="";return;}
     const nS=Array.isArray(data.sessions)?data.sessions.length:0;
-    if(!confirm("القطع الحالية (اللي في الشغل الجاري) هتتبدل بـ "+data.items.length+" قطعة من الملف."+(nS?"\nالجلسات المرقّمة ("+nS+" في الملف) بتتدمج مع اللي عندك ومش بتتمسح: بتتحدّث بس لو اللي في الملف أحدث.":"")+"\nمتأكد؟")){e.target.value="";return;}
+    if(!(data.part>1?confirm("ده جزء رقم "+data.part+" من نسخة متقسّمة: هيتضاف لقطعك الحالية (مش هيمسح). تكمّل؟"):confirm("القطع الحالية (اللي في الشغل الجاري) هتتبدل بـ "+data.items.length+" قطعة من الملف."+(nS?"\nالجلسات المرقّمة ("+nS+" في الملف) بتتدمج مع اللي عندك ومش بتتمسح: بتتحدّث بس لو اللي في الملف أحدث.":"")+"\nمتأكد؟"))){e.target.value="";return;}
     msg("جاري الاسترجاع...");
-    await importList(data.items);
-    if(Array.isArray(data.jard)){jrows=data.jard;jSave();}
-    zones=data.zones&&data.zones.length?data.zones:["A"];stands=data.stands||{A:1};shelfMax=data.shelfMax||10;posMax=data.posMax||10;saveCfg();
+    const isPart=data.part>1;
+    await importList(data.items,isPart);
+    if(!isPart){if(Array.isArray(data.jard)){jrows=data.jard;jSave();}
+    zones=data.zones&&data.zones.length?data.zones:["A"];stands=data.stands||{A:1};shelfMax=data.shelfMax||10;posMax=data.posMax||10;saveCfg();}
     const rx=await bkRestoreExtra(data);
     refreshZone();render();renderJ();try{if(typeof renderSess==="function")renderSess();}catch(x){}
     const tx="تم الاسترجاع: "+items.length+" قطعة"+(rx.ns?" + "+rx.ns+" جلسة":"")+(rx.np?" + "+rx.np+" صورة":"");msg(tx,"ok");alert(tx);e.target.value="";if(rx.ns||rx.np)location.reload();
@@ -4267,7 +4292,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.60";
+window.APP_V="9.61";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
