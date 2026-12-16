@@ -1125,11 +1125,48 @@ function render(){
   $("more").hidden=list.length<=shown;$("more").textContent="عرض المزيد ("+(list.length-shown)+")";updateLocBar();updBulk("n");try{schedSave();}catch(e){}
 }
 $("more").onclick=()=>{shown+=30;render();};
-(function(){const b=document.createElement("button");b.type="button";b.className="b-white sm";b.id="unifyBtn";b.textContent="🧹 وحّد المكرر (نفس الرف والمكان)";b.style.margin="6px 0";
-  b.onclick=async()=>{const k=new Map();items.forEach(r=>{const x=alnum(r.code)+"|"+shKey(r.loc);k.set(x,(k.get(x)||0)+1);});let d=0;k.forEach(v=>{if(v>1)d+=v-1;});
-    if(!d){msg("مفيش أي تكرار ✔","ok");return;}if(!confirm("فيه "+d+" سطر مكرر (نفس القطعة في نفس الرف والمكان). هيفضل اللي فيه صورة (ولو مفيش فأحدث واحد) ويتشال الباقي. اللي في أماكن تانية مش هيتمس. تكمل؟"))return;
-    const n=await unifyAll();render();msg("اتوحّد "+n+" سطر مكرر","ok");};
-  const s=$("search");s.parentNode.insertBefore(b,s.nextSibling);})();
+(function(){const b=document.createElement("button");b.type="button";b.className="b-white sm";b.id="unifyBtn";b.textContent="🧹 اعرض المكرر ووحّده (نفس الرف والمكان)";b.style.margin="6px 0";
+  function groups(){const k=new Map();items.forEach(r=>{if(!alnum(r.code))return;const x=alnum(r.code)+"|"+shKey(r.loc);(k.get(x)||k.set(x,[]).get(x)).push(r);});return [...k.values()].filter(g=>g.length>1).sort((a,b)=>b.length-a.length);}
+  function show(){
+    const G=groups();let ov=document.getElementById("dupView");if(ov)ov.remove();
+    if(!G.length){msg("مفيش أي تكرار ✔","ok");return;}
+    const tot=G.reduce((t,g)=>t+g.length-1,0);ov=document.createElement("div");ov.id="dupView";ov.style.cssText="position:fixed;inset:0;background:#f4f6fb;z-index:99990;overflow:auto;padding:10px;box-sizing:border-box";
+    const rowsH=G.slice(0,300).map((g,n)=>{const keep=g.slice().sort((a,b)=>(b.ph?1:0)-(a.ph?1:0)||(b.ts||0)-(a.ts||0))[0];
+      return '<div style="background:#fff;border-radius:10px;padding:8px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b dir="ltr">'+esc(g[0].code)+'</b><span dir="ltr">'+esc(g[0].loc)+'</span><b style="color:#b45309">×'+g.length+'</b></div><div style="display:flex;gap:6px;overflow:auto;margin-top:6px">'
+      +g.map(r=>'<div style="min-width:78px;text-align:center;font-size:11px;border:2px solid '+(r===keep?"#16a34a":"#e5e7eb")+';border-radius:8px;padding:3px">'+(r.th?'<img src="'+r.th+'" style="width:64px;height:64px;object-fit:cover;border-radius:6px">':'<div style="width:64px;height:64px;line-height:64px;background:#f1f5f9;border-radius:6px;margin:auto">بدون</div>')+'<div>#'+(items.length-items.indexOf(r))+'</div><div>'+esc(r.date||"")+'</div><b style="color:'+(r===keep?"#16a34a":"#dc2626")+'">'+(r===keep?"✔ يفضل":"✖ يتشال")+'</b></div>').join("")+'</div></div>';}).join("");
+    ov.innerHTML='<div dir="rtl" style="max-width:800px;margin:0 auto"><div style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><button class="b-white sm" id="dvX" type="button">➡ رجوع</button><b style="flex:1">'+G.length+' قطعة مكررة · '+tot+' سطر زيادة</b></div>'
+      +'<div class="hint">الإطار الأخضر = اللي هيفضل (اللي فيه صورة، أو الأحدث). الأحمر هيتشال. '+(G.length>300?"معروض أول 300 بس.":"")+'</div>'
+      +'<div style="display:flex;gap:6px;margin:8px 0"><button class="b-white" id="dvXl" type="button" style="flex:1">⬇ Excel بالمكرر</button><button class="b-green" id="dvGo" type="button" style="flex:1">🧹 وحّدهم دلوقتي</button></div><button class="b-white" id="dvImp" type="button" style="width:100%;margin-bottom:8px">⬆ استيراد الإكسل بعد ما عدّلته</button><div class="hint">في الإكسل: عمود «الإجراء» اكتب فيه «حذف» للسطر اللي عايز تشيله، أو «إبقاء». تقدر كمان تعدّل رقم القطعة أو المكان. لا تلمس عمود id.</div>'+rowsH+'</div>';
+    document.body.appendChild(ov);ov.scrollTop=0;
+    document.getElementById("dvX").onclick=()=>ov.remove();
+    document.getElementById("dvXl").onclick=()=>xl(G.map(g=>({g:g,keep:g.slice().sort((a,b)=>(b.ph?1:0)-(a.ph?1:0)||(b.ts||0)-(a.ts||0))[0]})),"المكرر.xlsx");
+    document.getElementById("dvImp").onclick=()=>impEl.click();
+    document.getElementById("dvGo").onclick=async()=>{if(!confirm("هيتمسح "+tot+" سطر (الأحمر) ويفضل الأخضر. اعمل نسخة احتياطية الأول لو لسه. تكمل؟"))return;const n=await unifyAll();ov.remove();render();msg("اتوحّد "+n+" سطر مكرر","ok");};
+  }
+  b.onclick=show;
+  const impEl=document.createElement("input");impEl.type="file";impEl.id="dupImp";impEl.accept=".xlsx,.xls,.csv";impEl.hidden=true;document.body.appendChild(impEl);
+  const HEAD=["id","رقم القطعة","المكان","عدد التكرار","فيه صورة","التاريخ","الوقت","الإجراء"];
+  async function xl(list,name){await __x.H.load();const rows=[];
+    list.forEach(o=>o.g.forEach(r=>rows.push([r.id,r.code,r.loc,o.g.length,r.ph?"نعم":"لا",r.date||"",r.time||"",r===o.keep?"إبقاء":"حذف"])));
+    __x.H.dl(name,new Blob([__x.H.wbBytes([{name:"ترتيب",head:HEAD,rows}],"xlsx")],{type:"application/octet-stream"}));}
+  impEl.onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+    try{await __x.H.load();const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""});
+      const hi=rows.findIndex(r=>r.some(c=>String(c).trim()==="id"));if(hi<0){alert("مش لاقي عمود id — لازم تستورد ملف نازل من هنا");return;}
+      const H=rows[hi].map(c=>String(c).trim()),ci=n=>H.indexOf(n),cI=ci("id"),cC=ci("رقم القطعة"),cL=ci("المكان"),cA=ci("الإجراء"),cD=ci("التاريخ"),cT=ci("الوقت");
+      const byId=new Map(items.map(r=>[r.id,r]));const del=[],upd=[],add=[];
+      rows.slice(hi+1).forEach(r=>{const id=String(r[cI]||"").trim(),code=String(cC>=0?r[cC]:"").trim(),loc=String(cL>=0?r[cL]:"").trim().toUpperCase(),act=String(cA>=0?r[cA]:"");
+        if(id){const it=byId.get(id);if(!it)return;if(/حذف|delete|مسح/i.test(act))del.push(it);else if((code&&code!==it.code)||(loc&&loc!==it.loc))upd.push([it,code||it.code,loc||it.loc]);}
+        else if(code&&loc&&!/حذف/.test(act))add.push({code,loc,date:cD>=0?String(r[cD]||""):"",time:cT>=0?String(r[cT]||""):""});});
+      if(!del.length&&!upd.length&&!add.length){alert("مفيش تغييرات في الملف");return;}
+      if(!confirm("هيتطبق:\n🗑 حذف "+del.length+" سطر\n✏️ تعديل "+upd.length+" سطر\n➕ إضافة "+add.length+" سطر\n\nاعمل نسخة احتياطية الأول لو لسه. تكمل؟"))return;
+      for(const it of del){items=items.filter(r=>r!==it);await dbDel("items",it.id);try{await dbDel("photos",it.id);}catch(e){}}
+      for(const [it,c,l] of upd){it.code=c;it.loc=l;await dbPut("items",it);}
+      for(const a of add){const it={id:uid(),ts:Date.now(),code:a.code,loc:a.loc,date:a.date||isoDate(),time:a.time||isoTime(),th:"",ph:0};items.unshift(it);await dbPut("items",it);}
+      const dv=document.getElementById("dupView");if(dv)dv.remove();render();msg("✅ اتطبق: حذف "+del.length+" · تعديل "+upd.length+" · إضافة "+add.length,"ok");
+    }catch(er){alert("تعذّر قراءة الملف: "+er.message);}};
+  const b2=document.createElement("button");b2.type="button";b2.className="b-white sm";b2.textContent="⬇ Excel كل القايمة";b2.style.cssText="margin:6px 4px";b2.onclick=()=>xl(items.map(r=>({g:[r],keep:r})),"ترتيب_كل_القايمة.xlsx");
+  const b3=document.createElement("button");b3.type="button";b3.className="b-white sm";b3.textContent="⬆ استيراد إكسل (تعديل/حذف/إضافة)";b3.style.cssText="margin:6px 4px";b3.onclick=()=>impEl.click();
+  const s=$("search");s.parentNode.insertBefore(b3,s.nextSibling);s.parentNode.insertBefore(b2,s.nextSibling);s.parentNode.insertBefore(b,s.nextSibling);})();
 $("search").addEventListener("input",()=>{shown=10;render();});
 $("tbody").addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id,r=items.find(x=>x.id===id);if(!r)return;
@@ -4230,7 +4267,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.57";
+window.APP_V="9.60";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
