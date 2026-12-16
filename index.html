@@ -699,7 +699,7 @@ if(!valid())lock();else{setTimeout(recheck,2500);window.addEventListener("online
   <div id="mvP" hidden>
   <div class="card"><b>💻 برامج الكمبيوتر بتاعتي</b>
     <div class="hint">دي برامج ويندوز (بايثون). بتتخزّن هنا على الجهاز وتشتغل من غير نت: تنزّلها وقت ما تحتاج. الملفات دي <b>متخزّنة على الجهاز ده بس</b> ومش بتتزامن ولا بتدخل النسخة الاحتياطية ولا GitHub (عشان فيها مفاتيح التفعيل). لو مسحت بيانات المتصفح ارفعها تاني.</div>
-    <div id="pgList"></div>
+    <label class="b-green" style="display:block;text-align:center;padding:10px;border-radius:10px;cursor:pointer;margin:6px 0">📂 ارفع كل البرامج مرة واحدة (اختار أكتر من ملف)<input type="file" id="pgBulk" accept=".py,.txt" multiple hidden></label><div class="hint">بيتعرف على كل ملف لوحده (مولّد/عميل، مصر/سعودية) من محتواه أو اسمه.</div><div id="pgList"></div>
   </div>
   <div class="card"><b>🔑 مولّد أكواد التفعيل (شغال من التطبيق من غير نت)</b>
     <div class="hint">المفتاح بيتاخد من ملف المولّد اللي ترفعه فوق (مرة واحدة) وبيتحفظ على الجهاز بس.</div>
@@ -1055,7 +1055,7 @@ $("photo").addEventListener("change",async e=>{const f=e.target.files&&e.target.
 function hideDup(){pending=null;$("dup").hidden=true;}
 async function commit(code,loc,force){
   if(editId){const nl=eLocRead();if(nl)loc=nl;}
-  const dup=force?null:items.find(r=>alnum(r.code)===alnum(code)&&r.id!==editId);
+  const dup=force?null:items.find(r=>alnum(r.code)===alnum(code)&&r.id!==editId&&!items.some(x=>x.id!==editId&&alnum(x.code)===alnum(code)&&shKey(x.loc)===shKey(loc)));
   if(dup){pending={code,loc};$("dupTxt").textContent="⚠️ "+code+" متسجل قبل كده في "+dup.loc+" — تسجّله كمان في "+loc+"؟ (عادي لو نفس القطعة في أكتر من رف)";$("dup").hidden=false;dupSound();return false;}
   if(!force&&!editId){
     let old=[];try{old=await histLookup(code);}catch(e){}
@@ -1064,10 +1064,29 @@ async function commit(code,loc,force){
   hideDup();
   let it;
   if(editId){it=items.find(r=>r.id===editId);if(!it){endEdit();return false;}const nl=eLocRead();if(!nl){alert("المكان ناقص: اكتب المنطقة (حروف) والاستند والرف والمكان (أرقام)");return false;}loc=nl;eLocRegister(parseLoc(nl));it.code=code;it.loc=nl;}
-  else{it={id:uid(),ts:Date.now(),code,loc,date:isoDate(),time:isoTime(),th:"",ph:0};items.unshift(it);}
+  else{const ex=items.find(r=>alnum(r.code)===alnum(code)&&shKey(r.loc)===shKey(loc));
+    if(ex){const was=ex.loc;it=ex;it.code=code;it.loc=loc;it.ts=Date.now();it.date=isoDate();it.time=isoTime();items=items.filter(r=>r!==it);items.unshift(it);window.__moved=was===loc?"same":was;}
+    else{it={id:uid(),ts:Date.now(),code,loc,date:isoDate(),time:isoTime(),th:"",ph:0};items.unshift(it);}}
   if(cur.fullP){it.th=cur.th;it.ph=1;const iid=it.id,wp=cur.fullP.then(d=>putPhoto(iid,d)).catch(()=>{});pendW.push(wp);wp.then(()=>{const k=pendW.indexOf(wp);if(k>=0)pendW.splice(k,1);});}
   await dbPut("items",it);
+  await unifyCode(it);
   const wasNew=!editId;endEdit();clearPhoto();$("code").value="";check();render();if(wasNew){autoBackupBump();try{const w=capCheck(loc);if(w){msg(w,"warn");dupSound();}}catch(e){}}return true;
+}
+function shKey(loc){const L=parseLoc(loc);return L?L.z+L.sn+"-"+pad(L.sh)+"-"+pad(L.ps):String(loc||"").trim().toUpperCase();}
+async function unifyCode(keep){
+  const k=alnum(keep.code),sk=shKey(keep.loc),others=items.filter(r=>r!==keep&&r.id!==keep.id&&alnum(r.code)===k&&shKey(r.loc)===sk);if(!others.length)return 0;
+  for(const o of others){
+    if(!keep.ph&&o.ph){try{const d=await getPhoto(o.id);if(d){await putPhoto(keep.id,d);keep.th=o.th;keep.ph=1;await dbPut("items",keep);}}catch(e){}}
+    try{window.__bin&&__bin.add&&0;}catch(e){}
+    items=items.filter(r=>r!==o);await dbDel("items",o.id);try{await dbDel("photos",o.id);}catch(e){}
+  }
+  return others.length;
+}
+async function unifyAll(){
+  const seen=new Map();let n=0;
+  for(const r of items.slice().sort((a,b)=>(b.ph?1:0)-(a.ph?1:0)||(b.ts||0)-(a.ts||0))){const k=alnum(r.code)+"|"+shKey(r.loc);if(!alnum(r.code))continue;if(!seen.has(k))seen.set(k,r);}
+  for(const keep of seen.values())n+=await unifyCode(keep);
+  return n;
 }
 function eLocRead(){
   const z=($("eZ").value||"").toUpperCase().replace(/[^A-Z]/g,""),sn=parseInt($("eS").value,10),sh=parseInt($("eH").value,10),ps=parseInt($("eP").value,10);
@@ -1089,7 +1108,7 @@ $("addBtn").onclick=async()=>{
   const code=fmt($("code").value),n=alnum(code).length;
   if(n!==10&&n!==12&&!(n>12)){alert("الرقم فيه "+n+" خانة. لازم 10 أو 12 (أرقام وحروف)");return;}
   const loc=$("loc").value||curLoc(),ed=!!editId;
-  if(await commit(code,loc,false)){scanBeep();if(n>12){msg("⚠️ اتسجل "+code+" في "+loc+" بس فيه "+n+" خانة (أكتر من 12) - راجعه وعدّله من القايمة","warn");}else msg((ed?"تم حفظ التعديل: ":"✅ اتسجل: ")+code+" في "+loc+(ed?"":" - جاهز للي بعده"),"ok");}
+  if(await commit(code,loc,false)){scanBeep();if(n>12){msg("⚠️ اتسجل "+code+" في "+loc+" بس فيه "+n+" خانة (أكتر من 12) - راجعه وعدّله من القايمة","warn");}else{const mv=window.__moved;window.__moved=null;msg(mv&&!ed?"ℹ️ "+code+" موجودة بالفعل في "+loc+" (اتحدّثت من غير تكرار)":(ed?"تم حفظ التعديل: ":"✅ اتسجل: ")+code+" في "+loc+(ed?"":" - جاهز للي بعده"),mv&&!ed?"warn":"ok");}}
 };
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("code").blur();$("addBtn").click();}});
 $("cancelEdit").onclick=()=>{endEdit();$("code").value="";check();clearPhoto();};
@@ -1106,6 +1125,11 @@ function render(){
   $("more").hidden=list.length<=shown;$("more").textContent="عرض المزيد ("+(list.length-shown)+")";updateLocBar();updBulk("n");try{schedSave();}catch(e){}
 }
 $("more").onclick=()=>{shown+=30;render();};
+(function(){const b=document.createElement("button");b.type="button";b.className="b-white sm";b.id="unifyBtn";b.textContent="🧹 وحّد المكرر (نفس الرف والمكان)";b.style.margin="6px 0";
+  b.onclick=async()=>{const k=new Map();items.forEach(r=>{const x=alnum(r.code)+"|"+shKey(r.loc);k.set(x,(k.get(x)||0)+1);});let d=0;k.forEach(v=>{if(v>1)d+=v-1;});
+    if(!d){msg("مفيش أي تكرار ✔","ok");return;}if(!confirm("فيه "+d+" سطر مكرر (نفس القطعة في نفس الرف والمكان). هيفضل اللي فيه صورة (ولو مفيش فأحدث واحد) ويتشال الباقي. اللي في أماكن تانية مش هيتمس. تكمل؟"))return;
+    const n=await unifyAll();render();msg("اتوحّد "+n+" سطر مكرر","ok");};
+  const s=$("search");s.parentNode.insertBefore(b,s.nextSibling);})();
 $("search").addEventListener("input",()=>{shown=10;render();});
 $("tbody").addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.id,r=items.find(x=>x.id===id);if(!r)return;
@@ -4206,7 +4230,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.54";
+window.APP_V="9.57";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
@@ -4653,6 +4677,14 @@ window.APP_V="9.54";
       await put(o);}catch(er){alert("تعذّر الحفظ: "+er.message);}
     i.value="";draw();});
   $("pgGC").onchange=keySt;
+  $("pgBulk").onchange=async e=>{const fs=[...e.target.files];let n=0,bad=[];
+    for(const f of fs){try{const data=await f.arrayBuffer(),txt=new TextDecoder("utf-8").decode(data),k=keyOf(txt),nm=f.name;let id=null;
+      if(k){id=k.startsWith("EG")?"gen_eg":"gen_sa";}
+      else if(/MESH3/i.test(nm))continue;
+      else if(/مصر|_eg|egypt/i.test(nm))id="cl_eg";else if(/سعود|_sa|saudi/i.test(nm))id="cl_sa";
+      if(!id){bad.push(nm);continue;}
+      const o={id,name:nm,size:f.size,data,ts:Date.now()};if(k)o.key=k;await put(o);n++;}catch(er){bad.push(f.name);}}
+    e.target.value="";await draw();alert("اتحفظ "+n+" ملف"+(bad.length?"\nمعرفتش أحدد نوع: "+bad.join("، ")+" (ارفعهم من الكروت تحت)":""));};
   /* Ed25519 توقيع (RFC 8032) بـ BigInt — نفس مولّد بايثون بالظبط */
   const ED=(()=>{const P=2n**255n-19n,Q=2n**252n+27742317777372353535851937790883648493n,md=(a,m=P)=>((a%m)+m)%m;
     const pw=(b,e,m=P)=>{let r=1n;b=md(b,m);while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n;}return r;},inv=x=>pw(x,P-2n),D=md(-121665n*inv(121666n)),I=pw(2n,(P-1n)/4n);
@@ -5193,25 +5225,34 @@ return api;
   const saveBR=()=>{localStorage.setItem("toyota_hr_br",JSON.stringify(BR||{}));};
   const mm2t=m=>m==null?"":String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
   const t2mm=v=>{v=String(v||"").trim();if(!v)return null;const r=HR.parseShiftCell(v);return r[0];};
-  function brDraw(){BR=BR||{};const ks=Object.keys(BR);$("hrBrList").innerHTML=ks.map(k=>{const b=BR[k];return '<div style="border:1px solid #ddd;border-radius:10px;padding:6px;margin-top:6px"><div style="display:flex;gap:6px;align-items:center"><b style="flex:1">'+esc(k)+' — '+esc(b.name)+'</b><button class="b-white sm" data-be="'+esc(k)+'" type="button">✏️ تعديل</button><button class="b-white sm" data-bd="'+esc(k)+'" type="button">🗑</button></div><div class="hint" style="margin:2px 0">'+(b.shift1_in!=null?mm2t(b.shift1_in)+" → "+mm2t(b.shift1_out):"—")+(b.shift2_in!=null?" | "+mm2t(b.shift2_in)+" → "+mm2t(b.shift2_out):"")+' · سماح '+b.tol_in+"/"+b.tol_out+'</div></div>';}).join("");
+  const PAR={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
+  const cellTxt=(b,f)=>{const p=b[f+"_prayer"];if(p){const o=+b[f+"_offset"]||0;return (PAR[p]||p)+(o?(o>0?"+":"")+o:"");}return mm2t(b[f]);};
+  const ptxt=(b,f)=>b[f]!=null||b[f+"_prayer"]?cellTxt(b,f):"";
+  function brDraw(){BR=BR||{};const ks=Object.keys(BR);$("hrBrList").innerHTML=ks.map(k=>{const b=BR[k];return '<div style="border:1px solid #ddd;border-radius:10px;padding:6px;margin-top:6px"><div style="display:flex;gap:6px;align-items:center"><b style="flex:1">'+esc(k)+' — '+esc(b.name)+'</b><button class="b-white sm" data-be="'+esc(k)+'" type="button">✏️ تعديل</button><button class="b-white sm" data-bd="'+esc(k)+'" type="button">🗑</button></div><div class="hint" style="margin:2px 0">'+(ptxt(b,"shift1_in")?ptxt(b,"shift1_in")+" → "+ptxt(b,"shift1_out"):"—")+(ptxt(b,"shift2_in")?" | "+ptxt(b,"shift2_in")+" → "+ptxt(b,"shift2_out"):"")+(b.city?" · 🕌 "+esc(b.city):"")+' · سماح '+b.tol_in+"/"+b.tol_out+'</div></div>';}).join("");
     $("hrBrSt").textContent=ks.length?"✅ "+ks.length+" فرع محفوظ على الجهاز":"⚠️ مفيش فروع. اضغط «فرع جديد» أو «أنشئ الفروع من ملفات البصمة»";}
   function brEdit(code){const b=code&&BR[code]?BR[code]:{name:"",aliases:[],city:"",country:"Saudi Arabia",shift1_in:480,shift1_out:1020,shift2_in:null,shift2_out:null,tol_in:3,tol_out:3};
     const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center";
     const f=(id,l,v,ph)=>'<label>'+l+'</label><input id="'+id+'" dir="ltr" value="'+esc(v)+'" placeholder="'+(ph||"")+'" autocomplete="off">';
     ov.innerHTML='<div dir="rtl" style="background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px;box-sizing:border-box"><b style="font-size:17px">'+(code?"✏️ تعديل فرع":"➕ فرع جديد")+'</b>'
       +f("beC","كود الفرع (الرقم اللي في ملف البصمة)",code||"","مثال: 1")+f("beN","اسم الفرع (لازم يطابق اسم الشيت/الملف لو مفيش عمود فرع)",b.name,"")
+      +f("beCity","المدينة (لمواعيد الصلاة — بالإنجليزي، مثال: Riyadh أو Hail)",b.city||"","Riyadh")+f("beCo","الدولة",b.country||"Saudi Arabia","Saudi Arabia")
       +f("beA","أسماء مشابهة (مفصولة بفاصلة)",(b.aliases||[]).join("، "),"")
-      +'<div class="row"><div>'+f("be1","دخول 1",mm2t(b.shift1_in),"08:00")+'</div><div>'+f("be2","خروج 1",mm2t(b.shift1_out),"17:00")+'</div></div>'
-      +'<div class="row"><div>'+f("be3","دخول 2 (اختياري)",mm2t(b.shift2_in),"16:00")+'</div><div>'+f("be4","خروج 2",mm2t(b.shift2_out),"22:00")+'</div></div>'
+      +'<div class="row"><div>'+f("be1","دخول 1",ptxt(b,"shift1_in"),"08:00 أو الفجر+30")+'</div><div>'+f("be2","خروج 1",ptxt(b,"shift1_out"),"17:00 أو العصر")+'</div></div>'
+      +'<div class="row"><div>'+f("be3","دخول 2 (اختياري)",ptxt(b,"shift2_in"),"16:00 أو العصر+10")+'</div><div>'+f("be4","خروج 2",ptxt(b,"shift2_out"),"22:00 أو العشاء")+'</div></div>'
       +'<div class="row"><div>'+f("be5","سماح دخول (دقيقة)",b.tol_in,"3")+'</div><div>'+f("be6","سماح خروج",b.tol_out,"3")+'</div></div>'
-      +'<div class="hint">اكتب الوقت 08:00 أو 8:00 AM. ممكن اسم صلاة (الظهر أو العصر+30) لكن مواعيد الصلاة من الإنترنت مش مدعومة هنا.</div>'
+      +'<div class="hint">اكتب الوقت 08:00 أو اسم صلاة (الفجر، الشروق، الظهر، العصر، المغرب، العشاء) ومعاها + أو − دقايق، مثال: العصر+30. لو استخدمت صلاة لازم تكتب المدينة، والتطبيق بيجيب المواعيد من الإنترنت (aladhan) ويحفظها.</div>'
       +'<div class="row" style="margin-top:8px"><button class="b-green" id="beOk" type="button">💾 حفظ</button><button class="b-white" id="beX" type="button">إلغاء</button></div></div>';
     $("mvH").appendChild(ov);const g=i=>ov.querySelector("#"+i);g("beX").onclick=()=>ov.remove();
-    g("beOk").onclick=()=>{const c=g("beC").value.trim();if(!c){alert("اكتب كود الفرع");return;}
-      const i1=t2mm(g("be1").value),o1=t2mm(g("be2").value);if(i1==null||o1==null){alert("اكتب دخول وخروج الوردية 1 بصيغة 08:00");return;}
-      const i2=t2mm(g("be3").value),o2=t2mm(g("be4").value);if((i2==null)!==(o2==null)){alert("الوردية 2 لازم دخول وخروج معًا أو سيبهم فاضيين");return;}
-      if(code&&code!==c)delete BR[code];
-      BR[c]={name:g("beN").value.trim()||c,aliases:g("beA").value.split(/[,،;؛|\n]+/).map(x=>x.trim()).filter(Boolean),city:"",country:"Saudi Arabia",shift1_in:i1,shift1_out:o1,shift2_in:i2,shift2_out:o2,tol_in:parseInt(g("be5").value,10)||0,tol_out:parseInt(g("be6").value,10)||0};
+    g("beOk").onclick=()=>{const c0=g("beC").value.trim();if(!c0){alert("اكتب كود الفرع");return;}
+      const P=id=>{const v=g(id).value.trim();if(!v)return null;const r=HR.parseShiftCell(v);return(r[0]==null&&!r[1])?"bad":r;};
+      const a=P("be1"),b2=P("be2"),e3=P("be3"),e4=P("be4");if([a,b2,e3,e4].some(x=>x==="bad")){alert("في وقت مش مفهوم. اكتب 08:00 أو اسم صلاة زي العصر+30");return;}
+      if(!a||!b2){alert("اكتب دخول وخروج الوردية 1");return;}
+      if(!e3!==!e4){alert("الوردية 2 لازم دخول وخروج معًا أو سيبهم فاضيين");return;}
+      const city=g("beCity").value.trim();if([a,b2,e3,e4].some(x=>x&&x[1])&&!city){alert("استخدمت اسم صلاة — لازم تكتب المدينة");return;}
+      if(code&&code!==c0)delete BR[code];
+      const nb={name:g("beN").value.trim()||c0,aliases:g("beA").value.split(/[,،;؛|\n]+/).map(x=>x.trim()).filter(Boolean),city:city,country:g("beCo").value.trim()||"Saudi Arabia",tol_in:parseInt(g("be5").value,10)||0,tol_out:parseInt(g("be6").value,10)||0};
+      [["shift1_in",a],["shift1_out",b2],["shift2_in",e3],["shift2_out",e4]].forEach(([f,x])=>{nb[f]=x?x[0]:null;nb[f+"_prayer"]=x?x[1]:null;nb[f+"_offset"]=x?x[2]:0;});
+      BR[c0]=nb;
       saveBR();brDraw();ov.remove();};}
   $("hrBrList").onclick=e=>{const b=e.target.closest("[data-be],[data-bd]");if(!b)return;if(b.dataset.be)brEdit(b.dataset.be);else if(confirm("تمسح الفرع "+b.dataset.bd+"؟")){delete BR[b.dataset.bd];saveBR();brDraw();}};
   $("hrBrAdd").onclick=()=>brEdit(null);
@@ -5222,8 +5263,24 @@ return api;
   $("hrBr").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const sh=await sheetsOf(f);let b={};for(const s of sh){b=HR.importBranches(s.rows);if(Object.keys(b).length)break;}
     if(!Object.keys(b).length){alert("مش لاقي فروع في الملف. لازم يكون فيه عمود «كود الفرع» وأعمدة الدخول/الخروج. لو ده ملف بصمة، استخدم «أنشئ الفروع من ملفات البصمة».");return;}
     BR=Object.assign(BR||{},b);saveBR();brDraw();}catch(er){alert("تعذّر قراءة الملف: "+er.message);}e.target.value="";};
-  $("hrTpl").onclick=async()=>{await __x.H.load();const ks=Object.keys(BR||{}),rows=ks.length?ks.map(k=>{const b=BR[k];return[k,b.name,mm2t(b.shift1_in),mm2t(b.shift1_out),mm2t(b.shift2_in),mm2t(b.shift2_out),b.tol_in,b.tol_out,(b.aliases||[]).join("، ")];}):[["1","الرئيسي","08:00","12:00","16:00","22:00",3,3,""]];__x.H.dl("الفروع.xlsx",new Blob([__x.H.wbBytes([{name:"الفروع",head:["كود الفرع","اسم الفرع","الدخول","الخروج","الدخول 2","الخروج 2","سماح دخول","سماح خروج","أسماء مشابهة"],rows}],"xlsx")],{type:"application/octet-stream"}));};
+  $("hrTpl").onclick=async()=>{await __x.H.load();const ks=Object.keys(BR||{}),rows=ks.length?ks.map(k=>{const b=BR[k];return[k,b.name,ptxt(b,"shift1_in"),ptxt(b,"shift1_out"),ptxt(b,"shift2_in"),ptxt(b,"shift2_out"),b.tol_in,b.tol_out,(b.aliases||[]).join("، "),b.city||"",b.country||""];}):[["1","الرئيسي","08:00","12:00","16:00","22:00",3,3,"","",""]];__x.H.dl("الفروع.xlsx",new Blob([__x.H.wbBytes([{name:"الفروع",head:["كود الفرع","اسم الفرع","الدخول","الخروج","الدخول 2","الخروج 2","سماح دخول","سماح خروج","أسماء مشابهة","المدينة","الدولة"],rows}],"xlsx")],{type:"application/octet-stream"}));};
   let FL=[];
+  const PRK="toyota_hr_prayer";
+  async function getPrayer(recs,logs){
+    const need=new Set(),ms=new Set();recs.forEach(r=>{if(r.date)ms.add(r.date.y+"-"+r.date.m);});
+    Object.values(BR||{}).forEach(b=>{if(!b.city)return;if(["shift1_in","shift1_out","shift2_in","shift2_out"].some(f=>b[f+"_prayer"])){const co=(b.country||"Saudi Arabia").trim();ms.forEach(m=>need.add(b.city.trim()+"|"+co+"|"+m.replace("-","|")));}});
+    let C={};try{C=JSON.parse(localStorage.getItem(PRK)||"{}");}catch(e){}
+    const miss=[];for(const k of need){const [city,co,y,m]=k.split("|");const ck=city+"|"+co+"|"+y+"|"+m;if(!(C[ck]&&Object.keys(C[ck]).length))miss.push([city,co,y,m,ck]);}
+    for(const [city,co,y,m,ck] of miss){
+      $("hrMsg").textContent="🕌 بجيب مواعيد الصلاة: "+city+" "+m+"/"+y+"...";
+      try{const r=await fetch("https://api.aladhan.com/v1/calendarByCity/"+y+"/"+m+"?city="+encodeURIComponent(city)+"&country="+encodeURIComponent(co)+"&method=4");const j=await r.json();const days={};
+        (j.data||[]).forEach(en=>{const d=String(parseInt(en.date.gregorian.day,10)),t=en.timings||{},o={};["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"].forEach(k=>{if(t[k])o[k]=String(t[k]).split(" ")[0];});days[d]=o;});
+        if(Object.keys(days).length){C[ck]=days;logs.push("🕌 اتحملت مواعيد الصلاة: "+city+" "+m+"/"+y);}else logs.push("⚠️ مفيش مواعيد صلاة راجعة لـ "+city+" (راجع اسم المدينة بالإنجليزي)");
+      }catch(e){logs.push("⚠️ تعذّر جلب مواعيد الصلاة لـ "+city+" — محتاج نت. الفرع ده هيتحسب بالوقت الاحتياطي لحد ما تتصل");}
+    }
+    try{localStorage.setItem(PRK,JSON.stringify(C));}catch(e){}
+    return C;
+  }
   const flDraw=()=>{$("hrFl").textContent=FL.length?"📎 "+FL.length+" ملف: "+FL.map(f=>f.name).join("، "):"";$("hrFc").hidden=!FL.length;};
   $("hrFp").onchange=e=>{[...e.target.files].forEach(f=>{if(!FL.some(x=>x.name===f.name&&x.size===f.size))FL.push(f);});e.target.value="";flDraw();};
   $("hrFc").onclick=()=>{FL=[];flDraw();};
@@ -5233,7 +5290,8 @@ return api;
     try{const recs=[],logs=[];
       for(const f of fs){const sh=await sheetsOf(f);HR.loadFpSheets(sh,m=>logs.push(m),f.name.replace(/\.[^.]+$/,"").trim()).forEach(r=>recs.push(r));}
       if(!recs.length){$("hrMsg").textContent="⚠️ مفيش بصمات اتقرت من الملفات";return;}
-      RES=HR.buildReport(recs,BR,{fullMonth:$("hrFull").checked,log:m=>logs.push(m)});
+      const prayer=await getPrayer(recs,logs);
+      RES=HR.buildReport(recs,BR,{fullMonth:$("hrFull").checked,prayer:prayer,log:m=>logs.push(m)});
       $("hrMsg").innerHTML="✅ "+recs.length+" بصمة، "+RES.summary.length+" موظف، "+RES.rows.length+" صف"+(logs.length?"<br>"+logs.map(esc).join("<br>"):"");
       $("hrRes").hidden=false;$("hrSave").disabled=false;draw();
     }catch(er){$("hrMsg").textContent="❌ "+er.message;}};
@@ -5245,7 +5303,15 @@ return api;
   const DC=["التاريخ","اليوم","الفرع","In1","Out1","تأخير 1","خروج مبكر 1","In2","Out2","تأخير 2","خروج مبكر 2","OT (ساعة:دقيقة)","إجمالي التأخير (دقيقة)"];
   $("hrSum").onclick=e=>{const tr=e.target.closest("tr[data-id]");if(!tr)return;SEL={id:tr.dataset.id,n:tr.dataset.n};const rows=RES.rows.filter(r=>String(r["رقم الهوية"])===SEL.id&&r["الاسم"]===SEL.n);
     $("hrDet").innerHTML="<b>"+esc(SEL.n)+"</b>"+'<table style="border-collapse:collapse;font-size:12px;width:100%;margin-top:4px"><tr>'+DC.map(c=>'<th style="border:1px solid #ccc;padding:3px;background:#eef">'+esc(c)+'</th>').join("")+'</tr>'+rows.map(r=>'<tr style="background:'+(r["اليوم"]==="الجمعة"?"#fff0cc":r._absent?"#eee":"#fff")+'">'+DC.map(c=>'<td style="border:1px solid #ddd;padding:3px">'+esc(r[c])+'</td>').join("")+'</tr>').join("")+'</table>';
-    $("hrXlE").hidden=false;$("hrDet").scrollIntoView({block:"nearest"});};
+    $("hrXlE").hidden=false;empPage(SEL);};
+  function empPage(sel){const sm=RES.summary.find(r=>String(r["رقم الهوية"])===sel.id&&r["اسم الموظف"]===sel.n)||{};
+    let ov=$("hrPage");if(!ov){ov=document.createElement("div");ov.id="hrPage";ov.style.cssText="position:fixed;inset:0;background:#f4f6fb;z-index:99998;overflow:auto;padding:10px;box-sizing:border-box";$("mvH").appendChild(ov);}
+    const kv=(l,v)=>'<div style="background:#fff;border-radius:10px;padding:8px;text-align:center;flex:1;min-width:90px"><div style="font-size:11px;color:#666">'+l+'</div><div style="font-size:18px;font-weight:bold">'+esc(v==null?"—":v)+'</div></div>';
+    ov.innerHTML='<div dir="rtl" style="max-width:900px;margin:0 auto"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><button class="b-white sm" id="hrPgBack" type="button">➡ رجوع</button><b style="flex:1;font-size:17px">👤 '+esc(sel.n)+'</b><button class="b-green sm" id="hrPgXl" type="button">⬇ Excel</button></div>'
+      +'<div class="hint">رقم الهوية: '+esc(sel.id)+' · الفروع: '+esc(sm["الفروع التي داوم فيها"]||"")+'</div>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'+kv("أيام الحضور",sm["أيام الحضور"])+kv("أيام الغياب",sm["أيام الغياب"])+kv("إجمالي التأخير (د)",sm["إجمالي التأخير (دقيقة)"])+kv("OT (د)",sm["إجمالي OT (دقيقة، بدون الجمعة)"])+kv("الصافي",sm["الصافي (اضافى − تأخير)"])+'</div>'
+      +'<div style="overflow:auto;background:#fff;border-radius:10px;padding:6px">'+$("hrDet").innerHTML+'</div></div>';
+    $("hrPgBack").onclick=()=>ov.remove();$("hrPgXl").onclick=()=>$("hrXlE").click();ov.scrollTop=0;}
   const sheetRows=(rows,cols)=>({head:cols,rows:rows.map(r=>cols.map(c=>r[c]))});
   const ALLC=["رقم الهوية","الاسم","رقم الموظف","الفرع","التاريخ","اليوم","فرع الدخول 1","In1","مجدول دخول 1","فرع الخروج 1","Out1","مجدول خروج 1","تأخير 1","خروج مبكر 1","فرع الدخول 2","In2","مجدول دخول 2","فرع الخروج 2","Out2","مجدول خروج 2","تأخير 2","خروج مبكر 2","OT (ساعة:دقيقة)","OT (دقيقة)","إجمالي التأخير (دقيقة)"];
   const SUMC=["رقم الهوية","اسم الموظف","رقم الموظف","عدد الفروع","الفروع التي داوم فيها","أيام الحضور","أيام الغياب","عدد جمع الحضور","إجمالي التأخير (دقيقة)","متوسط التأخير اليومي","إجمالي OT (دقيقة، بدون الجمعة)","الصافي (اضافى − تأخير)"];
@@ -5255,10 +5321,14 @@ return api;
     const w0=XLSX.utils.aoa_to_sheet([sa.head].concat(sa.rows));w0["!cols"]=sa.head.map(h=>({wch:Math.max(10,String(h).length+2)}));XLSX.utils.book_append_sheet(wb,w0,nm("ملخص الموظفين"));
     const EC=["التاريخ","اليوم","رقم الموظف","الفرع","In1","مجدول دخول 1","Out1","مجدول خروج 1","تأخير 1","خروج مبكر 1","In2","مجدول دخول 2","Out2","مجدول خروج 2","تأخير 2","خروج مبكر 2","OT (ساعة:دقيقة)","إجمالي التأخير (دقيقة)"];
     const by=new Map();RES.rows.forEach(r=>{const k=HR.normId(r["رقم الهوية"])||("n|"+r["الاسم"]);(by.get(k)||by.set(k,[]).get(k)).push(r);});
+    const LK=[];
     S.forEach(sm=>{const k=HR.normId(sm["رقم الهوية"])||("n|"+sm["اسم الموظف"]),rows=(by.get(k)||[]).slice().sort((x,y)=>x["التاريخ"]<y["التاريخ"]?-1:1);
       const info=[["رقم الهوية",sm["رقم الهوية"],"الاسم",sm["اسم الموظف"],"الفروع",sm["الفروع التي داوم فيها"]],["أيام الحضور",sm["أيام الحضور"],"أيام الغياب",sm["أيام الغياب"],"جمع الحضور",sm["عدد جمع الحضور"]],["إجمالي التأخير (دقيقة)",sm["إجمالي التأخير (دقيقة)"],"إجمالي OT (دقيقة)",sm["إجمالي OT (دقيقة، بدون الجمعة)"],"الصافي",sm["الصافي (اضافى − تأخير)"]],[]];
       const ws=XLSX.utils.aoa_to_sheet(info.concat([EC],rows.map(r=>EC.map(c=>r[c]))));ws["!cols"]=EC.map(c=>({wch:Math.max(11,String(c).length+2)}));ws["!views"]=[{rightToLeft:true}];
-      XLSX.utils.book_append_sheet(wb,ws,nm(sm["اسم الموظف"]||sm["رقم الهوية"]));});
+      const shn=nm(sm["اسم الموظف"]||sm["رقم الهوية"]);
+      ws["H1"]={t:"s",v:"⬅ رجوع للملخص",l:{Target:"#'ملخص الموظفين'!A1"}};ws["!ref"]=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(info.length+rows.length+1,2),c:Math.max(EC.length-1,7)}});
+      XLSX.utils.book_append_sheet(wb,ws,shn);LK.push(shn);});
+    {const ci=SUMC.indexOf("اسم الموظف");LK.forEach((shn,i)=>{const a=XLSX.utils.encode_cell({r:i+1,c:ci}),c=w0[a];if(c){c.l={Target:"#'"+shn+"'!A1",Tooltip:"افتح صفحة الموظف"};}});}
     __x.H.dl("حضور_موظفين_"+new Date().toISOString().slice(0,10)+".xlsx",new Blob([new Uint8Array(XLSX.write(wb,{bookType:"xlsx",type:"array"}))],{type:"application/octet-stream"}));};
   $("hrXlA").onclick=async()=>{if(!RES)return;await __x.H.load();const a=sheetRows(RES.summary,SUMC),b=sheetRows(RES.rows,ALLC);
     __x.H.dl("حضور_"+new Date().toISOString().slice(0,10)+".xlsx",new Blob([__x.H.wbBytes([{name:"ملخص الموظفين",head:a.head,rows:a.rows},{name:"تفاصيل يومية",head:b.head,rows:b.rows}],"xlsx")],{type:"application/octet-stream"}));};
