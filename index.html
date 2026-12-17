@@ -1073,11 +1073,12 @@ async function commit(code,loc,force){
   const wasNew=!editId;endEdit();clearPhoto();$("code").value="";check();render();if(wasNew){autoBackupBump();try{const w=capCheck(loc);if(w){msg(w,"warn");dupSound();}}catch(e){}}return true;
 }
 function shKey(loc){const L=parseLoc(loc);return L?L.z+L.sn+"-"+pad(L.sh)+"-"+pad(L.ps):String(loc||"").trim().toUpperCase();}
-async function unifyCode(keep){
+async function unifyCode(keep,acc){
   const k=alnum(keep.code),sk=shKey(keep.loc),others=items.filter(r=>r!==keep&&r.id!==keep.id&&alnum(r.code)===k&&shKey(r.loc)===sk);if(!others.length)return 0;
   for(const o of others){
     if(!keep.ph&&o.ph){try{const d=await getPhoto(o.id);if(d){await putPhoto(keep.id,d);keep.th=o.th;keep.ph=1;await dbPut("items",keep);}}catch(e){}}
-    try{window.__bin&&__bin.add&&0;}catch(e){}
+    if(acc)acc.push(Object.assign({},o));else{try{noteDel("n",[o.id]);}catch(e){}
+    try{window.__bin&&await __bin.add("n",[Object.assign({},o)],null);}catch(e){}}
     items=items.filter(r=>r!==o);await dbDel("items",o.id);try{await dbDel("photos",o.id);}catch(e){}
   }
   return others.length;
@@ -1085,7 +1086,9 @@ async function unifyCode(keep){
 async function unifyAll(){
   const seen=new Map();let n=0;
   for(const r of items.slice().sort((a,b)=>(b.ph?1:0)-(a.ph?1:0)||(b.ts||0)-(a.ts||0))){const k=alnum(r.code)+"|"+shKey(r.loc);if(!alnum(r.code))continue;if(!seen.has(k))seen.set(k,r);}
-  for(const keep of seen.values())n+=await unifyCode(keep);
+  const acc=[];
+  for(const keep of seen.values())n+=await unifyCode(keep,acc);
+  if(acc.length){try{noteDel("n",acc.map(o=>o.id));}catch(e){}try{window.__bin&&await __bin.add("n",acc,null);}catch(e){}}
   return n;
 }
 function eLocRead(){
@@ -1159,7 +1162,7 @@ $("more").onclick=()=>{shown+=30;render();};
         else if(code&&loc&&!/حذف/.test(act))add.push({code,loc,date:cD>=0?String(r[cD]||""):"",time:cT>=0?String(r[cT]||""):""});});
       if(!del.length&&!upd.length&&!add.length){alert("مفيش تغييرات في الملف");return;}
       if(!confirm("هيتطبق:\n🗑 حذف "+del.length+" سطر\n✏️ تعديل "+upd.length+" سطر\n➕ إضافة "+add.length+" سطر\n\nاعمل نسخة احتياطية الأول لو لسه. تكمل؟"))return;
-      for(const it of del){items=items.filter(r=>r!==it);await dbDel("items",it.id);try{await dbDel("photos",it.id);}catch(e){}}
+      for(const it of del){try{noteDel("n",[it.id]);window.__bin&&await __bin.add("n",[Object.assign({},it)],null);}catch(e){}items=items.filter(r=>r!==it);await dbDel("items",it.id);try{await dbDel("photos",it.id);}catch(e){}}
       for(const [it,c,l] of upd){it.code=c;it.loc=l;await dbPut("items",it);}
       for(const a of add){const it={id:uid(),ts:Date.now(),code:a.code,loc:a.loc,date:a.date||isoDate(),time:a.time||isoTime(),th:"",ph:0};items.unshift(it);await dbPut("items",it);}
       const dv=document.getElementById("dupView");if(dv)dv.remove();render();msg("✅ اتطبق: حذف "+del.length+" · تعديل "+upd.length+" · إضافة "+add.length,"ok");
@@ -4292,7 +4295,7 @@ window.__xs=(function(){
   bind("pmScan","pmCode");bind("pQScan","pQ");})();
 
 /* ===== نسخة احتياطية + تحديث + إنجليزي للأرقام ===== */
-window.APP_V="9.61";
+window.APP_V="9.62";
 (function(){const $=id=>document.getElementById(id);
   try{$("ttlV").textContent="v"+APP_V;$("appV").textContent=APP_V;$("bkV").textContent=APP_V;}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{$("bkPersist").textContent=ok?"🔒 التخزين محمي من الحذف التلقائي":"⚠️ المتصفح مش مؤكد حماية التخزين — خد نسخة احتياطية بانتظام";});}catch(e){}
